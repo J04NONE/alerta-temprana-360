@@ -39,7 +39,7 @@ def admin_autenticado(client, db):
 @pytest.fixture
 def otp_valido(db):
     """OTP válido en DB para estudiante_id=42 con vigencia de 72h."""
-    raw_token = 'test-raw-otp-valido-abc123'
+    raw_token = 'fixture-otp-valido-1'
     token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
     OTPTokenORM.objects.create(
         token_hash=token_hash,
@@ -53,7 +53,7 @@ def otp_valido(db):
 @pytest.fixture
 def otp_vencido(db):
     """OTP con valid_until en el pasado."""
-    raw_token = 'test-raw-otp-vencido-xyz'
+    raw_token = 'fixture-otp-expirado-2'
     token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
     OTPTokenORM.objects.create(
         token_hash=token_hash,
@@ -67,7 +67,7 @@ def otp_vencido(db):
 @pytest.fixture
 def otp_ya_usado(db):
     """OTP con usado=True."""
-    raw_token = 'test-raw-otp-usado-qrs'
+    raw_token = 'fixture-otp-utilizado-3'
     token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
     OTPTokenORM.objects.create(
         token_hash=token_hash,
