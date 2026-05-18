@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
     'at360.adapters.db.usuarios',
+    'at360.adapters.db.vinculos',
 ]
 
 MIDDLEWARE = [

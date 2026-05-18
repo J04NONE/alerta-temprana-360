@@ -11,6 +11,7 @@ class NivelAcceso(IntEnum):
 
 
 class RolUsuario:
+    PADRE       = 'Padre'
     DOCENTE     = 'Docente'
     COORDINADOR = 'Coordinador'
     RECTOR      = 'Rector'
