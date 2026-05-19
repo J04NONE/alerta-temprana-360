@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 - Gestión de Usuarios{% endblock %}
+
+{% block body_class %}bg-background{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto">
+    {% include "components/header.html" with page_title="Gestión de Usuarios y Roles" page_subtitle="RF-01 · Registro y administración de docentes" %}
+
+    <div class="p-8 max-w-7xl mx-auto space-y-8">
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-6">
+        <h3 class="text-headline-sm font-bold text-primary mb-1">Registrar Nuevo Docente</h3>
+        <p class="text-sm text-gray-500 mb-6">Complete los campos para crear un nuevo usuario con perfil docente.</p>
+        <form id="registerForm" class="grid grid-cols-1 md:grid-cols-2 gap-4" novalidate>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-primary uppercase tracking-wider" for="nombre">Nombre Completo</label>
+            <input id="nombre" name="nombre_completo"
+                   class="w-full h-11 px-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300"
+                   placeholder="Nombre del docente" required>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-primary uppercase tracking-wider" for="email">Correo Electrónico</label>
+            <input id="email" name="email" type="email"
+                   class="w-full h-11 px-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300"
+                   placeholder="docente@institucion.edu" required>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-primary uppercase tracking-wider" for="sede">Sede</label>
+            <select id="sede" name="sede"
+                    class="w-full h-11 px-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all bg-white">
+              <option value="">Seleccione una sede</option>
+              <option value="IED Norte">IED Norte</option>
+              <option value="IED Sur">IED Sur</option>
+              <option value="IED Oriental">IED Oriental</option>
+              <option value="IED Occidental">IED Occidental</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-primary uppercase tracking-wider" for="nivel">Nivel de Acceso</label>
+            <select id="nivel" name="nivel_acceso"
+                    class="w-full h-11 px-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all bg-white">
+              <option value="2">Nivel 2 — Docente</option>
+              <option value="3">Nivel 3 — Coordinador</option>
+              <option value="4">Nivel 4 — Rector</option>
+            </select>
+          </div>
+          <div class="md:col-span-2 flex justify-end pt-2">
+            <button type="submit"
+                    class="h-11 px-8 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    id="registerBtn">
+              <span class="material-symbols-outlined text-[18px]">person_add</span>
+              Registrar Docente
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-sm shadow-sm border border-gray-200">
+        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+          <div>
+            <h3 class="text-headline-sm font-bold text-primary">Docentes Registrados</h3>
+            <p class="text-sm text-gray-500">Listado de usuarios con perfil docente en el sistema.</p>
+          </div>
+          <span class="text-xs bg-primary text-white px-3 py-1 rounded-sm font-medium" id="teacherCount">0 registrados</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-surface-container text-left text-xs uppercase tracking-wider text-gray-500">
+                <th class="px-6 py-3 font-medium">Nombre</th>
+                <th class="px-6 py-3 font-medium">Correo</th>
+                <th class="px-6 py-3 font-medium">Sede</th>
+                <th class="px-6 py-3 font-medium">Nivel</th>
+                <th class="px-6 py-3 font-medium">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="teachersTableBody" class="divide-y divide-gray-100">
+              <tr id="emptyTeachersRow">
+                <td colspan="5" class="px-6 py-12 text-center">
+                  <div class="flex flex-col items-center gap-2 text-gray-400">
+                    <span class="material-symbols-outlined text-[32px]">group_off</span>
+                    <p class="text-sm">No hay docentes registrados aún.</p>
+                  </div>
+                </td>
+              </tr>
+              <tr id="loadingTeachersRow" class="hidden">
+                <td colspan="5" class="px-6 py-12 text-center">
+                  <div class="flex flex-col items-center gap-2 text-gray-400">
+                    <span class="material-symbols-outlined text-[32px] animate-spin">sync</span>
+                    <p class="text-sm">Cargando docentes...</p>
+                  </div>
+                </td>
+              </tr>
+              <tr id="errorTeachersRow" class="hidden">
+                <td colspan="5" class="px-6 py-12 text-center">
+                  <div class="flex flex-col items-center gap-2 text-risk-high">
+                    <span class="material-symbols-outlined text-[32px]">error_outline</span>
+                    <p class="text-sm">Error al cargar docentes.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-sm shadow-sm border border-gray-200">
+        <div class="px-6 py-4 border-b border-gray-100">
+          <h3 class="text-headline-sm font-bold text-primary">Últimos Eventos de Auditoría</h3>
+          <p class="text-sm text-gray-500">Actividad reciente del módulo RF-01.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-surface-container text-left text-xs uppercase tracking-wider text-gray-500">
+                <th class="px-6 py-3 font-medium">Evento</th>
+                <th class="px-6 py-3 font-medium">Usuario</th>
+                <th class="px-6 py-3 font-medium">Detalle</th>
+                <th class="px-6 py-3 font-medium">Fecha</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogsBody" class="divide-y divide-gray-100">
+              <tr id="emptyAuditRow">
+                <td colspan="4" class="px-6 py-12 text-center">
+                  <div class="flex flex-col items-center gap-2 text-gray-400">
+                    <span class="material-symbols-outlined text-[32px]">history</span>
+                    <p class="text-sm">No hay eventos de auditoría registrados.</p>
+                  </div>
+                </td>
+              </tr>
+              <tr id="loadingAuditRow" class="hidden">
+                <td colspan="4" class="px-6 py-12 text-center">
+                  <div class="flex flex-col items-center gap-2 text-gray-400">
+                    <span class="material-symbols-outlined text-[32px] animate-spin">sync</span>
+                    <p class="text-sm">Cargando eventos...</p>
+                  </div>
+                </td>
+              </tr>
+              <tr id="errorAuditRow" class="hidden">
+                <td colspan="4" class="px-6 py-12 text-center">
+                  <div class="flex flex-col items-center gap-2 text-risk-high">
+                    <span class="material-symbols-outlined text-[32px]">error_outline</span>
+                    <p class="text-sm">Error al cargar eventos de auditoría.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script nonce="{{csp_nonce}}">
+(function () {
+
+const API_BASE_URL = "";
+
+const ENDPOINTS = {
+  usuarios: `/api/v1/usuarios/`,
+  docentes: `/api/v1/usuarios/docentes/`,
+  auditoria: `/api/v1/auditoria/logs/`,
+  login: `/api/token/`
+};
+
+function getAuthToken() {
+  return localStorage.getItem("access_token");
+}
+
+function showMessage(text, type) {
+  var container = document.getElementById("messageContainer");
+  if (!text) {
+    container.classList.add("hidden");
+    container.innerHTML = "";
+    return;
+  }
+  var bg = type === "success" ? "bg-risk-low/10 text-risk-low border-risk-low/20"
+       : type === "error"   ? "bg-error-container text-on-error-container border-error/20"
+       : type === "warning" ? "bg-risk-medium/10 text-risk-medium border-risk-medium/20"
+       : "bg-primary-container text-on-primary-fixed border-primary-fixed-dim/20";
+  container.className = "p-4 rounded-sm border text-sm flex items-center gap-3 " + bg;
+  container.innerHTML = '<span class="material-symbols-outlined text-[18px] shrink-0">'
+    + (type === "success" ? "check_circle" : type === "error" ? "error" : type === "warning" ? "warning" : "info")
+    + '</span><span>' + text + '</span>';
+  container.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(function () { container.classList.add("hidden"); }, 8000);
+}
+
+function apiRequest(url, options) {
+  var token = getAuthToken();
+  var headers = { "Content-Type": "application/json" };
+  if (token) {
+    headers["Authorization"] = "Bearer " + token;
+  }
+  return fetch(url, Object.assign({}, options, { headers: headers }))
+    .then(function (response) {
+      if (response.status === 401) {
+        showMessage("Sesión expirada. Inicie sesión nuevamente.", "error");
+        return Promise.reject({ status: 401 });
+      }
+      if (response.status === 403) {
+        showMessage("No tiene permisos para registrar usuarios.", "error");
+        return Promise.reject({ status: 403 });
+      }
+      return response.json().then(function (data) {
+        return { status: response.status, ok: response.ok, data: data };
+      });
+    })
+    .catch(function (err) {
+      if (err && err.status) return Promise.reject(err);
+      showMessage("No se pudo conectar con el servidor. Verifique que el backend esté activo.", "error");
+      return Promise.reject({ status: 0 });
+    });
+}
+
+var SEDES = {
+  "IED Norte": 1,
+  "IED Sur": 2,
+  "IED Oriental": 3,
+  "IED Occidental": 4
+};
+
+var SEDES_INVERSE = {
+  1: "IED Norte",
+  2: "IED Sur",
+  3: "IED Oriental",
+  4: "IED Occidental"
+};
+
+var NIVEL_LABEL = { 1: "N1 Estudiante", 2: "N2 Docente", 3: "N3 Coordinador", 4: "N4 Rector", 5: "N5 Admin TI" };
+
+function renderTeachersTable(teachers) {
+  var tbody = document.getElementById("teachersTableBody");
+  var emptyRow = document.getElementById("emptyTeachersRow");
+  var loadingRow = document.getElementById("loadingTeachersRow");
+  var errorRow = document.getElementById("errorTeachersRow");
+  var countEl = document.getElementById("teacherCount");
+  loadingRow.classList.add("hidden");
+  errorRow.classList.add("hidden");
+  if (!teachers || teachers.length === 0) {
+    emptyRow.classList.remove("hidden");
+    countEl.textContent = "0 registrados";
+    return;
+  }
+  emptyRow.classList.add("hidden");
+  var rows = tbody.querySelectorAll("tr:not(#emptyTeachersRow):not(#loadingTeachersRow):not(#errorTeachersRow)");
+  rows.forEach(function (r) { r.remove(); });
+  teachers.forEach(function (t) {
+    var tr = document.createElement("tr");
+    tr.className = "hover:bg-surface-container-low transition-colors";
+    var badgeColor = t.nivel_acceso >= 4 ? "bg-risk-high/10 text-risk-high"
+                   : t.nivel_acceso === 3 ? "bg-risk-medium/10 text-risk-medium"
+                   : "bg-risk-low/10 text-risk-low";
+    tr.innerHTML =
+      '<td class="px-6 py-3 font-medium text-on-surface">' + escapeHtml(t.first_name || t.nombre_completo || t.email) + '</td>'
+      + '<td class="px-6 py-3 text-gray-500">' + escapeHtml(t.email) + '</td>'
+      + '<td class="px-6 py-3 text-gray-500">' + escapeHtml(SEDES_INVERSE[t.sede_id] || t.sede_id || "—") + '</td>'
+      + '<td class="px-6 py-3"><span class="text-xs px-2 py-0.5 rounded-sm font-medium ' + badgeColor + '">' + (NIVEL_LABEL[t.nivel_acceso] || "N" + t.nivel_acceso) + '</span></td>'
+      + '<td class="px-6 py-3"><span class="text-xs text-risk-low flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-risk-low inline-block"></span>Activo</span></td>';
+    tbody.appendChild(tr);
+  });
+  countEl.textContent = teachers.length + " registrados";
+}
+
+function escapeHtml(str) {
+  if (!str) return "—";
+  var div = document.createElement("div");
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+
+function renderAuditLogs(logs) {
+  var tbody = document.getElementById("auditLogsBody");
+  var emptyRow = document.getElementById("emptyAuditRow");
+  var loadingRow = document.getElementById("loadingAuditRow");
+  var errorRow = document.getElementById("errorAuditRow");
+  loadingRow.classList.add("hidden");
+  errorRow.classList.add("hidden");
+  if (!logs || logs.length === 0) {
+    emptyRow.classList.remove("hidden");
+    return;
+  }
+  emptyRow.classList.add("hidden");
+  var rows = tbody.querySelectorAll("tr:not(#emptyAuditRow):not(#loadingAuditRow):not(#errorAuditRow)");
+  rows.forEach(function (r) { r.remove(); });
+  logs.forEach(function (log) {
+    var tr = document.createElement("tr");
+    tr.className = "hover:bg-surface-container-low transition-colors";
+    var badgeColor = log.evento && log.evento.indexOf("ERROR") !== -1 ? "bg-error-container text-on-error-container"
+                   : log.evento && (log.evento.indexOf("CREATE") !== -1 || log.evento.indexOf("create") !== -1) ? "bg-risk-low/10 text-risk-low"
+                   : "bg-primary-container text-on-primary-fixed";
+    var fecha = log.timestamp ? new Date(log.timestamp).toLocaleString("es-CO") : "—";
+    tr.innerHTML =
+      '<td class="px-6 py-3"><code class="text-xs font-label-sm px-2 py-0.5 rounded-sm ' + badgeColor + '">' + escapeHtml(log.evento) + '</code></td>'
+      + '<td class="px-6 py-3 text-gray-500">' + escapeHtml(log.actor_correo || log.usuario) + '</td>'
+      + '<td class="px-6 py-3 text-gray-500 max-w-[200px] truncate">' + escapeHtml(typeof log.detalle === "object" ? JSON.stringify(log.detalle) : log.detalle) + '</td>'
+      + '<td class="px-6 py-3 text-gray-500 text-xs">' + fecha + '</td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function loadTeachers() {
+  var loadingRow = document.getElementById("loadingTeachersRow");
+  var emptyRow = document.getElementById("emptyTeachersRow");
+  var errorRow = document.getElementById("errorTeachersRow");
+  loadingRow.classList.remove("hidden");
+  emptyRow.classList.add("hidden");
+  errorRow.classList.add("hidden");
+  return apiRequest(ENDPOINTS.docentes, { method: "GET" })
+    .then(function (res) {
+      if (res.ok) {
+        renderTeachersTable(res.data.results || res.data);
+      } else {
+        loadingRow.classList.add("hidden");
+        errorRow.classList.remove("hidden");
+      }
+    })
+    .catch(function () {
+      loadingRow.classList.add("hidden");
+      emptyRow.classList.remove("hidden");
+    });
+}
+
+function loadAuditLogs() {
+  var loadingRow = document.getElementById("loadingAuditRow");
+  var emptyRow = document.getElementById("emptyAuditRow");
+  var errorRow = document.getElementById("errorAuditRow");
+  loadingRow.classList.remove("hidden");
+  emptyRow.classList.add("hidden");
+  errorRow.classList.add("hidden");
+  return apiRequest(ENDPOINTS.auditoria + "?modulo=RF-01", { method: "GET" })
+    .then(function (res) {
+      if (res.ok) {
+        renderAuditLogs(res.data.results || res.data);
+      } else {
+        loadingRow.classList.add("hidden");
+        errorRow.classList.remove("hidden");
+      }
+    })
+    .catch(function () {
+      loadingRow.classList.add("hidden");
+      emptyRow.classList.remove("hidden");
+    });
+}
+
+function registerTeacher(formData) {
+  var btn = document.getElementById("registerBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Registrando...';
+  return apiRequest(ENDPOINTS.usuarios, {
+    method: "POST",
+    body: JSON.stringify(formData)
+  })
+    .then(function (res) {
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">person_add</span> Registrar Docente';
+      if (res.status === 201) {
+        showMessage("Docente registrado con acceso Nivel 2 para " + (SEDES_INVERSE[formData.sede_id] || "sede " + formData.sede_id) + ". Evento enviado al log de auditoría.", "success");
+        document.getElementById("registerForm").reset();
+        Promise.all([loadTeachers(), loadAuditLogs()]).catch(function () {});
+        return;
+      } else if (res.status === 400 || res.status === 409) {
+        var msg = res.data && res.data.detail ? res.data.detail : "El correo ya está registrado en el sistema";
+        showMessage(msg, "error");
+      } else if (res.status === 403) {
+        showMessage("No tiene permisos para registrar usuarios.", "error");
+      } else if (res.status === 401) {
+        showMessage("Sesión expirada. Inicie sesión nuevamente.", "error");
+      } else {
+        showMessage("Error al registrar docente. Código: " + res.status, "error");
+      }
+    })
+    .catch(function (err) {
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">person_add</span> Registrar Docente';
+      if (err && err.status !== 401 && err.status !== 403 && err.status !== 400 && err.status !== 409) {
+        showMessage("No se pudo conectar con el servidor. Verifique que el backend esté activo.", "error");
+      }
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  var token = getAuthToken();
+  if (!token) {
+    window.location.href = '{% url "login" %}';
+    return;
+  }
+  loadTeachers();
+  loadAuditLogs();
+
+  document.getElementById("registerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var sedeNombre = document.getElementById("sede").value;
+    var sedeId = SEDES[sedeNombre];
+    if (!sedeId) {
+      showMessage("Seleccione una sede válida.", "warning");
+      return;
+    }
+    var formData = {
+      nombre_completo: document.getElementById("nombre").value.trim(),
+      correo: document.getElementById("email").value.trim(),
+      sede_id: sedeId
+    };
+    if (!formData.nombre_completo || !formData.correo) {
+      showMessage("Complete todos los campos obligatorios.", "warning");
+      return;
+    }
+    registerTeacher(formData);
+  });
+});
+
+})();
+</script>
+{% endblock %}

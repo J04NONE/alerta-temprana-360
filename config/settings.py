@@ -56,16 +56,23 @@ REST_FRAMEWORK = {
     ],
 }
 
+SIMPLE_JWT = {
+    'TOKEN_OBTAIN_SERIALIZER': 'at360.adapters.api.auth.serializers.CustomTokenObtainPairSerializer',
+}
+
 SECURE_CSP = {
     'default-src': [CSP.SELF],
     'script-src': [CSP.SELF, CSP.NONCE],
+    'style-src': [CSP.SELF, CSP.NONCE, 'https://fonts.googleapis.com'],
+    'font-src': [CSP.SELF, 'https://fonts.gstatic.com'],
     'img-src': [CSP.SELF, 'https:'],
+    'connect-src': [CSP.SELF],
 }
 
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -83,4 +90,18 @@ TIME_ZONE = 'America/Bogota'
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Monkey-patch: LazyNonce.__bool__ retorna False antes de evaluarse,
+# lo que impide que CSP.NONCE se reemplace por 'nonce-<valor>' en el header.
+# Forzamos la evaluacion al hacer bool() para que el nonce funcione.
+from django.utils.csp import LazyNonce
+from django.utils.functional import empty
+
+def _force_nonce_bool(self):
+    if self._wrapped is empty:
+        self._setup()
+    return True
+
+LazyNonce.__bool__ = _force_nonce_bool

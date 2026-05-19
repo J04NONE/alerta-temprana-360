@@ -237,3 +237,7 @@ __marimo__/
 ManualSkills.md
 .claude/
 superpowers/
+
+# Node / Frontend tooling
+node_modules/
+package-lock.json

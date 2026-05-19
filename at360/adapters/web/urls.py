@@ -1,0 +1,8 @@
+from django.urls import path
+from .views import LoginView, NotFoundView, TeacherManagementView
+
+urlpatterns = [
+    path('', LoginView.as_view(), name='login'),
+    path('404/', NotFoundView.as_view(), name='not-found'),
+    path('admin/usuarios/', TeacherManagementView.as_view(), name='teacher-management'),
+]

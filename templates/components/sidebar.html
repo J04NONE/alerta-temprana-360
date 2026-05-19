@@ -1,0 +1,167 @@
+<aside id="appSidebar" class="w-64 bg-primary text-white flex flex-col shrink-0 transition-all duration-300 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:-translate-x-full max-lg:shadow-2xl">
+  <div class="p-5 border-b border-white/10 flex items-center gap-3">
+    <div class="w-9 h-9 rounded-sm bg-white/15 flex items-center justify-center text-sm font-bold tracking-tight">AT</div>
+    <div>
+      <h1 class="text-base font-bold tracking-tight leading-tight">Alerta<br>Temprana</h1>
+      <p class="text-[10px] text-white/50 uppercase tracking-widest mt-0.5">Sistema Seguro</p>
+    </div>
+  </div>
+
+  <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="sidebarNav">
+    {% comment %}
+    Cada item tiene:
+      - data-nivel-min: nivel minimo requerido para verlo
+      - href: ruta de navegacion
+      - icon: icono Material Symbols
+      - label: texto del item
+    El JavaScript filtra los items segun el JWT del usuario.
+    {% endcomment %}
+
+    <a href="/admin/dashboard/" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="1" data-icon="dashboard" data-label="Dashboard">
+      <span class="material-symbols-outlined text-[18px]">dashboard</span>
+      Dashboard
+    </a>
+
+    <div class="pt-3 pb-1" data-nivel-min="3">
+      <p class="px-3 text-[10px] text-white/40 uppercase tracking-widest font-semibold">Gestión</p>
+    </div>
+
+    <a href="/admin/usuarios/" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm bg-white/10 font-medium transition-colors" data-nivel-min="4" data-icon="group" data-label="Usuarios y Roles">
+      <span class="material-symbols-outlined text-[18px]">group</span>
+      Usuarios y Roles
+    </a>
+
+    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-icon="school" data-label="Gestión Académica">
+      <span class="material-symbols-outlined text-[18px]">school</span>
+      Gestión Académica
+    </a>
+
+    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-icon="calendar_month" data-label=" mis cursos">
+      <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+      Mis Cursos
+    </a>
+
+    <div class="pt-3 pb-1" data-nivel-min="2">
+      <p class="px-3 text-[10px] text-white/40 uppercase tracking-widest font-semibold">Monitoreo</p>
+    </div>
+
+    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-icon="assignment" data-label="Reportes">
+      <span class="material-symbols-outlined text-[18px]">assignment</span>
+      Reportes
+    </a>
+
+    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="4" data-icon="monitoring" data-label="Auditoría">
+      <span class="material-symbols-outlined text-[18px]">monitoring</span>
+      Auditoría
+    </a>
+
+    <div class="pt-3 pb-1" data-nivel-min="5">
+      <p class="px-3 text-[10px] text-white/40 uppercase tracking-widest font-semibold">Sistema</p>
+    </div>
+
+    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="5" data-icon="settings" data-label="Configuración">
+      <span class="material-symbols-outlined text-[18px]">settings</span>
+      Configuración
+    </a>
+
+    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="5" data-icon="security" data-label="Seguridad">
+      <span class="material-symbols-outlined text-[18px]">security</span>
+      Seguridad
+    </a>
+  </nav>
+
+  <div class="p-3 border-t border-white/10">
+    <button id="logoutSidebarBtn" class="flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/50 hover:bg-white/10 hover:text-white/80 transition-colors w-full">
+      <span class="material-symbols-outlined text-[18px]">logout</span>
+      Cerrar Sesión
+    </button>
+  </div>
+</aside>
+
+{% if not hide_sidebar_overlay %}
+<div id="sidebarOverlay" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+{% endif %}
+
+<script nonce="{{csp_nonce}}">
+(function() {
+  var token = localStorage.getItem("access_token");
+  var payload = null;
+  var nivelAcceso = 1;
+  if (token) {
+    try {
+      payload = JSON.parse(atob(token.split(".")[1]));
+      nivelAcceso = payload.nivel_acceso || 1;
+    } catch(e) {}
+  }
+
+  document.querySelectorAll("#sidebarNav [data-nivel-min]").forEach(function(el) {
+    var min = parseInt(el.getAttribute("data-nivel-min"), 10);
+    if (nivelAcceso < min) {
+      el.style.display = "none";
+    }
+  });
+
+  function updateUserUI() {
+    var emailEl = document.getElementById("userEmailDisplay");
+    var avatarEl = document.getElementById("userAvatar");
+    var nameEl = document.getElementById("dropdownUserName");
+    var emailDropEl = document.getElementById("dropdownUserEmail");
+    var roleEl = document.getElementById("dropdownUserRole");
+    if (payload && payload.email) {
+      var email = payload.email;
+      var name = payload.nombre_completo || payload.first_name || email.split("@")[0];
+      var role = nivelAcceso === 5 ? "Admin TI N5"
+               : nivelAcceso === 4 ? "Rector N4"
+               : nivelAcceso === 3 ? "Coordinador N3"
+               : nivelAcceso === 2 ? "Docente N2"
+               : nivelAcceso === 1 ? "Estudiante N1"
+               : "Usuario N" + nivelAcceso;
+      if (emailEl) emailEl.textContent = email;
+      if (avatarEl) avatarEl.textContent = email.charAt(0).toUpperCase();
+      if (nameEl) nameEl.textContent = name;
+      if (emailDropEl) emailDropEl.textContent = email;
+      if (roleEl) roleEl.textContent = role;
+    } else {
+      if (emailEl) emailEl.textContent = "Sesión no encontrada";
+      if (avatarEl) avatarEl.textContent = "?";
+    }
+  }
+  updateUserUI();
+
+  var userMenuBtn = document.getElementById("userMenuBtn");
+  var userDropdown = document.getElementById("userDropdown");
+  if (userMenuBtn && userDropdown) {
+    userMenuBtn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      userDropdown.classList.toggle("hidden");
+    });
+    document.addEventListener("click", function() {
+      userDropdown.classList.add("hidden");
+    });
+  }
+
+  var toggle = document.getElementById("sidebarToggle");
+  var sidebar = document.getElementById("appSidebar");
+  var overlay = document.getElementById("sidebarOverlay");
+  if (toggle && sidebar) {
+    function closeSidebar() {
+      sidebar.classList.remove("max-lg:translate-x-0");
+      if (overlay) overlay.classList.add("hidden");
+    }
+    toggle.addEventListener("click", function() {
+      sidebar.classList.toggle("max-lg:translate-x-0");
+      if (overlay) overlay.classList.toggle("hidden");
+    });
+    if (overlay) overlay.addEventListener("click", closeSidebar);
+  }
+
+  var logoutBtns = document.querySelectorAll("#logoutSidebarBtn, #logoutBtn");
+  logoutBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
+      window.location.href = "{% url 'login' %}";
+    });
+  });
+})();
+</script>
