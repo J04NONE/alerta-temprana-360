@@ -11,3 +11,11 @@ class NotFoundView(TemplateView):
 
 class TeacherManagementView(TemplateView):
     template_name = 'dashboard/teacher_management.html'
+
+
+class GenerateOTPView(TemplateView):
+    template_name = 'auth/generate_otp.html'
+
+
+class ParentRegistrationView(TemplateView):
+    template_name = 'auth/parent_registration.html'

@@ -1,8 +1,10 @@
 from django.urls import path
-from .views import LoginView, NotFoundView, TeacherManagementView
+from .views import LoginView, NotFoundView, TeacherManagementView, GenerateOTPView, ParentRegistrationView
 
 urlpatterns = [
     path('', LoginView.as_view(), name='login'),
     path('404/', NotFoundView.as_view(), name='not-found'),
     path('admin/usuarios/', TeacherManagementView.as_view(), name='teacher-management'),
+    path('admin/generar-otp/', GenerateOTPView.as_view(), name='generate-otp'),
+    path('auth/registro-padre/', ParentRegistrationView.as_view(), name='parent-registration'),
 ]
