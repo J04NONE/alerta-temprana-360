@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
-from .serializers import RegistrarDocenteSerializer
+from .serializers import RegistrarDocenteSerializer, DocenteListSerializer
 from at360.adapters.api.auth.resolvers import resolve_domain_user
 from at360.application.use_cases.registrar_docente import (
     RegistrarDocenteUseCase,
@@ -13,6 +13,7 @@ from at360.adapters.db.usuarios.repositories import (
     DjangoUsuarioRepository,
     DjangoAuditoriaRepository,
 )
+from at360.adapters.db.usuarios.models import UsuarioORM
 from at360.domain.usuario import RolUsuario
 
 
@@ -52,3 +53,12 @@ class RegistrarDocenteView(APIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
+
+class DocenteListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        actores = UsuarioORM.objects.filter(rol='Docente').order_by('first_name')
+        serializer = DocenteListSerializer(actores, many=True)
+        return Response(serializer.data)
