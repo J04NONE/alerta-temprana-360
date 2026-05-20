@@ -19,3 +19,7 @@ class GenerateOTPView(TemplateView):
 
 class ParentRegistrationView(TemplateView):
     template_name = 'auth/parent_registration.html'
+
+
+class AlertRegistrationView(TemplateView):
+    template_name = 'dashboard/alert_registration.html'
