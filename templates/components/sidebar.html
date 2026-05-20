@@ -17,7 +17,7 @@
     El JavaScript filtra los items segun el JWT del usuario.
     {% endcomment %}
 
-    <a href="/admin/dashboard/" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="1" data-icon="dashboard" data-label="Dashboard">
+    <a href="{% url 'not-found' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="1" data-icon="dashboard" data-label="Dashboard">
       <span class="material-symbols-outlined text-[18px]">dashboard</span>
       Dashboard
     </a>
@@ -26,9 +26,14 @@
       <p class="px-3 text-[10px] text-white/40 uppercase tracking-widest font-semibold">Gestión</p>
     </div>
 
-    <a href="/admin/usuarios/" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm bg-white/10 font-medium transition-colors" data-nivel-min="4" data-icon="group" data-label="Usuarios y Roles">
+    <a href="{% url 'teacher-management' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm bg-white/10 font-medium transition-colors" data-nivel-min="4" data-icon="group" data-label="Usuarios y Roles">
       <span class="material-symbols-outlined text-[18px]">group</span>
       Usuarios y Roles
+    </a>
+
+    <a href="{% url 'generate-otp' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="5" data-icon="vpn_key" data-label="Generar OTP">
+      <span class="material-symbols-outlined text-[18px]">vpn_key</span>
+      Generar OTP
     </a>
 
     <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-icon="school" data-label="Gestión Académica">

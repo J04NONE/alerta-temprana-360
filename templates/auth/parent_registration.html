@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Alerta Temprana - Vincular Acudiente{% endblock %}
+
+{% block body_class %}flex flex-col items-center justify-center p-4{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col items-center gap-4">
+  <img alt="Logo" class="w-16 h-16 rounded-sm shadow-sm"
+       src="https://lh3.googleusercontent.com/aida/ADBb0uiEVjTAOs4rt_Afc3E-jptbreQkRtlmJpN8WeGn6syQywWVlmOZEq4xfb1yaxhVl7P5fTBzYWpyWr9lgzDosDdfHALmot9GcU_TlqLoCTiW8pMDFJ_HykAvLFVAgCUcfysivwQ2tqSvFwZLSVih1J381jrX8_O3A3hGk6ryXRMCz2g96kdJyuICTZsz5HPXmT0sSPGX-qH-ChyDi5pMg0cxwEk5qL8kPmKjJwZUf_ExaA8WsP74WO9nnp06">
+  <h1 class="text-3xl font-display-lg font-bold text-primary tracking-tight">Alerta Temprana</h1>
+</div>
+
+<div class="w-full max-w-[480px] bg-white p-10 rounded-sm shadow-sm border border-gray-100">
+  <div class="mb-8 text-center">
+    <h2 class="text-2xl font-bold text-primary mb-1">Vinculación de Acudiente</h2>
+    <p class="text-sm text-gray-500">Ingrese el token entregado por la institución para vincularse como acudiente.</p>
+  </div>
+
+  <div id="messageContainer" class="hidden" role="alert"></div>
+
+  <div id="stepForm">
+    <form id="registerForm" class="space-y-4" novalidate>
+      <div class="space-y-1.5 text-left">
+        <label class="text-xs font-bold text-primary uppercase tracking-wider" for="token">Token OTP</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">vpn_key</span>
+          <input id="token" name="token"
+                 class="w-full h-11 pl-10 pr-4 border border-gray-200 rounded-sm text-sm font-label-sm tracking-wider focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300 placeholder:tracking-normal placeholder:font-body-md"
+                 placeholder="Ej: IED2Lo0_ivd_5569ECbfmw" required>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 text-left">
+        <label class="text-xs font-bold text-primary uppercase tracking-wider" for="email">Correo Electrónico</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">mail</span>
+          <input id="email" name="email" type="email"
+                 class="w-full h-11 pl-10 pr-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300"
+                 placeholder="acudiente@email.com" required>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 text-left">
+        <label class="text-xs font-bold text-primary uppercase tracking-wider" for="nombre">Nombre Completo</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">person</span>
+          <input id="nombre" name="nombre_completo"
+                 class="w-full h-11 pl-10 pr-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300"
+                 placeholder="Nombre del acudiente" required>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 text-left">
+        <label class="text-xs font-bold text-primary uppercase tracking-wider" for="sede">Sede</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">location_on</span>
+          <select id="sede" name="sede"
+                  class="w-full h-11 pl-10 pr-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all bg-white appearance-none">
+            <option value="">Seleccione una sede</option>
+            <option value="IED Norte">IED Norte</option>
+            <option value="IED Sur">IED Sur</option>
+            <option value="IED Oriental">IED Oriental</option>
+            <option value="IED Occidental">IED Occidental</option>
+          </select>
+          <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px] pointer-events-none">arrow_drop_down</span>
+        </div>
+      </div>
+
+      <button type="submit" id="registerBtn"
+              class="w-full h-11 mt-4 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-[18px]">link</span>
+        <span id="registerBtnText">Vincular Cuenta</span>
+        <span id="registerSpinner" class="hidden">
+          <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+        </span>
+      </button>
+    </form>
+  </div>
+
+  <div id="stepSuccess" class="hidden">
+    <div class="flex flex-col items-center text-center">
+      <div class="w-16 h-16 rounded-full bg-risk-low/10 text-risk-low flex items-center justify-center mb-4">
+        <span class="material-symbols-outlined text-[32px]">check_circle</span>
+      </div>
+      <h3 class="text-xl font-bold text-primary mb-1">Vinculación Exitosa</h3>
+      <p class="text-sm text-gray-500 mb-6">Su cuenta ha sido creada y vinculada al estudiante correctamente.</p>
+      <div class="w-full bg-surface-container rounded-sm p-4 space-y-3 text-left">
+        <div>
+          <p class="text-xs text-gray-400 uppercase tracking-wider">Correo</p>
+          <p id="successEmail" class="text-sm font-medium text-on-surface"></p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400 uppercase tracking-wider">Estudiante Vinculado</p>
+          <p id="successEstudiante" class="text-sm font-medium text-on-surface"></p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-400 uppercase tracking-wider">Rol</p>
+          <p id="successRol" class="text-sm font-medium text-on-surface"></p>
+        </div>
+      </div>
+      <a href="{% url 'not-found' %}"
+         class="mt-6 inline-flex items-center gap-2 h-11 px-6 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all">
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        Ir al inicio
+      </a>
+    </div>
+  </div>
+
+  <div class="mt-8 pt-6 border-t border-gray-100 text-center">
+    <p class="text-xs text-gray-400 flex items-center justify-center gap-1.5">
+      <span class="material-symbols-outlined text-[14px]">verified_user</span>
+      Conexión Segura Verificada
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script nonce="{{csp_nonce}}">
+(function () {
+
+var SEDES = {
+  "IED Norte": 1,
+  "IED Sur": 2,
+  "IED Oriental": 3,
+  "IED Occidental": 4
+};
+
+function showMessage(text, type) {
+  var container = document.getElementById("messageContainer");
+  if (!text) {
+    container.classList.add("hidden");
+    container.innerHTML = "";
+    return;
+  }
+  var bg = type === "success" ? "bg-risk-low/10 text-risk-low border-risk-low/20"
+       : type === "error"   ? "bg-error-container text-on-error-container border-error/20"
+       : type === "warning" ? "bg-risk-medium/10 text-risk-medium border-risk-medium/20"
+       : "bg-primary-container text-on-primary-fixed border-primary-fixed-dim/20";
+  container.className = "p-4 rounded-sm border text-sm flex items-center gap-3 " + bg;
+  container.innerHTML = '<span class="material-symbols-outlined text-[18px] shrink-0">'
+    + (type === "success" ? "check_circle" : type === "error" ? "error" : type === "warning" ? "warning" : "info")
+    + '</span><span>' + text + '</span>';
+  container.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(function () { container.classList.add("hidden"); }, 8000);
+}
+
+function showSuccess(data) {
+  document.getElementById("stepForm").classList.add("hidden");
+  document.getElementById("successEmail").textContent = data.padre.correo;
+  document.getElementById("successEstudiante").textContent = "ID #" + data.padre.estudiante_id;
+  var rolMap = {1: "Acudiente N1", 2: "Docente N2", 3: "Coordinador N3", 4: "Rector N4", 5: "Admin TI N5"};
+  document.getElementById("successRol").textContent = rolMap[data.padre.nivel_acceso] || "Nivel " + data.padre.nivel_acceso;
+  document.getElementById("stepSuccess").classList.remove("hidden");
+  document.getElementById("stepSuccess").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  document.getElementById("registerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    var token = document.getElementById("token").value.trim();
+    var email = document.getElementById("email").value.trim();
+    var nombre = document.getElementById("nombre").value.trim();
+    var sedeNombre = document.getElementById("sede").value;
+    var sedeId = SEDES[sedeNombre];
+
+    if (!token || !email || !nombre || !sedeId) {
+      showMessage("Complete todos los campos obligatorios.", "warning");
+      return;
+    }
+
+    var btn = document.getElementById("registerBtn");
+    var btnText = document.getElementById("registerBtnText");
+    var spinner = document.getElementById("registerSpinner");
+    btn.disabled = true;
+    btnText.textContent = "Vinculando...";
+    spinner.classList.remove("hidden");
+
+    fetch('/api/v1/vinculos/registro-padre/', {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token: token,
+        correo: email,
+        nombre_completo: nombre,
+        sede_id: sedeId
+      })
+    })
+    .then(function (r) {
+      return r.json().then(function (data) { return { status: r.status, data: data }; });
+    })
+    .then(function (res) {
+      btn.disabled = false;
+      btnText.textContent = "Vincular Cuenta";
+      spinner.classList.add("hidden");
+
+      if (res.status === 201) {
+        localStorage.setItem("access_token", res.data.access);
+        localStorage.setItem("refresh_token", res.data.refresh);
+        showSuccess(res.data);
+      } else {
+        var msg = res.data.detail || "Error al vincular. Verifique los datos e intente nuevamente.";
+        showMessage(msg, "error");
+      }
+    })
+    .catch(function () {
+      btn.disabled = false;
+      btnText.textContent = "Vincular Cuenta";
+      spinner.classList.add("hidden");
+      showMessage("No se pudo conectar con el servidor. Verifique su conexión.", "error");
+    });
+  });
+});
+
+})();
+</script>
+{% endblock %}
