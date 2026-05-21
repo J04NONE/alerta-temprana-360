@@ -32,3 +32,15 @@ class AlertRegistrationView(TemplateView):
         )
         context['estudiantes'] = list(estudiantes)
         return context
+
+
+class StudentHistory360View(TemplateView):
+    template_name = 'dashboard/student_history_360.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['student_id'] = kwargs.get('student_id')
+        context['mock_case'] = self.request.GET.get('mock_case', 'ok')
+        context['mock_case_export'] = self.request.GET.get('mock_case_export', 'ok')
+        context['demo_role'] = self.request.GET.get('demo_role', '').upper()
+        return context
