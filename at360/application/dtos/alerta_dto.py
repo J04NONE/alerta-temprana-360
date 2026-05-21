@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 
 
-@dataclass
+@dataclass(frozen=True)
 class AlertaDTO:
     modulo: str
     descripcion: str
-    estudiante: object
+    estudiante_id: int

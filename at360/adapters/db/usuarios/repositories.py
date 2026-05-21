@@ -21,6 +21,9 @@ class DjangoUsuarioRepository(IUsuarioRepository):
     def existe_por_correo(self, correo: str) -> bool:
         return UsuarioORM.objects.filter(email=correo).exists()
 
+    def desactivar(self, usuario_id: int) -> None:
+        UsuarioORM.objects.filter(pk=usuario_id).update(is_active=False)
+
     @staticmethod
     def _to_domain(orm: UsuarioORM) -> Usuario:
         return Usuario(

@@ -20,3 +20,4 @@ class VinculoPadreEstudiante:
     padre_id: int
     estudiante_id: int
     vinculado_en: datetime
+    activo: bool = True

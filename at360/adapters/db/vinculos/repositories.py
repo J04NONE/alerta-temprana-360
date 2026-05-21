@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from at360.domain.vinculo import TokenOTP, VinculoPadreEstudiante
 from at360.ports.repositories import IOTPTokenRepository, IVinculoRepository
 from .models import OTPTokenORM, VinculoPadreEstudianteORM
@@ -45,6 +47,23 @@ class DjangoVinculoRepository(IVinculoRepository):
         )
         return self._to_domain(orm)
 
+    def buscar_activo_por_padre(self, padre_id: int) -> VinculoPadreEstudiante | None:
+        try:
+            orm = VinculoPadreEstudianteORM.objects.get(padre_id=padre_id, activo=True)
+            return self._to_domain(orm)
+        except VinculoPadreEstudianteORM.DoesNotExist:
+            return None
+
+    def revocar_padre(self, padre_id: int, razon: str) -> VinculoPadreEstudiante:
+        ahora = datetime.now(tz=timezone.utc)
+        VinculoPadreEstudianteORM.objects.filter(padre_id=padre_id, activo=True).update(
+            activo=False,
+            revocado_en=ahora,
+            razon_revocacion=razon,
+        )
+        orm = VinculoPadreEstudianteORM.objects.get(padre_id=padre_id, activo=False)
+        return self._to_domain(orm)
+
     @staticmethod
     def _to_domain(orm: VinculoPadreEstudianteORM) -> VinculoPadreEstudiante:
         return VinculoPadreEstudiante(
@@ -52,4 +71,5 @@ class DjangoVinculoRepository(IVinculoRepository):
             padre_id=orm.padre_id,
             estudiante_id=orm.estudiante_id,
             vinculado_en=orm.vinculado_en,
+            activo=orm.activo,
         )

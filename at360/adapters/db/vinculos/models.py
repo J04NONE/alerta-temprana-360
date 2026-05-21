@@ -14,9 +14,12 @@ class OTPTokenORM(models.Model):
 
 
 class VinculoPadreEstudianteORM(models.Model):
-    padre_id      = models.IntegerField()       # ref a UsuarioORM, sin FK (límite hexagonal)
-    estudiante_id = models.IntegerField()
-    vinculado_en  = models.DateTimeField()
+    padre_id          = models.IntegerField()       # ref a UsuarioORM, sin FK (límite hexagonal)
+    estudiante_id     = models.IntegerField()
+    vinculado_en      = models.DateTimeField()
+    activo            = models.BooleanField(default=True)
+    revocado_en       = models.DateTimeField(null=True, blank=True)
+    razon_revocacion  = models.TextField(null=True, blank=True)
 
     class Meta:
         app_label = 'vinculos'
