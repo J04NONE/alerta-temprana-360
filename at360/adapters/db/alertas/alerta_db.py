@@ -1,6 +1,16 @@
+from django.db.models import Case, IntegerField, Value, When
+
 from at360.ports.repositories import IAlertaRepository
 from at360.domain.alerta import Alerta
 from .models import AlertaORM
+
+_ORDEN_CRITICIDAD = Case(
+    When(nivel_riesgo='critico', then=Value(0)),
+    When(nivel_riesgo='alto',    then=Value(1)),
+    When(nivel_riesgo='medio',   then=Value(2)),
+    default=Value(3),
+    output_field=IntegerField(),
+)
 
 
 class AlertaRepositorioDB(IAlertaRepository):
@@ -31,6 +41,15 @@ class AlertaRepositorioDB(IAlertaRepository):
     def actualizar_estado(self, alerta_id: int, nuevo_estado: str) -> Alerta:
         AlertaORM.objects.filter(pk=alerta_id).update(estado=nuevo_estado)
         return self._to_domain(AlertaORM.objects.get(pk=alerta_id))
+
+    def listar_activas_por_criticidad(self) -> list[Alerta]:
+        qs = (
+            AlertaORM.objects
+            .filter(estado__in=['activa', 'en_seguimiento'])
+            .annotate(orden=_ORDEN_CRITICIDAD)
+            .order_by('orden', 'timestamp')
+        )
+        return [self._to_domain(o) for o in qs]
 
     @staticmethod
     def _to_domain(orm: AlertaORM) -> Alerta:
