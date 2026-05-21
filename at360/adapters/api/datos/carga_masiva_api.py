@@ -1,10 +1,14 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser
+from rest_framework.permissions import IsAuthenticated
 
-from at360.application.use_cases.cargar_datos_masivos import CargarDatosMasivos
+from at360.adapters.db.usuarios.utils import resolve_domain_user
+from at360.domain.usuario import NivelAcceso
+from at360.adapters.db.alertas.alerta_db import AlertaRepositorioDB
+from at360.adapters.db.datos.dato_academico_db import DatoAcademicoRepositorioDB
+from at360.application.use_cases.cargar_datos_masivos import CargarDatosMasivosUseCase
 
 
 class CargaMasivaView(APIView):
@@ -13,10 +17,14 @@ class CargaMasivaView(APIView):
 
     def post(self, request):
 
-        # Verificar que el usuario tiene nivel de acceso suficiente (nivel 4 = Admin Institución)
-        if not hasattr(request.user, 'perfil') or request.user.perfil.nivel_acceso < 4:
+        # Verificar nivel de acceso usando el helper del proyecto
+        usuario_dominio = resolve_domain_user(request.user)
+        if usuario_dominio.nivel_acceso not in (
+            NivelAcceso.RECTOR,
+            NivelAcceso.COORDINADOR,
+        ):
             return Response(
-                {'error': 'Solo el Administrador de Institución puede realizar cargas masivas.'},
+                {'detail': 'Sin permiso.'},
                 status=status.HTTP_403_FORBIDDEN
             )
 
@@ -35,7 +43,7 @@ class CargaMasivaView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Leer contenido del archivo
+        # Leer contenido
         try:
             contenido = archivo.read().decode('utf-8')
         except UnicodeDecodeError:
@@ -44,9 +52,12 @@ class CargaMasivaView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Ejecutar use case
-        use_case  = CargarDatosMasivos()
-        resultado = use_case.ejecutar(contenido)
+        # Inyectar repositorios y ejecutar use case
+        uc = CargarDatosMasivosUseCase(
+            alerta_repo = AlertaRepositorioDB(),
+            dato_repo   = DatoAcademicoRepositorioDB(),
+        )
+        resultado = uc.ejecutar(contenido, actor_id=request.user.id)
 
         if not resultado['exito']:
             return Response(
