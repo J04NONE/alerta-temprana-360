@@ -70,9 +70,9 @@
 - **Widgets:**
   - **Usuarios por sede:** Listado con roles y último login
   - **Logs de auditoría:** Últimos eventos del sistema
-  - **Estado técnicos:** Conexión Supabase, Redis, Celery
+  - **Estado técnicos:** Conexión Supabase, Logs de eventos, Cron Job
   - **Revocaciones pendientes:** Vínculos desactivados sin resolver
-- **Acciones rápidas:** Crear usuario, Ver log, Reiniciar cola
+- **Acciones rápidas:** Crear usuario, Ver log, Verificar escalamientos
 
 ---
 

@@ -328,7 +328,7 @@ Los registros existentes (vínculos de HU-02) necesitan un valor. `DEFAULT TRUE`
 
 ### ¿Por qué el JWT del padre no se invalida inmediatamente?
 
-JWT es stateless por diseño: una vez emitido, es válido hasta que expire. Para invalidarlo inmediatamente usaríamos una lista negra (Redis o tabla en DB). En este sprint, al poner `is_active=False` en `UsuarioORM`, Django rechaza el token en el siguiente request autenticado — el padre puede hacer como máximo una llamada más antes de ser bloqueado. Es una solución aceptable para el nivel de riesgo actual. Una lista negra es mejora para iteraciones futuras.
+JWT es stateless por diseño: una vez emitido, es válido hasta que expire. Para invalidarlo inmediatamente usamos una lista negra de tokens en PostgreSQL (tabla `token_blacklist`) — ver ADR-004. En este sprint, al poner `is_active=False` en `UsuarioORM` + consultar la tabla `token_blacklist`, Django rechaza el token en el siguiente request autenticado — el padre puede hacer como máximo una llamada más antes de ser bloqueado. Es una solución aceptable para el nivel de riesgo actual. Una mejora con Redis (lista negra en memoria) queda para iteraciones futuras si el volumen lo requiere.
 
 ### ¿Por qué el Coordinador envía el `padre_id` en la URL y no en el body?
 

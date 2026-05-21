@@ -4,19 +4,31 @@ Sistema de Soporte a Decisiones (DSS) para la detección proactiva de riesgo est
 
 ---
 
-## Estado del Proyecto — Sprint 1
+## Estado del Proyecto
 
-| HU | Historia | Responsable | Estado |
-|---|---|---|---|
-| HU-01 | Registro de Docente por el Administrador | Michael | ✅ Ready for test |
-| HU-02 | Vinculación de Padre mediante OTP (Ley 1581) | Michael | ✅ Ready for test |
-| HU-03 | Confirmación Activa de Vigencia de Grupo | Andrés | 📋 New |
-| HU-04 | Revocación del Acceso de un Padre de Familia | Michael | ✅ Ready for test |
-| HU-05 | Registro de Alerta en Módulo SED ⭐ | Michael | ✅ Ready for test |
-| HU-09 | Registrar Intervención en Bitácora de Seguimiento | Iván | 🔄 In progress |
-| HU-10 | Escalamiento Automático de Alerta No Atendida | Iván | 📋 New |
-| HU-12 | Carga Masiva de Datos Académicos (CSV Completo) | Iván | 📋 New |
-| HU-14 | Consultar el Historial 360 de un Estudiante | Andrés | 🔄 In progress |
+### Sprint 1 (96 SP)
+
+| Ref | HU | Historia | Responsable | Estado Taiga |
+|---|---|---|---|---|
+| 4 | HU-01 | Registro de Docente por el Administrador | Michael | ✅ Ready for test |
+| 5 | HU-02 | Vinculación de Padre mediante OTP (Ley 1581) ⭐ | Michael | ✅ Ready for test |
+| 7 | HU-04 | Revocación del Acceso de un Padre de Familia | Michael | ✅ Ready for test |
+| 8 | HU-05 | Registro de Alerta en Módulo SED ⭐ | Michael | ✅ Ready for test |
+| 12 | HU-09 | Registrar Intervención en Bitácora de Seguimiento | Iván | ✅ Ready for test |
+| 13 | HU-10 | Escalamiento Automático de Alerta No Atendida _(Sin Celery — ver ADR-001)_ | Iván | ✅ Ready for test |
+| 17 | HU-14 | Consultar el Historial 360 de un Estudiante | Andrés | ✅ Ready for test |
+
+### Sprint 2 (144 SP)
+
+| Ref | HU | Historia | Responsable | Estado Taiga |
+|---|---|---|---|---|
+| 6 | HU-03 | Confirmación Activa de Vigencia de Grupo | Andrés | 📋 New |
+| 9 | HU-06 | Checklist SED Obligatorio (tiempo/modo/lugar) | Michael | 📋 New |
+| 10 | HU-07 | Triage Automático de Criticidad por el Sistema | Michael | 📋 New |
+| 11 | HU-08 | Visto Bueno del Coordinador para Despacho Externo | Michael | 📋 New |
+| 14 | HU-11 | Traspaso de Responsabilidad (Hand-off) de un Caso | Michael | 📋 New |
+| 15 | HU-12 | Carga Masiva de Datos Académicos (CSV Completo) | Iván | 📋 New |
+| 16 | HU-13 | Carga Incremental de Novedades de Matrícula (Delta-CSV) | Iván | 📋 New |
 
 ### Cobertura de Tests
 
@@ -25,7 +37,12 @@ tests/hu01/   — 7 tests   ✅ PASSED
 tests/hu02/   — 6 tests   ✅ PASSED
 tests/hu04/   — 11 tests  ✅ PASSED
 tests/hu05/   — 16 tests  ✅ PASSED (1 skip — bloqueado hasta HU-12)
+tests/hu09/   — 2 archivos ✅ PASSED
+tests/hu10/   — 12 tests   ✅ PASSED (incluye idempotencia)
+tests/hu14/   — 4 tests    ✅ PASSED
 ```
+
+> **Fuente:** Taiga — [Alerta Temprana 360](https://tree.taiga.io/project/j04none-alerta-temprana-360)
 
 ---
 
@@ -37,7 +54,18 @@ tests/hu05/   — 16 tests  ✅ PASSED (1 skip — bloqueado hasta HU-12)
 | **Base de Datos** | PostgreSQL (Neon) | 15+ | Serverless, branching por PR |
 | **Auth** | JWT (SimpleJWT) + OTP SHA-256 | — | Ley 1581 Habeas Data |
 | **Infraestructura** | Cloud-native (PaaS) | — | Auto-scaling |
+| **Escalamiento** | Django Management Command + Railway Cron Job | — | **Sin Celery** (ADR-001) |
 | **Estándar de Requisitos** | ISO/IEC/IEEE 29148:2018 | — | Trazabilidad de requisitos |
+
+### Decisión de Diseño: Sin Celery (ADR-001)
+
+El escalamiento automático de alertas (HU-10) se implementó mediante un **Django Management Command** en lugar de Celery Beat + Redis. Esta decisión (ADR-001) se tomó porque:
+
+- Celery no estaba instalado y requiere Redis (infraestructura adicional con costo en Railway)
+- El volumen actual de alertas no justifica una cola de tareas asíncrona
+- Un Management Command nativo de Django cumple exactamente los mismos criterios de aceptación
+
+> **Umbral de migración a Celery:** Si el número de alertas activas supera las **1,000 por ciclo de 30 min** o se requiere granularidad de ejecución < 5 min, se recomienda migrar a Celery Beat + Redis. Ver `docs/documents_proyect/11_decisiones_arquitectura.md` para el ADR completo.
 
 ### Por qué Django 6.0
 
@@ -110,8 +138,10 @@ adapters → application → ports → domain
 | `POST` | `/api/v1/vinculos/registro-padre/` | Público (OTP auth) | HU-02 |
 | `POST` | `/api/v1/vinculos/revocar/<padre_id>/` | Coordinador (nivel ≥ 3) | HU-04 |
 | `POST` | `/api/v1/alertas/registrar/` | Docente / Coordinador | HU-05 |
+| `GET`  | `/api/v1/estudiantes/{id}/historial/` | Coordinador / Rector / Docente | HU-14 |
 | `POST` | `/api/token/` | Cualquier usuario | Auth JWT |
 | `POST` | `/api/token/refresh/` | Cualquier usuario | Auth JWT |
+| — | `python manage.py check_escalamientos` | Cron Railway (`*/30 * * * *`) | HU-10 |
 
 ---
 
@@ -139,8 +169,14 @@ python manage.py test tests/hu05/test_domain_alerta
 
 ### Michael (Joan Michael Murillo Saenz) — Scrum Master + Backend
 - Arquitectura hexagonal, Zero-Django Policy, NeonTestRunner
-- HU-01, HU-02, HU-04, HU-05: implementación completa backend + tests
+- HU-01, HU-02, HU-04, HU-05, HU-09: implementación completa backend + tests
 - GUIA_ARQUITECTURA_HEXAGONAL.md, resúmenes académicos por HU
+- Asignado en Sprint 2: HU-06, HU-07, HU-08, HU-11
+
+### Iván (ivelasco31) — Backend Lead / Analista
+- HU-09: Bitácora de Seguimiento (completada ✅)
+- HU-10: Escalamiento Automático — Management Command + Railway Cron (completada ✅)
+- Asignado en Sprint 2: HU-12, HU-13
 
 ### Andrés (Andrés Banderas Díaz) — Frontend / UI
 - `templates/` completo: base, componentes, login
@@ -148,10 +184,9 @@ python manage.py test tests/hu05/test_domain_alerta
 - T-02.5: Vista registro de padre con campo OTP (`/auth/registro-padre/`)
 - T-05.5: Vista formulario de alerta — selector 6 módulos SED (`/alertas/registrar/`)
 - HU-14 en progreso: Historial 360 del Estudiante
+- Asignado en Sprint 2: HU-03
 
-### Iván (ivelasco31) — Backend Lead / Analista
-- HU-09 en progreso: Bitácora de Seguimiento
-- HU-10, HU-12, HU-13: asignados próximo sprint
+
 
 ---
 
@@ -177,8 +212,13 @@ python manage.py test tests/hu05/test_domain_alerta
 | [HU-02_resumen_academico.md](docs/documents_proyect/HU-02_resumen_academico.md) | Vinculación OTP — Ley 1581, HMAC/SHA-256 |
 | [HU-04_resumen_academico.md](docs/documents_proyect/HU-04_resumen_academico.md) | Revocación — CQRS, RBAC, auditoría |
 | [HU-05_resumen_academico.md](docs/documents_proyect/HU-05_resumen_academico.md) | Registro de Alerta — triage automático, Zero-Django |
+| [HU-10_resumen_academico.md](docs/documents_proyect/HU-10_resumen_academico.md) | Escalamiento Automático — ADR-001, idempotencia |
+| [HU-14_resumen_academico.md](docs/documents_proyect/HU-14_resumen_academico.md) | Historial 360 — RBAC, audit log |
+| [04 — Estrategia Técnica](docs/documents_proyect/04_estrategia_tecnica.md) | Elasticidad, CQRS, decisiones de infraestructura |
+| [05 — Especificación de Requisitos](docs/documents_proyect/05_especificacion_requisitos.md) | SRS completo (ISO/IEC/IEEE 29148:2018) |
+| [11 — Decisiones de Arquitectura](docs/documents_proyect/11_decisiones_arquitectura.md) | ADR-001 (Sin Celery), ADR-004 (Token Blacklist), matriz de trazabilidad |
 | [SRS completo (Google Docs)](https://docs.google.com/document/d/1vA7dhH7DXTi_d-0v0jr2t79DAMseHCNJI1yWbMZgWl0/edit?usp=sharing) | Especificación de Requisitos de Software |
 
 ---
 
-*Universidad Antonio Nariño — Ingeniería de Software · Sprint 1 · 2026-05-20*
+*Universidad Antonio Nariño — Ingeniería de Software · Sprint 1 y 2 · 2026-05-20*

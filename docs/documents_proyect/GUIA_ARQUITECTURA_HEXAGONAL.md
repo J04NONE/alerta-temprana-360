@@ -283,7 +283,7 @@ git merge origin/main
 R: No. El use case llama a un metodo del repositorio (ej: `self._repo.buscar_por_estudiante(id)`). El `filter()` va dentro del repositorio en `adapters/db/`.
 
 **P: Necesito mandar un email cuando se guarda una alerta. ¿Django signals?**
-R: No. Llama la funcion de notificacion desde el use case despues de `guardar()`. Cuando Celery este configurado, usa `.delay()` ahi mismo.
+R: No. Llama la funcion de notificacion desde el use case despues de `guardar()`. Actualmente es un stub síncrono (`logger.warning`). Cuando se configure un servicio de colas de tareas (futuro Celery si el volumen lo justifica, ver ADR-001), la llamada asíncrona se agregará en ese mismo punto.
 
 **P: El ORM necesita un ForeignKey a otro modelo. ¿Lo pongo en el dataclass del dominio?**
 R: No. En el dominio usa `estudiante_id: int`. En el ORM puedes poner un `IntegerField` hasta que el modelo relacionado exista; cuando exista, conviertes a `ForeignKey` solo en el ORM — el dominio no cambia.

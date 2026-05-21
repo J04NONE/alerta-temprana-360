@@ -16,6 +16,7 @@ class RegistroPadreSerializer(serializers.Serializer):
     correo          = serializers.EmailField()
     nombre_completo = serializers.CharField(max_length=255)
     sede_id         = serializers.IntegerField(min_value=1)
+    contrasena      = serializers.CharField(min_length=8, write_only=True)
 
     def to_command(self) -> VincularPadreCommand:
         return VincularPadreCommand(

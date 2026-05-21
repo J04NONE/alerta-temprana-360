@@ -27,7 +27,9 @@ La elasticidad es la capacidad del sistema para adaptarse a la carga en tiempo r
 
 1. **Capa de Backend (Django):** Despliegue en contenedores (Docker) gestionados por un clúster (Kubernetes o AWS ECS) con reglas de *Auto-Scaling Group* basadas en uso de CPU y RAM.
 2. **Capa de Datos (Supabase/PostgreSQL):** Uso de *Read Replicas* para distribuir la carga de consultas de los dashboards de directivos, manteniendo la instancia primaria para escrituras de alertas.
-3. **Capa de Aplicación:** Implementación de colas de tareas (Celery + Redis) para que el envío de 10,000 notificaciones simultáneas no bloquee el hilo principal de la aplicación.
+3. **Capa de Aplicación (Plan Original):** Implementación de colas de tareas (Celery + Redis) para que el envío de 10,000 notificaciones simultáneas no bloquee el hilo principal de la aplicación.
+
+   > **Decisión de Diseño ADR-001 (2026-05):** Durante la implementación de HU-10 (Escalamiento Automático), se descartó Celery + Redis porque requería infraestructura adicional no disponible en Railway sin costo extra. En su lugar se implementó un **Django Management Command** (`check_escalamientos`) ejecutado por el **Cron Job de Railway** (`*/30 * * * *`). Esta alternativa cumple exactamente los mismos criterios de aceptación de HU-10 sin añadir dependencias externas. Ver `11_decisiones_arquitectura.md` para el ADR completo.
 
 ## 3. Estrategia de Prueba de Carga
 
@@ -104,7 +106,7 @@ Mezclar ambos en el mismo modelo de datos crea contención en la BD primaria.
 | --- | --- | --- | --- |
 | **Command** | `CreateAlertCommand` | Registra una nueva alerta de riesgo | Instancia primaria (escritura) |
 | **Command** | `UpdateFollowUpCommand` | Actualiza el seguimiento de un caso | Instancia primaria |
-| **Command** | `SendNotificationCommand` | Encola notificación (Celery) | Redis / primaria |
+| **Command** | `SendNotificationCommand` | Encola notificación (Management Cmd / futuro Celery) | primaria (stub — notificación pendiente de servicio externo) |
 | **Query** | `GetStudentRiskQuery` | Dashboard individual del estudiante | Read Replica |
 | **Query** | `GetDashboardStatsQuery` | KPIs para directivos (10k usuarios) | Read Replica |
 | **Query** | `GetAlertHistoryQuery` | Histórico de alertas por periodo | Read Replica |
@@ -136,5 +138,6 @@ la operación es una lectura o una escritura.
 * Los **Command Handlers** retornan solo IDs o confirmaciones — nunca entidades completas.
 * Los **Query Handlers** pueden usar SQL directo (`django.db.connection.cursor`) sobre
   la Read Replica para consultas analíticas que no encajan limpiamente en el ORM.
-* Celery gestiona los Commands asíncronos (`SendNotificationCommand`) para no bloquear
-  el hilo HTTP bajo picos de carga (ver §2 — Celery + Redis).
+* El escalamiento automático se gestiona mediante un **Django Management Command** (`check_escalamientos`)
+  ejecutado por el Cron Job de Railway cada 30 minutos. Los Commands asíncronos (`SendNotificationCommand`)
+  quedan como mejora futura si el volumen lo requiere (ver ADR-001 en `11_decisiones_arquitectura.md`).

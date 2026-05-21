@@ -7,8 +7,12 @@
 
 {% block content %}
 <div class="mb-8 flex flex-col items-center gap-4">
-  <img alt="Logo" class="w-16 h-16 rounded-sm shadow-sm"
-       src="https://lh3.googleusercontent.com/aida/ADBb0uiEVjTAOs4rt_Afc3E-jptbreQkRtlmJpN8WeGn6syQywWVlmOZEq4xfb1yaxhVl7P5fTBzYWpyWr9lgzDosDdfHALmot9GcU_TlqLoCTiW8pMDFJ_HykAvLFVAgCUcfysivwQ2tqSvFwZLSVih1J381jrX8_O3A3hGk6ryXRMCz2g96kdJyuICTZsz5HPXmT0sSPGX-qH-ChyDi5pMg0cxwEk5qL8kPmKjJwZUf_ExaA8WsP74WO9nnp06">
+  <div class="w-16 h-16 rounded-sm shadow-sm bg-primary-container flex items-center justify-center">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" class="w-10 h-10">
+      <circle cx="24" cy="24" r="20" fill="#bec6e0"/>
+      <path d="M24 12a12 12 0 1 1 0 24 12 12 0 0 1 0-24zm0 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-4 7h8a4 4 0 0 1-8 0z" fill="#131b2e"/>
+    </svg>
+  </div>
   <h1 class="text-3xl font-display-lg font-bold text-primary tracking-tight">Alerta Temprana</h1>
 </div>
 
@@ -76,17 +80,16 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
 <script nonce="{{csp_nonce}}">
 (function() {
-  var token = localStorage.getItem('access_token');
+  var token = AT360.auth.getAccessToken();
   if (token) {
-    try {
-      var payload = JSON.parse(atob(token.split('.')[1]));
-      if (payload.nivel_acceso >= 2) {
-        window.location.replace('{% url "alert-registration" %}');
-        return;
-      }
-    } catch(e) {}
+    var payload = AT360.auth.parseJwtPayload(token);
+    if (payload && payload.nivel_acceso >= 2) {
+      window.location.replace('{% url "alert-registration" %}');
+      return;
+    }
   }
 
   var form = document.getElementById('loginForm');
@@ -111,16 +114,15 @@
     spinner.classList.remove('hidden');
     errorDiv.classList.add('hidden');
 
-    fetch('/api/token/', {
+    AT360.api.request('/api/token/', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email: email, password: password})
+      body: JSON.stringify({email: email, password: password}),
+      authRequired: false,
+      retryOn401: false
     })
-    .then(function(r) { return r.json().then(function(data) { return {status: r.status, data: data}; }); })
     .then(function(res) {
       if (res.status === 200) {
-        localStorage.setItem('access_token', res.data.access);
-        localStorage.setItem('refresh_token', res.data.refresh);
+        AT360.auth.setTokens(res.data.access, res.data.refresh);
         window.location.href = '{% url "alert-registration" %}';
       } else {
         var msg = res.data.detail || 'Credenciales inválidas. Verifique su correo y contraseña.';
@@ -131,7 +133,7 @@
         spinner.classList.add('hidden');
       }
     })
-    .catch(function(err) {
+    .catch(function() {
       showError('Error de conexión con el servidor. Verifique que el servidor esté encendido.');
       btn.disabled = false;
       btnText.textContent = 'Ingresar';
