@@ -83,7 +83,7 @@
     try {
       var payload = JSON.parse(atob(token.split('.')[1]));
       if (payload.nivel_acceso >= 2) {
-        window.location.replace('{% url "not-found" %}');
+        window.location.replace('{% url "alert-registration" %}');
         return;
       }
     } catch(e) {}
@@ -121,7 +121,7 @@
       if (res.status === 200) {
         localStorage.setItem('access_token', res.data.access);
         localStorage.setItem('refresh_token', res.data.refresh);
-        window.location.href = '{% url "not-found" %}';
+        window.location.href = '{% url "alert-registration" %}';
       } else {
         var msg = res.data.detail || 'Credenciales inválidas. Verifique su correo y contraseña.';
         if (res.status === 401) msg = 'Credenciales inválidas. Verifique su correo y contraseña.';

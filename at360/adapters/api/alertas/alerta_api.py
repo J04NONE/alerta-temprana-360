@@ -22,6 +22,7 @@ class AlertaCreateView(APIView):
             )
 
         datos = request.data
+
         dto = AlertaDTO(
             modulo=datos['modulo'],
             descripcion=datos['descripcion'],

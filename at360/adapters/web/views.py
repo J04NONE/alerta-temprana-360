@@ -1,4 +1,5 @@
 from django.views.generic import TemplateView
+from at360.adapters.db.usuarios.models import UsuarioORM
 
 
 class LoginView(TemplateView):
@@ -23,3 +24,11 @@ class ParentRegistrationView(TemplateView):
 
 class AlertRegistrationView(TemplateView):
     template_name = 'dashboard/alert_registration.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        estudiantes = UsuarioORM.objects.filter(rol='Estudiante').order_by('id').values(
+            'id', 'first_name', 'last_name', 'email', 'sede_id'
+        )
+        context['estudiantes'] = list(estudiantes)
+        return context

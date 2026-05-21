@@ -29,8 +29,8 @@ class AlertaORM(models.Model):
     estado        = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='activa')
     nivel_riesgo  = models.CharField(max_length=10, choices=NIVEL_RIESGO_CHOICES)
     descripcion   = models.TextField(max_length=2000)
-    estudiante_id = models.IntegerField()   # sin FK hasta HU-12
-    docente_id    = models.IntegerField()   # sin FK hasta HU-12
+    estudiante_id = models.IntegerField()
+    docente_id    = models.IntegerField()
     timestamp     = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -38,4 +38,4 @@ class AlertaORM(models.Model):
         ordering = ['-timestamp']
 
     def __str__(self):
-        return f'[{self.modulo}] {self.estado} — {self.timestamp:%Y-%m-%d %H:%M}'
+        return f'[{self.modulo}] {self.get_estado_display()} — {self.timestamp:%Y-%m-%d %H:%M}'

@@ -38,4 +38,5 @@ class RegistrarAlertaUseCase:
             docente_id=docente.id,
             timestamp=None,
         )
+
         return self._repo.guardar(alerta)
