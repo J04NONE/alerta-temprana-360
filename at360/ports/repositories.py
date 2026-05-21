@@ -3,6 +3,7 @@ from at360.domain.usuario import Usuario
 from at360.domain.vinculo import TokenOTP, VinculoPadreEstudiante
 from at360.domain.alerta import Alerta
 from at360.domain.seguimiento import Seguimiento
+from at360.domain.grupo import GrupoAsignacion
 
 
 class IUsuarioRepository(ABC):
@@ -77,3 +78,18 @@ class IDatoAcademicoRepository(ABC):
 
     @abstractmethod
     def guardar_lote(self, datos: list) -> int: ...
+
+
+class IGrupoRepository(ABC):
+
+    @abstractmethod
+    def listar_por_docente(self, docente_id: int) -> list[GrupoAsignacion]: ...
+
+    @abstractmethod
+    def confirmar_grupo(self, docente_id: int) -> list[GrupoAsignacion]: ...
+
+    @abstractmethod
+    def remover_estudiante(self, docente_id: int, estudiante_id: int) -> GrupoAsignacion: ...
+
+    @abstractmethod
+    def tiene_confirmacion_vigente(self, docente_id: int) -> bool: ...
