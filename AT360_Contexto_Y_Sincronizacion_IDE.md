@@ -2,7 +2,7 @@
 
 > **Directiva de la Junta de Arquitectura para el Agente Autónomo del IDE (Antigravity IDE)**
 > **Estándar de Referencia:** ISO/IEC/IEEE 29148:2018 | Ley 1581 de 2012 (Habeas Data) | Ley 1620 de 2013 (Convivencia Escolar)
-> **Estado del Repositorio:** Sincronizado vía API con Taiga. Siguiente paso: Implementación del Sprint 1.
+> **Estado del Repositorio:** Sprint 1 completado. HU-10 (escalamiento automático) mergeado a main. Siguiente paso: Sprint 2.
 
 ---
 
@@ -65,7 +65,20 @@ Para evitar que un reporte de alta gravedad sea despachado a entes externos (com
 2. **Triage Automático:** El sistema evalúa el módulo y la gravedad del incidente (ej. Conducta Suicida es clasificada automáticamente como Criticidad Alta).
 3. **Visto Bueno del Coordinador (Aprobador):** Las alertas clasificadas como críticas no salen del sistema hacia entidades gubernamentales externas hasta que el Coordinador de Convivencia (Nivel 3) revise la cadena de hechos y otorgue su aprobación digitalizada.
 
-### 2.4 Alertas Huérfanas y Hand-off Obligatorio (RB-37)
+### 2.4 HU-10 — Escalamiento Automático (Sin Celery)
+
+El escalamiento automático de alertas no atendidas (HU-10) se implementó mediante un **Django Management Command** (`check_escalamientos`) ejecutado por el **Cron Job de Railway** cada 30 minutos (`*/30 * * * *`), en lugar de usar Celery Beat como estaba planificado originalmente.
+
+**Decisión de diseño (ADR-001):** Se descartó Celery + Redis porque:
+- Celery no estaba instalado y requería Redis (infraestructura adicional con costo en Railway)
+- El volumen actual de alertas no justifica una cola de tareas asíncrona
+- Un Management Command nativo de Django cumple exactamente los mismos criterios de aceptación
+
+**Idempotencia:** Si el Cron Job ejecuta el comando dos veces seguidas, la misma alerta no se escala dos veces. El comando verifica el `LogAuditoriaORM` (evento `ALERTA_ESCALADA`) antes de procesar cada candidata.
+
+Ver `docs/documents_proyect/11_decisiones_arquitectura.md` para el ADR completo y la matriz de trazabilidad.
+
+### 2.5 Alertas Huérfanas y Hand-off Obligatorio (RB-37)
 * **Regla de Negocio (RB-37):** *"El sistema bajo ningún escenario permitirá desvincular o archivar a un estudiante si posee una alerta abierta o en seguimiento dentro de los módulos MOD-01 (Abuso) o MOD-03 (Suicidio)"*.
 * Si un docente intenta desvincular a un estudiante de su grupo por error académico o traslado, el backend detendrá la transacción y exigirá la ejecución de un **Hand-off (Traspaso de caso)** explícito que asigne al Coordinador o al nuevo docente como custodio del expediente de acompañamiento.
 
