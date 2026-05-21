@@ -2,12 +2,23 @@
 .git/contexto.md
 contexto.md
 T01_APPROVAL_SPEC.md
+<<<<<<< Updated upstream
 # Archivos de planificación Claude Code (sesión local)
 task_plan.md
 findings.md
 progress.md
 ManualSkills.md
 
+=======
+
+# Archivos de planificación interna — nunca al repositorio
+task_plan.md
+findings.md
+progress.md
+
+# Planificación interna de Claude Code
+docs/superpowers/
+>>>>>>> Stashed changes
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
