@@ -13,6 +13,10 @@ class AlertaRepositorioDB(IAlertaRepository):
             descripcion=alerta.descripcion,
             estudiante_id=alerta.estudiante_id,
             docente_id=alerta.docente_id,
+            fecha_incidente=alerta.fecha_incidente,
+            estado_nna=alerta.estado_nna,
+            testigos_evidencias=alerta.testigos_evidencias,
+            registro_acciones=alerta.registro_acciones,
         )
         orm.save()
         return self._to_domain(orm)
@@ -37,5 +41,9 @@ class AlertaRepositorioDB(IAlertaRepository):
             descripcion=orm.descripcion,
             estudiante_id=orm.estudiante_id,
             docente_id=orm.docente_id,
+            fecha_incidente=orm.fecha_incidente,
+            estado_nna=orm.estado_nna,
+            testigos_evidencias=orm.testigos_evidencias,
+            registro_acciones=orm.registro_acciones,
             timestamp=orm.timestamp,
         )

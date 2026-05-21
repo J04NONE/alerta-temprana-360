@@ -39,6 +39,8 @@ class TestHU05RegistrarAlertaAPI(TestCase):
             'modulo': 'MOD-01',
             'descripcion': 'Estudiante presentó señales claras de abuso físico en el aula.',
             'estudiante_id': 42,
+            'fecha_incidente': '2025-06-01T14:30:00Z',
+            'estado_nna': 'estable',
         }
 
     def test_docente_registra_alerta_exitosa(self):

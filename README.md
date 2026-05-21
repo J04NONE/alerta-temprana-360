@@ -4,19 +4,31 @@ Sistema de Soporte a Decisiones (DSS) para la detección proactiva de riesgo est
 
 ---
 
-## Estado del Proyecto — Sprint 1
+## Estado del Proyecto
 
-| HU | Historia | Responsable | Estado |
-|---|---|---|---|
-| HU-01 | Registro de Docente por el Administrador | Michael | ✅ Ready for test |
-| HU-02 | Vinculación de Padre mediante OTP (Ley 1581) | Michael | ✅ Ready for test |
-| HU-03 | Confirmación Activa de Vigencia de Grupo | Andrés | 📋 New |
-| HU-04 | Revocación del Acceso de un Padre de Familia | Michael | ✅ Ready for test |
-| HU-05 | Registro de Alerta en Módulo SED ⭐ | Michael | ✅ Ready for test |
-| HU-09 | Registrar Intervención en Bitácora de Seguimiento | Iván | 🔄 In progress |
-| HU-10 | Escalamiento Automático de Alerta No Atendida | Iván | 📋 New |
-| HU-12 | Carga Masiva de Datos Académicos (CSV Completo) | Iván | 📋 New |
-| HU-14 | Consultar el Historial 360 de un Estudiante | Andrés | 🔄 In progress |
+### Sprint 1 (96 SP)
+
+| Ref | HU | Historia | Responsable | Estado Taiga |
+|---|---|---|---|---|
+| 4 | HU-01 | Registro de Docente por el Administrador | Michael | ✅ Ready for test |
+| 5 | HU-02 | Vinculación de Padre mediante OTP (Ley 1581) ⭐ | Michael | ✅ Ready for test |
+| 7 | HU-04 | Revocación del Acceso de un Padre de Familia | Michael | ✅ Ready for test |
+| 8 | HU-05 | Registro de Alerta en Módulo SED ⭐ | Michael | ✅ Ready for test |
+| 12 | HU-09 | Registrar Intervención en Bitácora de Seguimiento | Iván | ✅ Ready for test |
+| 17 | HU-14 | Consultar el Historial 360 de un Estudiante | Andrés | 🔄 In progress |
+
+### Sprint 2 (144 SP)
+
+| Ref | HU | Historia | Responsable | Estado Taiga |
+|---|---|---|---|---|
+| 6 | HU-03 | Confirmación Activa de Vigencia de Grupo | Andrés | 📋 New |
+| 9 | HU-06 | Checklist SED Obligatorio (tiempo/modo/lugar) | Michael | 📋 New |
+| 10 | HU-07 | Triage Automático de Criticidad por el Sistema | Michael | 📋 New |
+| 11 | HU-08 | Visto Bueno del Coordinador para Despacho Externo | Michael | 📋 New |
+| 13 | HU-10 | Escalamiento Automático de Alerta No Atendida | Iván | 📋 New |
+| 14 | HU-11 | Traspaso de Responsabilidad (Hand-off) de un Caso | Michael | 📋 New |
+| 15 | HU-12 | Carga Masiva de Datos Académicos (CSV Completo) | Iván | 📋 New |
+| 16 | HU-13 | Carga Incremental de Novedades de Matrícula (Delta-CSV) | Iván | 📋 New |
 
 ### Cobertura de Tests
 
@@ -25,7 +37,10 @@ tests/hu01/   — 7 tests   ✅ PASSED
 tests/hu02/   — 6 tests   ✅ PASSED
 tests/hu04/   — 11 tests  ✅ PASSED
 tests/hu05/   — 16 tests  ✅ PASSED (1 skip — bloqueado hasta HU-12)
+tests/hu09/   — 2 archivos   ✅ PASSED
 ```
+
+> **Fuente:** Taiga — [Alerta Temprana 360](https://tree.taiga.io/project/j04none-alerta-temprana-360)
 
 ---
 
@@ -139,8 +154,9 @@ python manage.py test tests/hu05/test_domain_alerta
 
 ### Michael (Joan Michael Murillo Saenz) — Scrum Master + Backend
 - Arquitectura hexagonal, Zero-Django Policy, NeonTestRunner
-- HU-01, HU-02, HU-04, HU-05: implementación completa backend + tests
+- HU-01, HU-02, HU-04, HU-05, HU-09: implementación completa backend + tests
 - GUIA_ARQUITECTURA_HEXAGONAL.md, resúmenes académicos por HU
+- Asignado en Sprint 2: HU-06, HU-07, HU-08, HU-11
 
 ### Andrés (Andrés Banderas Díaz) — Frontend / UI
 - `templates/` completo: base, componentes, login
@@ -148,10 +164,11 @@ python manage.py test tests/hu05/test_domain_alerta
 - T-02.5: Vista registro de padre con campo OTP (`/auth/registro-padre/`)
 - T-05.5: Vista formulario de alerta — selector 6 módulos SED (`/alertas/registrar/`)
 - HU-14 en progreso: Historial 360 del Estudiante
+- Asignado en Sprint 2: HU-03
 
 ### Iván (ivelasco31) — Backend Lead / Analista
-- HU-09 en progreso: Bitácora de Seguimiento
-- HU-10, HU-12, HU-13: asignados próximo sprint
+- HU-09: Bitácora de Seguimiento (completada ✅)
+- Asignado en Sprint 2: HU-10, HU-12, HU-13
 
 ---
 
@@ -181,4 +198,4 @@ python manage.py test tests/hu05/test_domain_alerta
 
 ---
 
-*Universidad Antonio Nariño — Ingeniería de Software · Sprint 1 · 2026-05-20*
+*Universidad Antonio Nariño — Ingeniería de Software · Sprint 1 y 2 · 2026-05-20*

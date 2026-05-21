@@ -25,13 +25,23 @@ class AlertaORM(models.Model):
         ('medio', 'Medio'),
     ]
 
-    modulo        = models.CharField(max_length=6, choices=MODULO_CHOICES)
-    estado        = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='activa')
-    nivel_riesgo  = models.CharField(max_length=10, choices=NIVEL_RIESGO_CHOICES)
-    descripcion   = models.TextField(max_length=2000)
-    estudiante_id = models.IntegerField()
-    docente_id    = models.IntegerField()
-    timestamp     = models.DateTimeField(auto_now_add=True)
+    ESTADO_NNA_CHOICES = [
+        ('estable', 'Estable'),
+        ('alterado', 'Alterado'),
+        ('riesgo_inminente', 'Riesgo Inminente'),
+    ]
+
+    modulo              = models.CharField(max_length=6, choices=MODULO_CHOICES)
+    estado              = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='activa')
+    nivel_riesgo        = models.CharField(max_length=10, choices=NIVEL_RIESGO_CHOICES)
+    descripcion         = models.TextField(max_length=2000)
+    estudiante_id       = models.IntegerField()
+    docente_id          = models.IntegerField()
+    fecha_incidente     = models.DateTimeField(null=True, blank=True)
+    estado_nna          = models.CharField(max_length=20, choices=ESTADO_NNA_CHOICES, null=True, blank=True)
+    testigos_evidencias = models.TextField(max_length=2000, null=True, blank=True)
+    registro_acciones   = models.TextField(max_length=2000, null=True, blank=True)
+    timestamp           = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         app_label = 'alertas'
