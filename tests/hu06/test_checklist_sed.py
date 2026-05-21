@@ -59,6 +59,11 @@ class AlertaRepoEnMemoria(IAlertaRepository):
     def listar_por_estudiante(self, estudiante_id: int) -> list:
         return [a for a in self._alertas if a.estudiante_id == estudiante_id]
 
+    def listar_activas_por_criticidad(self) -> list:
+        activas = [a for a in self._alertas if a.estado in ('activa',)]
+        orden = {'critico': 0, 'alto': 1, 'medio': 2, 'bajo': 3}
+        return sorted(activas, key=lambda a: orden.get(a.nivel_riesgo, 99))
+
     def actualizar_estado(self, alerta_id: int, nuevo_estado: str) -> Alerta:
         self._alertas = [
             Alerta(

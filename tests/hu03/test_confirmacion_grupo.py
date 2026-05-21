@@ -70,6 +70,16 @@ class GrupoRepoEnMemoria(IGrupoRepository):
             if a.docente_id == docente_id and a.activo
         )
 
+    def crear_asignacion(self, docente_id: int, estudiante_id: int, nombre_estudiante: str) -> GrupoAsignacion:
+        nueva = GrupoAsignacion(
+            id=self._next_id, docente_id=docente_id, estudiante_id=estudiante_id,
+            nombre_estudiante=nombre_estudiante,
+            confirmado_en=None, vigente_hasta=None, activo=True,
+        )
+        self._next_id += 1
+        self._data.append(nueva)
+        return nueva
+
 
 class AlertaRepoEnMemoria(IAlertaRepository):
 
