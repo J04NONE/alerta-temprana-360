@@ -76,17 +76,16 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
 <script nonce="{{csp_nonce}}">
 (function() {
-  var token = localStorage.getItem('access_token');
+  var token = AT360.auth.getAccessToken();
   if (token) {
-    try {
-      var payload = JSON.parse(atob(token.split('.')[1]));
-      if (payload.nivel_acceso >= 2) {
-        window.location.replace('{% url "alert-registration" %}');
-        return;
-      }
-    } catch(e) {}
+    var payload = AT360.auth.parseJwtPayload(token);
+    if (payload && payload.nivel_acceso >= 2) {
+      window.location.replace('{% url "alert-registration" %}');
+      return;
+    }
   }
 
   var form = document.getElementById('loginForm');
@@ -111,16 +110,15 @@
     spinner.classList.remove('hidden');
     errorDiv.classList.add('hidden');
 
-    fetch('/api/token/', {
+    AT360.api.request('/api/token/', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email: email, password: password})
+      body: JSON.stringify({email: email, password: password}),
+      authRequired: false,
+      retryOn401: false
     })
-    .then(function(r) { return r.json().then(function(data) { return {status: r.status, data: data}; }); })
     .then(function(res) {
       if (res.status === 200) {
-        localStorage.setItem('access_token', res.data.access);
-        localStorage.setItem('refresh_token', res.data.refresh);
+        AT360.auth.setTokens(res.data.access, res.data.refresh);
         window.location.href = '{% url "alert-registration" %}';
       } else {
         var msg = res.data.detail || 'Credenciales inválidas. Verifique su correo y contraseña.';
@@ -131,7 +129,7 @@
         spinner.classList.add('hidden');
       }
     })
-    .catch(function(err) {
+    .catch(function() {
       showError('Error de conexión con el servidor. Verifique que el servidor esté encendido.');
       btn.disabled = false;
       btnText.textContent = 'Ingresar';
