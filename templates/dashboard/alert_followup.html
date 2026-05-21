@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 - Bitácora de Seguimiento{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex bg-background">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto">
+    {% include "components/header.html" with page_title="Bitácora de Seguimiento" page_subtitle="Épica 3 · Continuidad de casos" %}
+
+    <div class="p-6 max-w-5xl mx-auto w-full space-y-5">
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <section class="bg-white border border-gray-200 rounded-sm p-5">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div class="space-y-1">
+            <h2 class="text-headline-md font-semibold text-primary">Alerta #{{ alerta.id }} · {{ alerta.modulo }}</h2>
+            <p class="text-sm text-gray-600">Estudiante ID: {{ alerta.estudiante_id }} · Docente ID: {{ alerta.docente_id }}</p>
+            <p class="text-sm text-gray-600">{{ alerta.descripcion }}</p>
+          </div>
+          <span id="estadoBadge" class="inline-flex items-center px-3 py-1 rounded-sm text-xs font-semibold uppercase tracking-wider
+            {% if alerta.estado == 'activa' %}bg-amber-100 text-amber-700
+            {% elif alerta.estado == 'en_seguimiento' %}bg-blue-100 text-blue-700
+            {% elif alerta.estado == 'cerrada' %}bg-emerald-100 text-emerald-700
+            {% else %}bg-gray-100 text-gray-700{% endif %}">
+            {{ alerta.estado }}
+          </span>
+        </div>
+      </section>
+
+      <section class="bg-white border border-gray-200 rounded-sm p-5">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-[20px] text-primary mt-0.5">gavel</span>
+          <p class="text-sm text-gray-700">
+            Los registros de bitácora son inmutables por diseño legal. Una vez guardados, no pueden editarse ni eliminarse.
+            Solo se pueden agregar nuevas entradas.
+          </p>
+        </div>
+      </section>
+
+      <section class="bg-white border border-gray-200 rounded-sm p-5">
+        <h3 class="text-headline-sm font-semibold text-primary mb-4">Registrar Nueva Intervención</h3>
+        <form id="seguimientoForm" class="space-y-4" novalidate>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="tituloIntervencion" class="text-xs font-bold text-primary uppercase tracking-wider">
+                Título de la Intervención <span class="text-risk-high">*</span>
+              </label>
+              <input id="tituloIntervencion" name="titulo_intervencion" type="text"
+                     class="w-full h-11 px-3 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none bg-white"
+                     placeholder="Ej: Llamada al acudiente - confirmación de conocimiento">
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="observaciones" class="text-xs font-bold text-primary uppercase tracking-wider">
+              Descripción de la Intervención <span class="text-risk-high">*</span>
+            </label>
+            <textarea id="observaciones" name="observaciones" rows="4"
+                      class="w-full px-4 py-3 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none resize-y"
+                      placeholder="Ej: Se contactó al padre. Confirmó conocimiento de la situación."></textarea>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="saveBtn" type="submit"
+                    class="h-11 px-6 bg-primary text-white rounded-sm text-sm font-semibold inline-flex items-center gap-2 hover:opacity-90 disabled:opacity-50">
+              <span class="material-symbols-outlined text-[18px]">save</span>
+              <span id="saveBtnText">Guardar entrada</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="bg-white border border-gray-200 rounded-sm p-5">
+        <h3 class="text-headline-sm font-semibold text-primary mb-4">Historial de Seguimientos (Inmutable)</h3>
+        <ul id="timelineList" class="space-y-3"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+
+{{ alerta|json_script:"alert-data" }}
+{{ seguimientos|json_script:"seguimientos-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/seguimientos.js' %}"></script>
+<script nonce="{{ csp_nonce }}">
+document.addEventListener("DOMContentLoaded", function () {
+  window.AT360.seguimientosPage.init({
+    alertaId: {{ alerta_id }},
+    alertDataId: "alert-data",
+    entriesDataId: "seguimientos-data"
+  });
+});
+</script>
+{% endblock %}
