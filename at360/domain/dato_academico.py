@@ -1,15 +1,6 @@
 from dataclasses import dataclass
 
 
-TRIAGE_MAP = {
-    'MOD-01': 'critico',
-    'MOD-02': 'alto',
-    'MOD-03': 'critico',
-    'MOD-04': 'alto',
-    'MOD-05': 'medio',
-    'MOD-06': 'medio',
-}
-
 INDICADORES_RIESGO = {
     'matriculas_repetidas': 3,
     'nota_cero': 0.0,
