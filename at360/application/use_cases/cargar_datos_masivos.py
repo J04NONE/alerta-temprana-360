@@ -1,9 +1,8 @@
+from at360.domain.dato_academico import DatoAcademico
+from at360.domain.alerta import TRIAGE_MAP
+from at360.ports.repositories import IAlertaRepository, IDatoAcademicoRepository
 import csv
 import io
-from django.db import transaction
-from at360.domain.dato_academico import DatoAcademico
-from at360.adapters.db.datos.dato_academico_db import DatoAcademicoRepositorioDB
-from at360.adapters.db.alertas.models import AlertaORM
 
 
 COLUMNAS_REQUERIDAS = {
@@ -12,18 +11,22 @@ COLUMNAS_REQUERIDAS = {
 }
 
 
-class CargarDatosMasivos:
+class CargarDatosMasivosUseCase:
 
-    def __init__(self):
-        self.repo = DatoAcademicoRepositorioDB()
+    def __init__(
+        self,
+        alerta_repo: IAlertaRepository,
+        dato_repo: IDatoAcademicoRepository,
+    ):
+        self._alerta_repo = alerta_repo
+        self._dato_repo   = dato_repo
 
-    def ejecutar(self, archivo_csv: str) -> dict:
+    def ejecutar(self, archivo_csv: str, actor_id: int) -> dict:
         errores = []
         datos   = []
 
         reader = csv.DictReader(io.StringIO(archivo_csv))
 
-        # Validar que el CSV tenga todas las columnas requeridas
         if not COLUMNAS_REQUERIDAS.issubset(set(reader.fieldnames or [])):
             faltantes = COLUMNAS_REQUERIDAS - set(reader.fieldnames or [])
             return {
@@ -46,13 +49,11 @@ class CargarDatosMasivos:
                 docente_id     = int(fila['docente_id']),
             ))
 
-        # Transacción atómica: si hay errores no se importa nada
         if errores:
             return {'exito': False, 'errores': errores}
 
-        with transaction.atomic():
-            total = self.repo.guardar_lote(datos)
-            alertas_generadas = self._activar_motor_riesgo(datos)
+        total             = self._dato_repo.guardar_lote(datos)
+        alertas_generadas = self._activar_motor_riesgo(datos)
 
         return {
             'exito': True,
@@ -82,10 +83,13 @@ class CargarDatosMasivos:
         return None
 
     def _activar_motor_riesgo(self, datos: list[DatoAcademico]) -> int:
+        from at360.domain.alerta import Alerta
+        from datetime import datetime
         alertas = 0
         for dato in datos:
             if dato.tiene_indicador_riesgo():
-                AlertaORM.objects.create(
+                alerta = Alerta(
+                    id            = None,
                     modulo        = 'MOD-06',
                     estado        = 'activa',
                     nivel_riesgo  = 'medio',
@@ -96,6 +100,8 @@ class CargarDatosMasivos:
                     ),
                     estudiante_id = dato.estudiante_id,
                     docente_id    = dato.docente_id,
+                    timestamp     = None,
                 )
+                self._alerta_repo.guardar(alerta)
                 alertas += 1
         return alertas
