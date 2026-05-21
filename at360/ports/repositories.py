@@ -69,3 +69,8 @@ class ISeguimientoRepository(ABC):
 
     @abstractmethod
     def listar_por_alerta(self, alerta_id: int) -> list[Seguimiento]: ...
+
+class IDatoAcademicoRepository(ABC):
+
+    @abstractmethod
+    def guardar_lote(self, datos: list) -> int: ...
