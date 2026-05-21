@@ -7,9 +7,8 @@ Los repositorios in-memory inyectan dependencias vía constructor (Hexagonal / P
 """
 
 import hashlib
+import unittest
 from datetime import datetime, timedelta, timezone
-
-import pytest
 
 from at360.domain.usuario import NivelAcceso, RolUsuario
 from at360.domain.vinculo import TokenOTP, VinculoPadreEstudiante
@@ -130,49 +129,10 @@ class InMemoryAuditoriaRepository(IAuditoriaRepository):
 
 
 # ---------------------------------------------------------------------------
-# Fixtures
-# ---------------------------------------------------------------------------
-
-@pytest.fixture
-def otp_repo():
-    return InMemoryOTPRepository()
-
-
-@pytest.fixture
-def usuario_repo():
-    return InMemoryUsuarioRepository()
-
-
-@pytest.fixture
-def vinculo_repo():
-    return InMemoryVinculoRepository()
-
-
-@pytest.fixture
-def auditoria_repo():
-    return InMemoryAuditoriaRepository()
-
-
-@pytest.fixture
-def generar_handler(otp_repo):
-    return GenerarOTPHandler(otp_repo=otp_repo)
-
-
-@pytest.fixture
-def vincular_handler(otp_repo, usuario_repo, vinculo_repo, auditoria_repo):
-    return VincularPadreHandler(
-        otp_repo=otp_repo,
-        usuario_repo=usuario_repo,
-        vinculo_repo=vinculo_repo,
-        auditoria_repo=auditoria_repo,
-    )
-
-
-# ---------------------------------------------------------------------------
 # Scenario 7-8: Invariantes del dominio — entidad TokenOTP
 # ---------------------------------------------------------------------------
 
-class TestTokenOTPDomainEntity:
+class TestTokenOTPDomainEntity(unittest.TestCase):
 
     def test_token_otp_es_inmutable(self):
         """
@@ -187,7 +147,7 @@ class TestTokenOTPDomainEntity:
             valid_until=datetime.now(tz=timezone.utc) + timedelta(hours=72),
             usado=False,
         )
-        with pytest.raises(AttributeError):
+        with self.assertRaises(AttributeError):
             otp.usado = True  # type: ignore[misc]
 
     def test_esta_vencido_retorna_true_cuando_expiro(self):
@@ -201,7 +161,7 @@ class TestTokenOTPDomainEntity:
             valid_until=datetime.now(tz=timezone.utc) - timedelta(seconds=1),
             usado=False,
         )
-        assert otp.esta_vencido(datetime.now(tz=timezone.utc)) is True
+        self.assertTrue(otp.esta_vencido(datetime.now(tz=timezone.utc)))
 
     def test_esta_vencido_retorna_false_cuando_vigente(self):
         """
@@ -214,16 +174,20 @@ class TestTokenOTPDomainEntity:
             valid_until=datetime.now(tz=timezone.utc) + timedelta(hours=72),
             usado=False,
         )
-        assert otp.esta_vencido(datetime.now(tz=timezone.utc)) is False
+        self.assertFalse(otp.esta_vencido(datetime.now(tz=timezone.utc)))
 
 
 # ---------------------------------------------------------------------------
 # Scenarios 1-2: GenerarOTPCommand
 # ---------------------------------------------------------------------------
 
-class TestGenerarOTPCommand:
+class TestGenerarOTPCommand(unittest.TestCase):
 
-    def test_retorna_token_raw_y_almacena_solo_hash(self, generar_handler, otp_repo):
+    def setUp(self):
+        self.otp_repo = InMemoryOTPRepository()
+        self.generar_handler = GenerarOTPHandler(otp_repo=self.otp_repo)
+
+    def test_retorna_token_raw_y_almacena_solo_hash(self):
         """
         Scenario 1:
         Dado que el Administrador solicita un OTP para el estudiante 42
@@ -231,66 +195,80 @@ class TestGenerarOTPCommand:
         Entonces el sistema retorna el token raw al llamador
         Y en el repositorio solo se guarda el SHA-256 hash (NUNCA el raw — Ley 1581)
         """
-        raw_token = generar_handler.handle(GenerarOTPCommand(estudiante_id=42))
+        raw_token = self.generar_handler.handle(GenerarOTPCommand(estudiante_id=42))
 
-        assert raw_token is not None and len(raw_token) > 0
+        self.assertIsNotNone(raw_token)
+        self.assertGreater(len(raw_token), 0)
 
         expected_hash = hashlib.sha256(raw_token.encode()).hexdigest()
-        stored_otp = otp_repo.buscar_por_hash(expected_hash)
+        stored_otp = self.otp_repo.buscar_por_hash(expected_hash)
 
-        assert stored_otp is not None
-        assert stored_otp.token_hash != raw_token  # CRÍTICO: hash ≠ raw
+        self.assertIsNotNone(stored_otp)
+        self.assertNotEqual(stored_otp.token_hash, raw_token)  # CRÍTICO: hash ≠ raw
 
-    def test_hash_almacenado_es_sha256_del_raw(self, generar_handler, otp_repo):
+    def test_hash_almacenado_es_sha256_del_raw(self):
         """
         Y el hash almacenado es SHA-256 del token raw (verificable y reproducible)
         """
-        raw_token = generar_handler.handle(GenerarOTPCommand(estudiante_id=10))
+        raw_token = self.generar_handler.handle(GenerarOTPCommand(estudiante_id=10))
         expected_hash = hashlib.sha256(raw_token.encode()).hexdigest()
 
-        stored_otp = otp_repo.buscar_por_hash(expected_hash)
-        assert stored_otp.token_hash == expected_hash
+        stored_otp = self.otp_repo.buscar_por_hash(expected_hash)
+        self.assertEqual(stored_otp.token_hash, expected_hash)
 
-    def test_vigencia_es_72_horas(self, generar_handler, otp_repo):
+    def test_vigencia_es_72_horas(self):
         """
         Y el token tiene una vigencia de exactamente 72 horas desde su creación
         """
         ahora = datetime.now(tz=timezone.utc)
-        raw_token = generar_handler.handle(GenerarOTPCommand(estudiante_id=5))
+        raw_token = self.generar_handler.handle(GenerarOTPCommand(estudiante_id=5))
         hash_ = hashlib.sha256(raw_token.encode()).hexdigest()
 
-        otp = otp_repo.buscar_por_hash(hash_)
+        otp = self.otp_repo.buscar_por_hash(hash_)
         delta = otp.valid_until - ahora
 
-        assert timedelta(hours=71, minutes=59) < delta <= timedelta(hours=72, seconds=5)
+        self.assertGreater(delta, timedelta(hours=71, minutes=59))
+        self.assertLessEqual(delta, timedelta(hours=72, seconds=5))
 
-    def test_token_recien_generado_no_esta_usado(self, generar_handler, otp_repo):
+    def test_token_recien_generado_no_esta_usado(self):
         """
         Y el token recién creado tiene usado=False
         """
-        raw_token = generar_handler.handle(GenerarOTPCommand(estudiante_id=7))
+        raw_token = self.generar_handler.handle(GenerarOTPCommand(estudiante_id=7))
         hash_ = hashlib.sha256(raw_token.encode()).hexdigest()
 
-        otp = otp_repo.buscar_por_hash(hash_)
-        assert otp.usado is False
+        otp = self.otp_repo.buscar_por_hash(hash_)
+        self.assertFalse(otp.usado)
 
-    def test_dos_invocaciones_generan_tokens_distintos(self, generar_handler):
+    def test_dos_invocaciones_generan_tokens_distintos(self):
         """
         Scenario 2:
         Dado que el Administrador genera dos OTPs para el mismo estudiante
         Cuando se comparan los tokens raw
         Entonces son distintos (entropía criptográfica — secrets.token_urlsafe)
         """
-        raw1 = generar_handler.handle(GenerarOTPCommand(estudiante_id=1))
-        raw2 = generar_handler.handle(GenerarOTPCommand(estudiante_id=1))
-        assert raw1 != raw2
+        raw1 = self.generar_handler.handle(GenerarOTPCommand(estudiante_id=1))
+        raw2 = self.generar_handler.handle(GenerarOTPCommand(estudiante_id=1))
+        self.assertNotEqual(raw1, raw2)
 
 
 # ---------------------------------------------------------------------------
 # Scenarios 3-6: VincularPadreCommand
 # ---------------------------------------------------------------------------
 
-class TestVincularPadreCommand:
+class TestVincularPadreCommand(unittest.TestCase):
+
+    def setUp(self):
+        self.otp_repo = InMemoryOTPRepository()
+        self.usuario_repo = InMemoryUsuarioRepository()
+        self.vinculo_repo = InMemoryVinculoRepository()
+        self.auditoria_repo = InMemoryAuditoriaRepository()
+        self.vincular_handler = VincularPadreHandler(
+            otp_repo=self.otp_repo,
+            usuario_repo=self.usuario_repo,
+            vinculo_repo=self.vinculo_repo,
+            auditoria_repo=self.auditoria_repo,
+        )
 
     def _seed_otp(
         self,
@@ -311,58 +289,54 @@ class TestVincularPadreCommand:
         )
         return otp_repo.guardar(otp)
 
-    def test_vinculacion_exitosa_crea_padre_con_rol_y_nivel_correcto(
-        self, vincular_handler, otp_repo
-    ):
+    def test_vinculacion_exitosa_crea_padre_con_rol_y_nivel_correcto(self):
         """
         Scenario 3 (parte 1):
         Dado un OTP válido para el estudiante 42
         Cuando Carlos Rodríguez lo usa con su correo
         Entonces se crea la cuenta Padre con rol='Padre' y nivel_acceso=1
         """
-        self._seed_otp(otp_repo, 'token-valido-001', estudiante_id=42)
+        self._seed_otp(self.otp_repo, 'token-valido-001', estudiante_id=42)
 
-        padre, _ = vincular_handler.handle(VincularPadreCommand(
+        padre, _ = self.vincular_handler.handle(VincularPadreCommand(
             raw_token='token-valido-001',
             correo_padre='carlos.padre@gmail.com',
             nombre_padre='Carlos Rodríguez',
             sede_id=1,
         ))
 
-        assert padre.rol == RolUsuario.PADRE
-        assert padre.nivel_acceso == NivelAcceso.ESTUDIANTE
-        assert padre.correo == 'carlos.padre@gmail.com'
-        assert padre.id is not None
+        self.assertEqual(padre.rol, RolUsuario.PADRE)
+        self.assertEqual(padre.nivel_acceso, NivelAcceso.ESTUDIANTE)
+        self.assertEqual(padre.correo, 'carlos.padre@gmail.com')
+        self.assertIsNotNone(padre.id)
 
-    def test_vinculacion_exitosa_crea_vinculo_padre_estudiante(
-        self, vincular_handler, otp_repo
-    ):
+    def test_vinculacion_exitosa_crea_vinculo_padre_estudiante(self):
         """
         Scenario 3 (parte 2):
         Y se crea el vínculo entre el padre y el estudiante 42
         """
-        self._seed_otp(otp_repo, 'token-vinculo-002', estudiante_id=42)
+        self._seed_otp(self.otp_repo, 'token-vinculo-002', estudiante_id=42)
 
-        padre, vinculo = vincular_handler.handle(VincularPadreCommand(
+        padre, vinculo = self.vincular_handler.handle(VincularPadreCommand(
             raw_token='token-vinculo-002',
             correo_padre='mama@gmail.com',
             nombre_padre='Mamá Ejemplo',
             sede_id=2,
         ))
 
-        assert vinculo.estudiante_id == 42
-        assert vinculo.padre_id == padre.id
-        assert vinculo.id is not None
+        self.assertEqual(vinculo.estudiante_id, 42)
+        self.assertEqual(vinculo.padre_id, padre.id)
+        self.assertIsNotNone(vinculo.id)
 
-    def test_vinculacion_exitosa_marca_otp_como_usado(self, vincular_handler, otp_repo):
+    def test_vinculacion_exitosa_marca_otp_como_usado(self):
         """
         Scenario 3 (parte 3):
         Y el OTP queda marcado como usado=True — no puede reutilizarse
         """
         raw_token = 'token-marcar-003'
-        self._seed_otp(otp_repo, raw_token, estudiante_id=10)
+        self._seed_otp(self.otp_repo, raw_token, estudiante_id=10)
 
-        vincular_handler.handle(VincularPadreCommand(
+        self.vincular_handler.handle(VincularPadreCommand(
             raw_token=raw_token,
             correo_padre='padre@gmail.com',
             nombre_padre='Padre Marcado',
@@ -370,98 +344,104 @@ class TestVincularPadreCommand:
         ))
 
         hash_ = hashlib.sha256(raw_token.encode()).hexdigest()
-        otp_actualizado = otp_repo.buscar_por_hash(hash_)
-        assert otp_actualizado.usado is True
+        otp_actualizado = self.otp_repo.buscar_por_hash(hash_)
+        self.assertTrue(otp_actualizado.usado)
 
-    def test_vinculacion_exitosa_genera_log_auditoria(
-        self, vincular_handler, otp_repo, auditoria_repo
-    ):
+    def test_vinculacion_exitosa_genera_log_auditoria(self):
         """
         Scenario 3 (parte 4):
         Y se genera un log de auditoría con el evento PADRE_VINCULADO
         """
-        self._seed_otp(otp_repo, 'token-audit-004', estudiante_id=15)
+        self._seed_otp(self.otp_repo, 'token-audit-004', estudiante_id=15)
 
-        vincular_handler.handle(VincularPadreCommand(
+        self.vincular_handler.handle(VincularPadreCommand(
             raw_token='token-audit-004',
             correo_padre='mama.auditada@example.com',
             nombre_padre='Mamá Auditada',
             sede_id=2,
         ))
 
-        assert len(auditoria_repo.logs) == 1
-        log = auditoria_repo.logs[0]
-        assert log['evento'] == 'PADRE_VINCULADO'
-        assert log['detalle']['estudiante_id'] == 15
-        assert log['detalle']['padre_correo'] == 'mama.auditada@example.com'
+        self.assertEqual(len(self.auditoria_repo.logs), 1)
+        log = self.auditoria_repo.logs[0]
+        self.assertEqual(log['evento'], 'PADRE_VINCULADO')
+        self.assertEqual(log['detalle']['estudiante_id'], 15)
+        self.assertEqual(log['detalle']['padre_correo'], 'mama.auditada@example.com')
 
-    def test_token_invalido_lanza_TokenInvalidoError(self, vincular_handler):
+    def test_token_invalido_lanza_TokenInvalidoError(self):
         """
         Scenario 4:
         Dado que el padre ingresa un token que no existe en el sistema
         Cuando intenta vincularse
         Entonces el sistema rechaza con TokenInvalidoError
         """
-        with pytest.raises(TokenInvalidoError) as exc_info:
-            vincular_handler.handle(VincularPadreCommand(
+        with self.assertRaises(TokenInvalidoError) as ctx:
+            self.vincular_handler.handle(VincularPadreCommand(
                 raw_token='token-inexistente-xyz',
                 correo_padre='nadie@gmail.com',
                 nombre_padre='Nadie',
                 sede_id=1,
             ))
-        mensaje = str(exc_info.value).lower()
-        assert 'no existe' in mensaje or 'válido' in mensaje
+        mensaje = str(ctx.exception).lower()
+        self.assertTrue('no existe' in mensaje or 'válido' in mensaje)
 
-    def test_token_vencido_lanza_TokenVencidoError(self, vincular_handler, otp_repo):
+    def test_token_vencido_lanza_TokenVencidoError(self):
         """
         Scenario 5:
         Dado un OTP cuya valid_until ya pasó (más de 72 horas)
         Cuando el padre intenta usarlo
         Entonces el sistema rechaza con TokenVencidoError
         """
-        self._seed_otp(otp_repo, 'token-expirado-005', estudiante_id=20, horas_restantes=-1)
+        self._seed_otp(self.otp_repo, 'token-expirado-005', estudiante_id=20, horas_restantes=-1)
 
-        with pytest.raises(TokenVencidoError) as exc_info:
-            vincular_handler.handle(VincularPadreCommand(
+        with self.assertRaises(TokenVencidoError) as ctx:
+            self.vincular_handler.handle(VincularPadreCommand(
                 raw_token='token-expirado-005',
                 correo_padre='llegotarde@gmail.com',
                 nombre_padre='Llegó Tarde',
                 sede_id=1,
             ))
-        assert str(exc_info.value) == 'El token de vinculación ha vencido. Solicite uno nuevo en la institución.'
+        self.assertEqual(
+            str(ctx.exception),
+            'El token de vinculación ha vencido. Solicite uno nuevo en la institución.',
+        )
 
-    def test_token_ya_usado_lanza_TokenYaUtilizadoError(self, vincular_handler, otp_repo):
+    def test_token_ya_usado_lanza_TokenYaUtilizadoError(self):
         """
         Scenario 6:
         Dado un OTP con usado=True (ya fue procesado exitosamente antes)
         Cuando alguien intenta reutilizarlo
         Entonces el sistema rechaza con TokenYaUtilizadoError
         """
-        self._seed_otp(otp_repo, 'token-ya-usado-006', estudiante_id=30, usado=True)
+        self._seed_otp(self.otp_repo, 'token-ya-usado-006', estudiante_id=30, usado=True)
 
-        with pytest.raises(TokenYaUtilizadoError) as exc_info:
-            vincular_handler.handle(VincularPadreCommand(
+        with self.assertRaises(TokenYaUtilizadoError) as ctx:
+            self.vincular_handler.handle(VincularPadreCommand(
                 raw_token='token-ya-usado-006',
                 correo_padre='duplicado@gmail.com',
                 nombre_padre='Duplicado Intento',
                 sede_id=1,
             ))
-        assert str(exc_info.value) == 'Este token ya fue utilizado. Cada token es de un solo uso.'
+        self.assertEqual(
+            str(ctx.exception),
+            'Este token ya fue utilizado. Cada token es de un solo uso.',
+        )
 
-    def test_token_invalido_no_crea_cuenta_ni_vinculo(
-        self, vincular_handler, usuario_repo, vinculo_repo
-    ):
+    def test_token_invalido_no_crea_cuenta_ni_vinculo(self):
         """
         Scenario 4 (refuerzo):
         Y no se crea ninguna cuenta ni vínculo cuando el token es inválido
         """
-        with pytest.raises(TokenInvalidoError):
-            vincular_handler.handle(VincularPadreCommand(
+        with self.assertRaises(TokenInvalidoError):
+            self.vincular_handler.handle(VincularPadreCommand(
                 raw_token='token-fantasma',
                 correo_padre='fantasy@gmail.com',
                 nombre_padre='Fantasy User',
                 sede_id=1,
             ))
 
-        assert len(usuario_repo._store) == 0
-        assert len(vinculo_repo._store) == 0
+        self.assertEqual(len(self.usuario_repo._store), 0)
+        self.assertEqual(len(self.vinculo_repo._store), 0)
+
+
+if __name__ == '__main__':
+    unittest.main()

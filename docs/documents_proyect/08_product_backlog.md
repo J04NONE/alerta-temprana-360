@@ -1,7 +1,7 @@
 # 08 — Product Backlog: Alerta Temprana 360
 
 **Metodología:** SCRUM · **Priorización:** MoSCoW  
-**Versión:** 1.0 · **Fecha:** 2026-04-30  
+**Versión:** 2.0 · **Fecha:** 2026-05-21  
 **Trazabilidad:** Cada ítem referencia su HU en `06_historias_usuario.md` y su RF en `03_matriz_requisitos.md`.
 
 ---
@@ -19,13 +19,13 @@
 
 ## Épica 1 — Seguridad y Gestión de Acceso
 
-| ID | Historia de Usuario | MoSCoW | SP | Sprint | RF | Dependencias |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| PB-01 | **HU-01** Registro de Docente por el Administrador | Must Have | 3 | Sprint 1 | RF-01 | Ninguna |
-| PB-02 | **HU-02** Vinculación de Padre de Familia mediante OTP | Must Have | 5 | Sprint 1 | RF-01 | PB-01 |
-| PB-03 | **HU-04** Revocación del acceso de Padre de Familia | Must Have | 3 | Sprint 1 | RF-09 | PB-02 |
-| PB-04 | **HU-03** Confirmación Activa de Vigencia de Grupo | Should Have | 5 | Sprint 2 | RF-11 | PB-01 |
-| PB-05 | **HU-11** Traspaso de Responsabilidad (Hand-off) | Should Have | 5 | Sprint 2 | RF-09 | PB-03, PB-04 |
+| ID | Historia de Usuario | MoSCoW | SP | Sprint | RF | Dependencias | Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| PB-01 | **HU-01** Registro de Docente por el Administrador | Must Have | 3 | Sprint 1 | RF-01 | Ninguna | ✅ Done |
+| PB-02 | **HU-02** Vinculación de Padre de Familia mediante OTP | Must Have | 5 | Sprint 1 | RF-01 | PB-01 | ✅ Done |
+| PB-03 | **HU-04** Revocación del acceso de Padre de Familia | Must Have | 3 | Sprint 1 | RF-09 | PB-02 | ✅ Done |
+| PB-04 | **HU-03** Confirmación Activa de Vigencia de Grupo | Should Have | 5 | Sprint 2 | RF-11 | PB-01 | ✅ Done |
+| PB-05 | **HU-11** Traspaso de Responsabilidad (Hand-off) | Should Have | 5 | Sprint 2 | RF-09 | PB-03, PB-04 | ✅ Done |
 
 **Total Épica 1:** 21 SP · Must Have: 11 SP · Should Have: 10 SP
 
@@ -33,14 +33,14 @@
 
 ## Épica 2 — Alertas SED (6 Módulos)
 
-| ID | Historia de Usuario | MoSCoW | SP | Sprint | RF | Dependencias |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| PB-06 | **HU-05** Registro de alerta en módulo SED | Must Have | 5 | Sprint 1 | RF-02 | PB-01 |
-| PB-07 | **HU-09** Registrar intervención en bitácora de seguimiento | Must Have | 3 | Sprint 1 | RF-05 | PB-06 |
-| PB-08 | **HU-10** Escalamiento automático de alerta no atendida | Must Have | 5 | Sprint 1 | RF-07 | PB-06 |
-| PB-09 | **HU-06** Checklist SED obligatorio (tiempo/modo/lugar) | Should Have | 3 | Sprint 2 | RF-10 | PB-06 |
-| PB-10 | **HU-07** Triage automático de criticidad | Should Have | 3 | Sprint 2 | RF-10 | PB-09 |
-| PB-11 | **HU-08** Visto bueno del Coordinador (firma digital) | Should Have | 5 | Sprint 2 | RF-10 | PB-10 |
+| ID | Historia de Usuario | MoSCoW | SP | Sprint | RF | Dependencias | Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| PB-06 | **HU-05** Registro de alerta en módulo SED | Must Have | 5 | Sprint 1 | RF-02 | PB-01 | ✅ Done |
+| PB-07 | **HU-09** Registrar intervención en bitácora de seguimiento | Must Have | 3 | Sprint 1 | RF-05 | PB-06 | ✅ Done |
+| PB-08 | **HU-10** Escalamiento automático de alerta no atendida | Must Have | 5 | Sprint 1 | RF-07 | PB-06 | ✅ Done |
+| PB-09 | **HU-06** Checklist SED obligatorio (tiempo/modo/lugar) | Should Have | 3 | Sprint 2 | RF-10 | PB-06 | ✅ Done |
+| PB-10 | **HU-07** Triage automático de criticidad | Should Have | 3 | Sprint 2 | RF-10 | PB-09 | ✅ Done |
+| PB-11 | **HU-08** Visto bueno del Coordinador (firma digital) | Should Have | 5 | Sprint 2 | RF-10 | PB-10 | ⚠️ In Progress (PR #21) |
 
 **Total Épica 2:** 24 SP · Must Have: 13 SP · Should Have: 11 SP
 
@@ -48,10 +48,10 @@
 
 ## Épica 3 — Ingesta de Datos y Triage Automático
 
-| ID | Historia de Usuario | MoSCoW | SP | Sprint | RF | Dependencias |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| PB-12 | **HU-12** Carga masiva CSV — Triage Automático (MOD-06) | Must Have | 5 | Sprint 1 | RF-06, RF-03 | PB-01 |
-| PB-13 | **HU-13** Delta-CSV incremental (novedades de matrícula) | Should Have | 5 | Sprint 2 | RF-06, RF-11 | PB-12, PB-04 |
+| ID | Historia de Usuario | MoSCoW | SP | Sprint | RF | Dependencias | Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| PB-12 | **HU-12** Carga masiva CSV — Triage Automático (MOD-06) | Must Have | 5 | Sprint 1 | RF-06, RF-03 | PB-01 | ✅ Done |
+| PB-13 | **HU-13** Delta-CSV incremental (novedades de matrícula) | Should Have | 5 | Sprint 2 | RF-06, RF-11 | PB-12, PB-04 | ✅ Done |
 
 **Total Épica 3:** 10 SP · Must Have: 5 SP · Should Have: 5 SP
 
@@ -59,11 +59,11 @@
 
 ## Épica 4 — Dashboard y Visibilidad
 
-| ID | Historia de Usuario | MoSCoW | SP | Sprint | RF | Dependencias |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| PB-14 | **HU-14** Historial 360 del estudiante (Coordinador) | Must Have | 5 | Sprint 1 | RF-08 | PB-06 |
-| PB-15 | Exportar historial a PDF con membrete institucional | Could Have | 3 | Sprint 3 | RF-08 | PB-14 |
-| PB-16 | Métricas agregadas por sede (Rector) | Could Have | 5 | Sprint 3 | RF-08 | PB-14 |
+| ID | Historia de Usuario | MoSCoW | SP | Sprint | RF | Dependencias | Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| PB-14 | **HU-14** Historial 360 del estudiante (Coordinador) | Must Have | 5 | Sprint 1 | RF-08 | PB-06 | ✅ Done |
+| PB-15 | Exportar historial a PDF con membrete institucional | Could Have | 3 | Sprint 3 | RF-08 | PB-14 | ⬜ Por hacer |
+| PB-16 | Métricas agregadas por sede (Rector) | Could Have | 5 | Sprint 3 | RF-08 | PB-14 | ⬜ Por hacer |
 
 **Total Épica 4:** 13 SP · Must Have: 5 SP · Could Have: 8 SP
 
@@ -71,13 +71,14 @@
 
 ## Épica 5 — Infraestructura Técnica (No visible al usuario)
 
-| ID | Tarea técnica | MoSCoW | SP | Sprint | RNF | Descripción |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| PB-17 | Configuración RBAC + RLS en Supabase | Must Have | 5 | Sprint 1 | RNF-03 | Políticas RLS por sede_id, grupo_id y caso_id |
-| PB-18 | Implementación JWT + token blacklist (PostgreSQL) | Must Have | 3 | Sprint 1 | RNF-03 | Invalidación instantánea de sesiones mediante tabla `token_blacklist` en PostgreSQL (ver ADR-004) |
-| PB-19 | ~Configuración Celery + Redis para colas asíncronas~ → **Sustituido por Management Command + Railway Cron Job** | Must Have | 5 → **0** | Sprint 1 | RNF-01, RNF-06 | ~~Motor de notificaciones y escalamiento~~ → **Escalamiento implementado como Django Management Command (`check_escalamientos`) ejecutado por Railway Cron Job (`*/30 * * * *`). Decisión ADR-001: Sin Celery. La complejidad de Redis + Celery no se justifica para el volumen actual.** |
-| PB-20 | Canal de respaldo push in-app (resiliencia SMTP) | Should Have | 3 | Sprint 2 | RNF-06 | Fallback si SMTP no disponible |
-| PB-21 | Read Replicas en Supabase para dashboards | Could Have | 3 | Sprint 3 | RNF-04 | Distribución de carga de lectura |
+| ID | Tarea técnica | MoSCoW | SP | Sprint | RNF | Descripción | Estado |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| PB-17 | Configuración RBAC + RLS en Supabase | Must Have | 5 | Sprint 1 | RNF-03 | Políticas RLS por sede_id, grupo_id y caso_id | ✅ Done |
+| PB-18 | Implementación JWT + token blacklist (PostgreSQL) | Must Have | 3 | Sprint 1 | RNF-03 | Invalidación instantánea de sesiones mediante tabla `token_blacklist` en PostgreSQL (ver ADR-004) | ✅ Done |
+| PB-19 | ~Configuración Celery + Redis para colas asíncronas~ → **Sustituido por Management Command + Railway Cron Job** | Must Have | 5 → **0** | Sprint 1 | RNF-01, RNF-06 | ~~Motor de notificaciones y escalamiento~~ → **Escalamiento implementado como Django Management Command (`check_escalamientos`) ejecutado por Railway Cron Job (`*/30 * * * *`). Decisión ADR-001: Sin Celery.** | ✅ Done (ADR-001) |
+| PB-19b | Pipeline CI/CD — GitHub Actions (`.github/workflows/ci.yml`) | Must Have | 2 | Sprint 1 | RNF-01 | 3 jobs: domain-tests / integration-tests (SQLite) / deploy (Railway, solo main) | ✅ Done |
+| PB-20 | Canal de respaldo push in-app (resiliencia SMTP) | Should Have | 3 | Sprint 2 | RNF-06 | Fallback si SMTP no disponible | ⬜ Por hacer |
+| PB-21 | Read Replicas en Supabase para dashboards | Could Have | 3 | Sprint 3 | RNF-04 | Distribución de carga de lectura | ⬜ Por hacer |
 
 **Total Épica 5:** 19 SP · Must Have: 13 SP · Should Have: 3 SP · Could Have: 3 SP
 
@@ -120,4 +121,4 @@ Un ítem del Product Backlog está listo para entrar al Sprint cuando:
 ---
 
 *Documento preparado por Michael (Scrum Master) — Alerta Temprana 360.*  
-*Versión 1.0 — Se actualiza en cada Sprint Review con el feedback del profesor (stakeholder).*
+*Versión 2.0 — Actualizado al cierre de Sprint 2 (2026-05-21): columna Estado refleja progreso real.*
