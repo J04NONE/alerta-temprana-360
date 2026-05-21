@@ -41,6 +41,7 @@ class AlertaORM(models.Model):
     estado_nna          = models.CharField(max_length=20, choices=ESTADO_NNA_CHOICES, null=True, blank=True)
     testigos_evidencias = models.TextField(max_length=2000, null=True, blank=True)
     registro_acciones   = models.TextField(max_length=2000, null=True, blank=True)
+    checklist_sed       = models.JSONField(null=True, blank=True)
     timestamp           = models.DateTimeField(auto_now_add=True)
 
     class Meta:

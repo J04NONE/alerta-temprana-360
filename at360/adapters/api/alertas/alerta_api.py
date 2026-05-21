@@ -42,6 +42,7 @@ class AlertaCreateView(APIView):
                 'estado_nna': alerta.estado_nna,
                 'testigos_evidencias': alerta.testigos_evidencias,
                 'registro_acciones': alerta.registro_acciones,
+                'checklist_sed': alerta.checklist_sed,
                 'timestamp': alerta.timestamp,
             },
             status=status.HTTP_201_CREATED,
