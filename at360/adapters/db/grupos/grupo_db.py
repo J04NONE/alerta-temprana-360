@@ -17,6 +17,7 @@ class GrupoRepositorioDB(IGrupoRepository):
         GrupoAsignacionORM.objects.filter(docente_id=docente_id, activo=True).update(
             confirmado_en=ahora,
             vigente_hasta=vigente_hasta,
+            novedad_pendiente=False,
         )
         return self.listar_por_docente(docente_id)
 
@@ -26,7 +27,13 @@ class GrupoRepositorioDB(IGrupoRepository):
         orm.save()
         return self._to_domain(orm)
 
-    def crear_asignacion(self, docente_id: int, estudiante_id: int, nombre_estudiante: str) -> GrupoAsignacion:
+    def crear_asignacion(
+        self,
+        docente_id: int,
+        estudiante_id: int,
+        nombre_estudiante: str,
+        novedad_pendiente: bool = False,
+    ) -> GrupoAsignacion:
         orm, _ = GrupoAsignacionORM.objects.update_or_create(
             docente_id    = docente_id,
             estudiante_id = estudiante_id,
@@ -35,6 +42,7 @@ class GrupoRepositorioDB(IGrupoRepository):
                 'confirmado_en':     None,
                 'vigente_hasta':     None,
                 'activo':            True,
+                'novedad_pendiente': novedad_pendiente,
             },
         )
         return self._to_domain(orm)
@@ -57,4 +65,5 @@ class GrupoRepositorioDB(IGrupoRepository):
             confirmado_en=orm.confirmado_en,
             vigente_hasta=orm.vigente_hasta,
             activo=orm.activo,
+            novedad_pendiente=orm.novedad_pendiente,
         )

@@ -96,7 +96,13 @@ class IGrupoRepository(ABC):
     def tiene_confirmacion_vigente(self, docente_id: int) -> bool: ...
 
     @abstractmethod
-    def crear_asignacion(self, docente_id: int, estudiante_id: int, nombre_estudiante: str) -> GrupoAsignacion: ...
+    def crear_asignacion(
+        self,
+        docente_id: int,
+        estudiante_id: int,
+        nombre_estudiante: str,
+        novedad_pendiente: bool = False,
+    ) -> GrupoAsignacion: ...
 
 
 class ITraspasoRepository(ABC):

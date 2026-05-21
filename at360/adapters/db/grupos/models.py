@@ -7,8 +7,9 @@ class GrupoAsignacionORM(models.Model):
     nombre_estudiante = models.CharField(max_length=200)
     confirmado_en   = models.DateTimeField(null=True, blank=True)
     vigente_hasta   = models.DateTimeField(null=True, blank=True)
-    activo          = models.BooleanField(default=True)
-    creado_en       = models.DateTimeField(auto_now_add=True)
+    activo             = models.BooleanField(default=True)
+    novedad_pendiente  = models.BooleanField(default=False)
+    creado_en          = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         app_label      = 'grupos'
