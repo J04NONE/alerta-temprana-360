@@ -2,7 +2,6 @@
 {% load static %}
 
 {% block title %}AT360 - Registrar Nueva Alerta{% endblock %}
-
 {% block body_class %}bg-background{% endblock %}
 
 {% block content %}
@@ -13,7 +12,6 @@
     {% include "components/header.html" with page_title="Registrar Nueva Alerta" page_subtitle="Reporte de incidentes · Módulos SED" %}
 
     <div class="p-6 max-w-3xl mx-auto w-full space-y-6">
-
       <div id="messageContainer" class="hidden" role="alert"></div>
 
       <div id="successCard" class="hidden bg-white rounded-sm shadow-sm border border-risk-low/30 p-8 text-center">
@@ -37,60 +35,38 @@
       </div>
 
       <div id="formSection">
-        <div class="flex items-center justify-center mb-8">
-          <div class="flex items-center gap-0">
-            <div class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-sm">
-              <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">1</span>
-              <span class="text-sm font-medium">Datos del Incidente</span>
-            </div>
-            <div class="w-8 h-0.5 bg-gray-200"></div>
-            <div class="flex items-center gap-2 px-4 py-2 text-gray-400">
-              <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold">2</span>
-              <span class="text-sm">Revisión</span>
-            </div>
-            <div class="w-8 h-0.5 bg-gray-200"></div>
-            <div class="flex items-center gap-2 px-4 py-2 text-gray-400">
-              <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold">3</span>
-              <span class="text-sm">Confirmación</span>
-            </div>
-          </div>
-        </div>
-
         <div class="bg-white rounded-sm shadow-sm border border-gray-200 p-6">
-          <h3 class="text-headline-sm font-bold text-primary mb-1">Detalles del Incidente</h3>
+          <h3 class="text-headline-md font-semibold text-primary mb-1">Detalles del Incidente</h3>
           <p class="text-sm text-gray-500 mb-6">Complete la información requerida para registrar la alerta en el sistema.</p>
 
           <form id="alertForm" class="space-y-6" novalidate>
-
-            <div>
-              <p class="text-xs font-bold text-primary uppercase tracking-wider mb-4 flex items-center gap-2">
-                <span class="material-symbols-outlined text-[16px]">error_outline</span>
-                INFORMACIÓN OBLIGATORIA
+            <div class="space-y-5">
+              <p class="inline-flex text-xs font-bold text-on-surface-variant uppercase tracking-wider bg-surface-container px-3 py-1 rounded-sm">
+                Información Obligatoria
               </p>
 
-              <div class="space-y-5">
-                <div class="space-y-1.5">
-                  <label class="text-xs font-bold text-primary uppercase tracking-wider" for="studentSearch">
-                    Estudiante Afectado <span class="text-risk-high">*</span>
-                  </label>
-                  <div class="relative">
-                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span>
-                    <input id="studentSearch" name="student_search" autocomplete="off"
-                           class="w-full h-11 pl-10 pr-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300"
-                           placeholder="Buscar por nombre o ID...">
-                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 text-[18px]">person</span>
-                  </div>
-                  <div id="studentResults" class="hidden mt-1 border border-gray-200 rounded-sm bg-white shadow-sm max-h-48 overflow-y-auto"></div>
-                  <input type="hidden" id="studentId" name="student_id">
-                  <div id="studentSelected" class="hidden mt-2 flex items-center gap-3 px-3 py-2 bg-surface-container rounded-sm">
-                    <span class="material-symbols-outlined text-[18px] text-primary">badge</span>
-                    <span id="studentNameDisplay" class="text-sm font-medium text-on-surface flex-1"></span>
-                    <button type="button" id="clearStudentBtn" class="text-gray-400 hover:text-risk-high transition-colors">
-                      <span class="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                  </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-primary uppercase tracking-wider" for="studentSearch">
+                  Estudiante Afectado <span class="text-risk-high">*</span>
+                </label>
+                <div class="relative">
+                  <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span>
+                  <input id="studentSearch" name="student_search" autocomplete="off"
+                         class="w-full h-11 pl-10 pr-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300"
+                         placeholder="Buscar por nombre o ID...">
                 </div>
+                <div id="studentResults" class="hidden mt-1 border border-gray-200 rounded-sm bg-white shadow-sm max-h-48 overflow-y-auto"></div>
+                <input type="hidden" id="studentId" name="student_id">
+                <div id="studentSelected" class="hidden mt-2 flex items-center gap-3 px-3 py-2 bg-surface-container rounded-sm">
+                  <span class="material-symbols-outlined text-[18px] text-primary">badge</span>
+                  <span id="studentNameDisplay" class="text-sm font-medium text-on-surface flex-1"></span>
+                  <button type="button" id="clearStudentBtn" class="text-gray-400 hover:text-risk-high transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                  </button>
+                </div>
+              </div>
 
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div class="space-y-1.5">
                   <label class="text-xs font-bold text-primary uppercase tracking-wider" for="moduloSED">
                     Módulo Relacionado <span class="text-risk-high">*</span>
@@ -116,46 +92,47 @@
                            class="w-full h-11 pl-10 pr-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all">
                   </div>
                 </div>
+              </div>
 
-                <div class="space-y-1.5">
-                  <label class="text-xs font-bold text-primary uppercase tracking-wider">
-                    Estado Emocional del Estudiante <span class="text-risk-high">*</span>
-                  </label>
-                  <div class="grid grid-cols-3 gap-3">
-                    <button type="button" class="emocion-btn flex flex-col items-center gap-2 px-4 py-4 border-2 border-gray-200 rounded-sm text-sm font-medium text-gray-500 hover:border-primary hover:text-primary transition-all" data-value="Estable">
-                      <span class="material-symbols-outlined text-[28px]">sentiment_satisfied</span>
-                      Estable
-                    </button>
-                    <button type="button" class="emocion-btn flex flex-col items-center gap-2 px-4 py-4 border-2 border-gray-200 rounded-sm text-sm font-medium text-gray-500 hover:border-risk-medium hover:text-risk-medium transition-all" data-value="Alterado">
-                      <span class="material-symbols-outlined text-[28px]">sentiment_neutral</span>
-                      Alterado
-                    </button>
-                    <button type="button" class="emocion-btn flex flex-col items-center gap-2 px-4 py-4 border-2 border-gray-200 rounded-sm text-sm font-medium text-gray-500 hover:border-risk-high hover:text-risk-high transition-all" data-value="En Riesgo">
-                      <span class="material-symbols-outlined text-[28px]">sentiment_dissatisfied</span>
-                      En Riesgo
-                    </button>
-                  </div>
-                  <input type="hidden" id="estadoEmocional" name="estado_emocional">
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-primary uppercase tracking-wider">
+                  Estado Emocional del Estudiante <span class="text-risk-high">*</span>
+                </label>
+                <div class="flex flex-row gap-3">
+                  <button type="button" class="emocion-btn flex items-center justify-center gap-2 px-4 py-3 border-2 border-gray-200 rounded-sm text-sm font-medium text-gray-500 hover:border-primary hover:text-primary transition-all flex-1 min-w-0" data-value="Estable">
+                    <span class="material-symbols-outlined text-[28px]">sentiment_satisfied</span>
+                    Estable
+                  </button>
+                  <button type="button" class="emocion-btn flex items-center justify-center gap-2 px-4 py-3 border-2 border-gray-200 rounded-sm text-sm font-medium text-gray-500 hover:border-risk-medium hover:text-risk-medium transition-all flex-1 min-w-0" data-value="Alterado">
+                    <span class="material-symbols-outlined text-[28px]">sentiment_neutral</span>
+                    Alterado
+                  </button>
+                  <button type="button" class="emocion-btn flex items-center justify-center gap-2 px-4 py-3 border-2 border-gray-200 rounded-sm text-sm font-medium text-gray-500 hover:border-risk-high hover:text-risk-high transition-all flex-1 min-w-0" data-value="En Riesgo">
+                    <span class="material-symbols-outlined text-[28px]">sentiment_dissatisfied</span>
+                    En Riesgo
+                  </button>
                 </div>
+                <input type="hidden" id="estadoEmocional" name="estado_emocional">
+              </div>
 
-                <div class="space-y-1.5">
-                  <label class="text-xs font-bold text-primary uppercase tracking-wider" for="descripcion">
-                    Descripción de Hechos <span class="text-risk-high">*</span>
-                  </label>
-                  <textarea id="descripcion" name="descripcion" rows="5"
-                            class="w-full px-4 py-3 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300 resize-y"
-                            placeholder="Detalle de forma objetiva los hechos observados, incluyendo fecha, lugar, personas involucradas y cualquier antecedente relevante."></textarea>
-                  <p class="text-xs text-gray-400" id="descCharCount">0 caracteres</p>
-                </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-primary uppercase tracking-wider" for="descripcion">
+                  Descripción de Hechos <span class="text-risk-high">*</span>
+                </label>
+                <textarea id="descripcion" name="descripcion" rows="4"
+                          class="w-full px-4 py-3 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300 resize-y"
+                          placeholder="Detalle de forma objetiva los hechos observados..."></textarea>
+                <p class="text-xs text-gray-400" id="descCharCount">0 caracteres</p>
               </div>
             </div>
 
-            <div class="border-t border-gray-100 pt-4">
+            <div class="border-t border-gray-100 pt-4 space-y-4">
               <button type="button" id="toggleOpcionalBtn" class="flex items-center gap-2 text-sm font-medium text-primary hover:underline transition-all">
                 <span class="material-symbols-outlined text-[18px]" id="toggleOpcionalIcon">expand_more</span>
                 <span id="toggleOpcionalText">Expandir</span>
-                <span class="text-xs text-gray-400 font-normal">— INFORMACIÓN OPCIONAL</span>
+                <span class="text-xs text-gray-400 font-normal">Información Opcional</span>
               </button>
+
               <div id="opcionalSection" class="hidden mt-4 space-y-5">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div class="space-y-1.5">
@@ -164,6 +141,7 @@
                            class="w-full h-11 px-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300"
                            placeholder="Nombre del testigo si aplica">
                   </div>
+
                   <div class="space-y-1.5">
                     <label class="text-xs font-bold text-primary uppercase tracking-wider" for="lugar">Lugar del Incidente</label>
                     <input id="lugar" name="lugar"
@@ -171,360 +149,394 @@
                            placeholder="Ej: Salón 201, patio central">
                   </div>
                 </div>
+
                 <div class="space-y-1.5">
                   <label class="text-xs font-bold text-primary uppercase tracking-wider" for="accionesPrevias">Acciones Previas</label>
                   <textarea id="accionesPrevias" name="acciones_previas" rows="3"
                             class="w-full px-4 py-3 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300 resize-y"
                             placeholder="Describa acciones tomadas antes de registrar esta alerta."></textarea>
                 </div>
+
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-primary uppercase tracking-wider" for="evidenciasInput">Adjuntar Evidencias</label>
+                  <label for="evidenciasInput" class="block border-2 border-dashed border-gray-300 rounded-sm p-6 text-center bg-surface hover:bg-surface-container-low transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[32px] text-on-surface-variant">upload_file</span>
+                    <p class="text-sm text-on-surface mt-2">Arrastre archivos aquí o <span class="font-semibold underline">seleccione archivos</span></p>
+                    <p class="text-xs text-on-surface-variant mt-1">Máx. 5MB por archivo. Formatos: PDF, JPG, PNG.</p>
+                    <input id="evidenciasInput" name="evidencias" type="file" class="hidden" multiple>
+                  </label>
+                </div>
               </div>
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
-              <a href="{% url 'not-found' %}"
-                 class="h-11 px-6 border border-gray-300 text-gray-600 rounded-sm font-medium text-sm hover:bg-gray-50 transition-all inline-flex items-center gap-2">
+              <a href="{% url 'not-found' %}" class="h-11 px-6 border border-gray-300 text-gray-600 rounded-sm font-medium text-sm hover:bg-gray-50 transition-all inline-flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">close</span>
                 Cancelar
               </a>
-              <button type="submit" id="saveBtn"
-                      class="h-11 px-8 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                <span class="material-symbols-outlined text-[18px]">shield</span>
+              <button type="submit" id="saveBtn" class="h-11 px-8 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-[18px]">save</span>
                 <span id="saveBtnText">Guardar Alerta</span>
                 <span id="saveSpinner" class="hidden">
-                  <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                  <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                  </svg>
                 </span>
               </button>
             </div>
-
           </form>
         </div>
       </div>
-
     </div>
   </main>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
-<script nonce="{{csp_nonce}}">
+<script nonce="{{ csp_nonce }}">
 (function () {
+  var MODULOS_SED = [
+    { codigo: "MOD-01", nombre: "Abuso y Violencia", criticidad: "Crítico" },
+    { codigo: "MOD-02", nombre: "Accidentalidad Escolar", criticidad: "Alto" },
+    { codigo: "MOD-03", nombre: "Conducta Suicida", criticidad: "Crítico" },
+    { codigo: "MOD-04", nombre: "Consumo de SPA", criticidad: "Alto" },
+    { codigo: "MOD-05", nombre: "Maternidad/Paternidad Tempranas", criticidad: "Medio" },
+    { codigo: "MOD-06", nombre: "Trastornos de Aprendizaje", criticidad: "Medio" }
+  ];
 
-/* ───── Módulos SED ───── */
-var MODULOS_SED = [
-  { codigo: "MOD-01", nombre: "Abuso y Violencia", criticidad: "Crítico", icono: "gavel" },
-  { codigo: "MOD-02", nombre: "Accidentalidad Escolar", criticidad: "Alto", icono: "warning" },
-  { codigo: "MOD-03", nombre: "Conducta Suicida", criticidad: "Crítico", icono: "heart_broken" },
-  { codigo: "MOD-04", nombre: "Consumo de SPA", criticidad: "Alto", icono: "medication" },
-  { codigo: "MOD-05", nombre: "Maternidad/Paternidad Tempranas", criticidad: "Medio", icono: "family_history" },
-  { codigo: "MOD-06", nombre: "Trastornos de Aprendizaje", criticidad: "Medio", icono: "school" },
-];
-
-var CRITICIDAD_COLOR = {
-  "Crítico": "bg-risk-high/10 text-risk-high border-risk-high/30",
-  "Alto": "bg-risk-medium/10 text-risk-medium border-risk-medium/30",
-  "Medio": "bg-risk-low/10 text-risk-low border-risk-low/30",
-};
-
-/* ───── Mock estudiantes ───── */
-var MOCK_ESTUDIANTES = [
-  { id: 101, nombre: "Sofia Martinez", curso: "9A", sede: "IED Norte" },
-  { id: 102, nombre: "Mateo Rodriguez", curso: "10B", sede: "IED Norte" },
-  { id: 103, nombre: "Valentina Lopez", curso: "8C", sede: "IED Sur" },
-  { id: 104, nombre: "Sebastian Garcia", curso: "11A", sede: "IED Oriental" },
-  { id: 105, nombre: "Isabella Torres", curso: "7B", sede: "IED Occidental" },
-  { id: 106, nombre: "Santiago Castro", curso: "9C", sede: "IED Sur" },
-  { id: 107, nombre: "Camila Restrepo", curso: "10A", sede: "IED Norte" },
-  { id: 108, nombre: "Andres Herrera", curso: "6B", sede: "IED Oriental" },
-];
-
-/* ───── Helpers ───── */
-function getAuthToken() {
-  return localStorage.getItem("access_token");
-}
-
-function showMessage(text, type) {
-  var container = document.getElementById("messageContainer");
-  if (!text) {
-    container.classList.add("hidden");
-    container.innerHTML = "";
-    return;
-  }
-  var bg = type === "success" ? "bg-risk-low/10 text-risk-low border-risk-low/20"
-       : type === "error"   ? "bg-error-container text-on-error-container border-error/20"
-       : type === "warning" ? "bg-risk-medium/10 text-risk-medium border-risk-medium/20"
-       : "bg-primary-container text-on-primary-fixed border-primary-fixed-dim/20";
-  container.className = "p-4 rounded-sm border text-sm flex items-center gap-3 " + bg;
-  container.innerHTML = '<span class="material-symbols-outlined text-[18px] shrink-0">'
-    + (type === "success" ? "check_circle" : type === "error" ? "error" : type === "warning" ? "warning" : "info")
-    + '</span><span>' + text + '</span>';
-  container.scrollIntoView({ behavior: "smooth", block: "center" });
-  setTimeout(function () { container.classList.add("hidden"); }, 8000);
-}
-
-function escapeHtml(str) {
-  if (!str) return "";
-  var div = document.createElement("div");
-  div.appendChild(document.createTextNode(str));
-  return div.innerHTML;
-}
-
-/* ───── Init Módulos SED ───── */
-function initModulos() {
-  var select = document.getElementById("moduloSED");
-  MODULOS_SED.forEach(function (mod) {
-    var opt = document.createElement("option");
-    opt.value = mod.codigo;
-    opt.textContent = mod.codigo + " — " + mod.nombre;
-    select.appendChild(opt);
-  });
-}
-
-/* ───── Student search (mock) ───── */
-function initStudentSearch() {
-  var input = document.getElementById("studentSearch");
-  var results = document.getElementById("studentResults");
-
-  input.addEventListener("input", function () {
-    var q = input.value.trim().toLowerCase();
-    var selectedId = document.getElementById("studentId").value;
-    if (selectedId) return;
-    if (q.length < 2) {
-      results.classList.add("hidden");
-      return;
-    }
-    var filtered = MOCK_ESTUDIANTES.filter(function (s) {
-      return s.nombre.toLowerCase().includes(q) || String(s.id).includes(q);
-    });
-    results.innerHTML = "";
-    if (filtered.length === 0) {
-      results.innerHTML = '<div class="px-4 py-3 text-sm text-gray-400">No se encontraron estudiantes.</div>';
-    } else {
-      filtered.forEach(function (s) {
-        var div = document.createElement("div");
-        div.className = "px-4 py-3 flex items-center gap-3 hover:bg-surface-container cursor-pointer transition-colors border-b border-gray-100 last:border-0";
-        div.innerHTML = '<span class="material-symbols-outlined text-[18px] text-primary">badge</span>'
-          + '<div><p class="text-sm font-medium text-on-surface">' + escapeHtml(s.nombre) + '</p>'
-          + '<p class="text-xs text-gray-400">#' + s.id + ' · ' + escapeHtml(s.curso) + ' · ' + escapeHtml(s.sede) + '</p></div>';
-        div.addEventListener("click", function () { selectStudent(s); });
-        results.appendChild(div);
-      });
-    }
-    results.classList.remove("hidden");
-  });
-
-  document.addEventListener("click", function (e) {
-    if (!e.target.closest("#studentSearch") && !e.target.closest("#studentResults")) {
-      results.classList.add("hidden");
-    }
-  });
-}
-
-function selectStudent(student) {
-  document.getElementById("studentId").value = student.id;
-  document.getElementById("studentSearch").value = "";
-  document.getElementById("studentSearch").classList.add("hidden");
-  document.getElementById("studentResults").classList.add("hidden");
-  document.getElementById("studentSelected").classList.remove("hidden");
-  document.getElementById("studentNameDisplay").textContent = student.nombre + " (#" + student.id + ") · " + student.curso + " · " + student.sede;
-}
-
-document.getElementById("clearStudentBtn").addEventListener("click", function () {
-  document.getElementById("studentId").value = "";
-  document.getElementById("studentSearch").value = "";
-  document.getElementById("studentSearch").classList.remove("hidden");
-  document.getElementById("studentSelected").classList.add("hidden");
-  document.getElementById("studentSearch").focus();
-});
-
-/* ───── Risk badge on module change ───── */
-function initRiskBadge() {
-  document.getElementById("moduloSED").addEventListener("change", function () {
-    var badge = document.getElementById("riskBadge");
-    var val = this.value;
-    if (!val) {
-      badge.classList.add("hidden");
-      return;
-    }
-    var mod = MODULOS_SED.find(function (m) { return m.codigo === val; });
-    if (!mod) {
-      badge.classList.add("hidden");
-      return;
-    }
-    var colorClass = CRITICIDAD_COLOR[mod.criticidad] || "bg-gray-100 text-gray-600";
-    badge.className = "mt-2 flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-sm border " + colorClass;
-    badge.innerHTML = '<span class="material-symbols-outlined text-[14px]">gpp_maybe</span> Criticidad: ' + mod.criticidad;
-    badge.classList.remove("hidden");
-  });
-}
-
-/* ───── Emotional state buttons ───── */
-function initEmocionBtns() {
-  var btns = document.querySelectorAll(".emocion-btn");
-  btns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      btns.forEach(function (b) {
-        b.classList.remove("border-primary", "text-primary", "bg-primary/5");
-        b.classList.remove("border-risk-medium", "text-risk-medium", "bg-risk-medium/5");
-        b.classList.remove("border-risk-high", "text-risk-high", "bg-risk-high/5");
-        b.classList.add("border-gray-200", "text-gray-500");
-      });
-      var val = btn.getAttribute("data-value");
-      if (val === "Estable") {
-        btn.classList.add("border-primary", "text-primary", "bg-primary/5");
-      } else if (val === "Alterado") {
-        btn.classList.add("border-risk-medium", "text-risk-medium", "bg-risk-medium/5");
-      } else if (val === "En Riesgo") {
-        btn.classList.add("border-risk-high", "text-risk-high", "bg-risk-high/5");
-      }
-      btn.classList.remove("border-gray-200", "text-gray-500");
-      document.getElementById("estadoEmocional").value = val;
-    });
-  });
-}
-
-/* ───── Description char counter ───── */
-function initCharCounter() {
-  document.getElementById("descripcion").addEventListener("input", function () {
-    document.getElementById("descCharCount").textContent = this.value.length + " caracteres";
-  });
-}
-
-/* ───── Collapsible optional section ───── */
-function initOpcionalToggle() {
-  var btn = document.getElementById("toggleOpcionalBtn");
-  var section = document.getElementById("opcionalSection");
-  var icon = document.getElementById("toggleOpcionalIcon");
-  var text = document.getElementById("toggleOpcionalText");
-  btn.addEventListener("click", function () {
-    var isOpen = !section.classList.contains("hidden");
-    section.classList.toggle("hidden");
-    icon.textContent = isOpen ? "expand_more" : "expand_less";
-    text.textContent = isOpen ? "Expandir" : "Contraer";
-  });
-}
-
-/* ───── createAlert service ───── */
-function createAlert(payload) {
-  var token = getAuthToken();
-  var headers = { "Content-Type": "application/json" };
-  if (token) headers["Authorization"] = "Bearer " + token;
-
-  return fetch('/api/v1/alertas/', {
-    method: "POST",
-    headers: headers,
-    body: JSON.stringify(payload)
-  })
-  .then(function (response) {
-    if (response.status === 403) {
-      return response.json().then(function (data) {
-        return { ok: false, status: 403, data: data };
-      });
-    }
-    return response.json().then(function (data) {
-      return { ok: response.ok, status: response.status, data: data };
-    });
-  })
-  .catch(function () {
-    return { ok: false, status: 0, data: { detail: "No se pudo conectar con el servidor." } };
-  });
-}
-
-/* ───── Form submission ───── */
-function handleSubmit(e) {
-  e.preventDefault();
-
-  showMessage(null);
-
-  var studentId = document.getElementById("studentId").value;
-  var modulo = document.getElementById("moduloSED").value;
-  var fecha = document.getElementById("fechaDeteccion").value;
-  var emocion = document.getElementById("estadoEmocional").value;
-  var descripcion = document.getElementById("descripcion").value.trim();
-
-  if (!studentId) {
-    showMessage("Debe seleccionar un estudiante afectado.", "warning");
-    return;
-  }
-  if (!modulo) {
-    showMessage("Debe seleccionar un módulo SED relacionado.", "warning");
-    return;
-  }
-  if (!fecha) {
-    showMessage("Debe indicar la fecha y hora de detección.", "warning");
-    return;
-  }
-  if (!emocion) {
-    showMessage("Debe seleccionar el estado emocional del estudiante.", "warning");
-    return;
-  }
-  if (!descripcion) {
-    showMessage("La descripción de los hechos es obligatoria para registrar la alerta.", "warning");
-    return;
-  }
-
-  var mod = MODULOS_SED.find(function (m) { return m.codigo === modulo; });
-  var nivelRiesgo = mod ? mod.criticidad : "Pendiente";
-
-  var payload = {
-    estudiante_id: parseInt(studentId, 10),
-    modulo_sed: modulo,
-    fecha_deteccion: fecha,
-    estado_emocional: emocion,
-    descripcion: descripcion,
-    nivel_riesgo: nivelRiesgo,
-    estado: "Activa",
-    testigo: document.getElementById("testigo").value.trim() || null,
-    lugar: document.getElementById("lugar").value.trim() || null,
-    acciones_previas: document.getElementById("accionesPrevias").value.trim() || null,
+  var CRITICIDAD_COLOR = {
+    "Crítico": "bg-risk-high/10 text-risk-high border-risk-high/30",
+    "Alto": "bg-risk-medium/10 text-risk-medium border-risk-medium/30",
+    "Medio": "bg-risk-low/10 text-risk-low border-risk-low/30"
   };
 
-  var btn = document.getElementById("saveBtn");
-  var btnText = document.getElementById("saveBtnText");
-  var spinner = document.getElementById("saveSpinner");
-  btn.disabled = true;
-  btnText.textContent = "Guardando...";
-  spinner.classList.remove("hidden");
+  var ESTUDIANTES = [
+    {% for e in estudiantes %}
+    {
+      id: {{ e.id }},
+      nombre: "{{ e.first_name|default:''|escapejs }} {{ e.last_name|default:''|escapejs }}".trim() || "{{ e.email|escapejs }}",
+      curso: "N/A",
+      sede: "Sede {{ e.sede_id }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
 
-  createAlert(payload).then(function (res) {
-    btn.disabled = false;
-    btnText.textContent = "Guardar Alerta";
-    spinner.classList.add("hidden");
-
-    if (res.ok && res.status === 201) {
-      document.getElementById("formSection").classList.add("hidden");
-      document.getElementById("successCard").classList.remove("hidden");
-      document.getElementById("successCard").scrollIntoView({ behavior: "smooth" });
-    } else if (res.status === 403) {
-      showMessage("No tienes permisos para registrar alertas sobre este estudiante.", "error");
-    } else if (res.status === 400) {
-      var msg = res.data && res.data.detail ? res.data.detail : "Datos inválidos. Verifique la información.";
-      showMessage(msg, "error");
-    } else if (res.status === 0) {
-      showMessage("No se pudo conectar con el servidor. Verifique su conexión.", "error");
-    } else {
-      showMessage("Error al registrar la alerta. Código: " + res.status, "error");
-    }
-  });
-}
-
-/* ───── DOM ready ───── */
-document.addEventListener("DOMContentLoaded", function () {
-  var token = getAuthToken();
-  if (!token) {
-    window.location.href = '{% url "login" %}';
-    return;
+  function getAuthToken() {
+    return localStorage.getItem("access_token");
   }
 
-  initModulos();
-  initStudentSearch();
-  initRiskBadge();
-  initEmocionBtns();
-  initCharCounter();
-  initOpcionalToggle();
+  function getRefreshToken() {
+    return localStorage.getItem("refresh_token");
+  }
 
-  document.getElementById("alertForm").addEventListener("submit", handleSubmit);
-});
+  function setAuthToken(token) {
+    localStorage.setItem("access_token", token);
+  }
 
+  function refreshAccessToken() {
+    var refresh = getRefreshToken();
+    if (!refresh) {
+      return Promise.resolve(null);
+    }
+
+    return fetch("/api/token/refresh/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh: refresh })
+    })
+      .then(function (response) {
+        if (!response.ok) return null;
+        return response.json().then(function (data) {
+          if (data && data.access) {
+            setAuthToken(data.access);
+            return data.access;
+          }
+          return null;
+        });
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  function showMessage(text, type) {
+    var container = document.getElementById("messageContainer");
+    if (!text) {
+      container.classList.add("hidden");
+      container.innerHTML = "";
+      return;
+    }
+
+    var bg = type === "success" ? "bg-risk-low/10 text-risk-low border-risk-low/20"
+      : type === "error" ? "bg-error-container text-on-error-container border-error/20"
+      : type === "warning" ? "bg-risk-medium/10 text-risk-medium border-risk-medium/20"
+      : "bg-primary-container text-on-primary-fixed border-primary-fixed-dim/20";
+
+    var icon = type === "success" ? "check_circle"
+      : type === "error" ? "error"
+      : type === "warning" ? "warning"
+      : "info";
+
+    container.className = "p-4 rounded-sm border text-sm flex items-center gap-3 " + bg;
+    container.innerHTML = '<span class="material-symbols-outlined text-[18px] shrink-0">' + icon + '</span><span>' + text + '</span>';
+    container.classList.remove("hidden");
+    container.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(function () { container.classList.add("hidden"); }, 8000);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    var div = document.createElement("div");
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
+
+  function initModulos() {
+    var select = document.getElementById("moduloSED");
+    MODULOS_SED.forEach(function (mod) {
+      var opt = document.createElement("option");
+      opt.value = mod.codigo;
+      opt.textContent = mod.codigo + " - " + mod.nombre;
+      select.appendChild(opt);
+    });
+  }
+
+  function selectStudent(student) {
+    document.getElementById("studentId").value = student.id;
+    document.getElementById("studentSearch").value = "";
+    document.getElementById("studentSearch").classList.add("hidden");
+    document.getElementById("studentResults").classList.add("hidden");
+    document.getElementById("studentSelected").classList.remove("hidden");
+    document.getElementById("studentNameDisplay").textContent = student.nombre + " (#" + student.id + ") · " + student.curso + " · " + student.sede;
+  }
+
+  function initStudentSearch() {
+    var input = document.getElementById("studentSearch");
+    var results = document.getElementById("studentResults");
+
+    input.addEventListener("input", function () {
+      var q = input.value.trim().toLowerCase();
+      var selectedId = document.getElementById("studentId").value;
+      if (selectedId) return;
+      if (q.length < 2) {
+        results.classList.add("hidden");
+        return;
+      }
+
+      var filtered = ESTUDIANTES.filter(function (s) {
+        return s.nombre.toLowerCase().includes(q) || String(s.id).includes(q);
+      });
+
+      results.innerHTML = "";
+      if (filtered.length === 0) {
+        results.innerHTML = '<div class="px-4 py-3 text-sm text-gray-400">No se encontraron estudiantes.</div>';
+      } else {
+        filtered.forEach(function (s) {
+          var div = document.createElement("div");
+          div.className = "px-4 py-3 flex items-center gap-3 hover:bg-surface-container cursor-pointer transition-colors border-b border-gray-100 last:border-0";
+          div.innerHTML = '<span class="material-symbols-outlined text-[18px] text-primary">badge</span><div><p class="text-sm font-medium text-on-surface">'
+            + escapeHtml(s.nombre) + '</p><p class="text-xs text-gray-400">#' + s.id + ' · '
+            + escapeHtml(s.curso) + ' · ' + escapeHtml(s.sede) + '</p></div>';
+          div.addEventListener("click", function () { selectStudent(s); });
+          results.appendChild(div);
+        });
+      }
+      results.classList.remove("hidden");
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest("#studentSearch") && !e.target.closest("#studentResults")) {
+        results.classList.add("hidden");
+      }
+    });
+  }
+
+  function initRiskBadge() {
+    document.getElementById("moduloSED").addEventListener("change", function () {
+      var badge = document.getElementById("riskBadge");
+      var val = this.value;
+      if (!val) {
+        badge.classList.add("hidden");
+        return;
+      }
+
+      var mod = MODULOS_SED.find(function (m) { return m.codigo === val; });
+      if (!mod) {
+        badge.classList.add("hidden");
+        return;
+      }
+
+      var colorClass = CRITICIDAD_COLOR[mod.criticidad] || "bg-gray-100 text-gray-600";
+      badge.className = "mt-2 flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-sm border " + colorClass;
+      badge.innerHTML = '<span class="material-symbols-outlined text-[14px]">gpp_maybe</span>Criticidad: ' + mod.criticidad;
+      badge.classList.remove("hidden");
+    });
+  }
+
+  function initEmocionBtns() {
+    var btns = document.querySelectorAll(".emocion-btn");
+    btns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        btns.forEach(function (b) {
+          b.classList.remove("border-primary", "text-primary", "bg-primary/5");
+          b.classList.remove("border-risk-medium", "text-risk-medium", "bg-risk-medium/5");
+          b.classList.remove("border-risk-high", "text-risk-high", "bg-risk-high/5");
+          b.classList.add("border-gray-200", "text-gray-500");
+        });
+
+        var val = btn.getAttribute("data-value");
+        if (val === "Estable") {
+          btn.classList.add("border-primary", "text-primary", "bg-primary/5");
+        } else if (val === "Alterado") {
+          btn.classList.add("border-risk-medium", "text-risk-medium", "bg-risk-medium/5");
+        } else if (val === "En Riesgo") {
+          btn.classList.add("border-risk-high", "text-risk-high", "bg-risk-high/5");
+        }
+
+        btn.classList.remove("border-gray-200", "text-gray-500");
+        document.getElementById("estadoEmocional").value = val;
+      });
+    });
+  }
+
+  function initCharCounter() {
+    document.getElementById("descripcion").addEventListener("input", function () {
+      document.getElementById("descCharCount").textContent = this.value.length + " caracteres";
+    });
+  }
+
+  function initOpcionalToggle() {
+    var btn = document.getElementById("toggleOpcionalBtn");
+    var section = document.getElementById("opcionalSection");
+    var icon = document.getElementById("toggleOpcionalIcon");
+    var text = document.getElementById("toggleOpcionalText");
+
+    btn.addEventListener("click", function () {
+      var isOpen = !section.classList.contains("hidden");
+      section.classList.toggle("hidden");
+      icon.textContent = isOpen ? "expand_more" : "expand_less";
+      text.textContent = isOpen ? "Expandir" : "Contraer";
+    });
+  }
+
+  function createAlert(payload, tokenOverride) {
+    var token = tokenOverride || getAuthToken();
+    var headers = { "Content-Type": "application/json" };
+    if (token) headers["Authorization"] = "Bearer " + token;
+
+    return fetch("/api/v1/alertas/", {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify(payload)
+    })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          return { ok: response.ok, status: response.status, data: data };
+        });
+      })
+      .catch(function () {
+        return { ok: false, status: 0, data: { detail: "No se pudo conectar con el servidor." } };
+      });
+  }
+
+  function createAlertWithRetry(payload) {
+    return createAlert(payload).then(function (res) {
+      if (res.status !== 401) {
+        return res;
+      }
+      return refreshAccessToken().then(function (newAccess) {
+        if (!newAccess) {
+          return res;
+        }
+        return createAlert(payload, newAccess);
+      });
+    });
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    showMessage(null);
+
+    var studentId = document.getElementById("studentId").value;
+    var modulo = document.getElementById("moduloSED").value;
+    var fecha = document.getElementById("fechaDeteccion").value;
+    var emocion = document.getElementById("estadoEmocional").value;
+    var descripcion = document.getElementById("descripcion").value.trim();
+
+    if (!studentId) return showMessage("Debe seleccionar un estudiante afectado.", "warning");
+    if (!modulo) return showMessage("Debe seleccionar un módulo SED relacionado.", "warning");
+    if (!fecha) return showMessage("Debe indicar la fecha y hora de detección.", "warning");
+    if (!emocion) return showMessage("Debe seleccionar el estado emocional del estudiante.", "warning");
+    if (!descripcion) return showMessage("La descripción de los hechos es obligatoria para registrar la alerta.", "warning");
+
+    var payload = {
+      estudiante_id: parseInt(studentId, 10),
+      modulo: modulo,
+      descripcion: descripcion
+    };
+
+    var btn = document.getElementById("saveBtn");
+    var btnText = document.getElementById("saveBtnText");
+    var spinner = document.getElementById("saveSpinner");
+    btn.disabled = true;
+    btnText.textContent = "Guardando...";
+    spinner.classList.remove("hidden");
+
+    createAlertWithRetry(payload).then(function (res) {
+      btn.disabled = false;
+      btnText.textContent = "Guardar Alerta";
+      spinner.classList.add("hidden");
+
+      if (res.ok && res.status === 201) {
+        document.getElementById("formSection").classList.add("hidden");
+        document.getElementById("successCard").classList.remove("hidden");
+        document.getElementById("successCard").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      if (res.status === 403) return showMessage("No tienes permisos para registrar alertas sobre este estudiante.", "error");
+      if (res.status === 401) {
+        showMessage("Tu sesión expiró. Inicia sesión nuevamente.", "error");
+        setTimeout(function () { window.location.href = '{% url "login" %}'; }, 1200);
+        return;
+      }
+      if (res.status === 400) {
+        var msg = (res.data && (res.data.detail || res.data.error)) ? (res.data.detail || res.data.error) : "Datos inválidos. Verifique la información.";
+        return showMessage(msg, "error");
+      }
+      if (res.status === 404) {
+        var msg404 = (res.data && (res.data.detail || res.data.error)) ? (res.data.detail || res.data.error) : "Recurso no encontrado.";
+        return showMessage(msg404, "error");
+      }
+      if (res.status === 0) return showMessage("No se pudo conectar con el servidor. Verifique su conexión.", "error");
+      showMessage("Error al registrar la alerta. Código: " + res.status, "error");
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var token = getAuthToken();
+    if (!token) {
+      window.location.href = '{% url "login" %}';
+      return;
+    }
+
+    document.getElementById("clearStudentBtn").addEventListener("click", function () {
+      document.getElementById("studentId").value = "";
+      document.getElementById("studentSearch").value = "";
+      document.getElementById("studentSearch").classList.remove("hidden");
+      document.getElementById("studentSelected").classList.add("hidden");
+      document.getElementById("studentSearch").focus();
+    });
+
+    initModulos();
+    initStudentSearch();
+    initRiskBadge();
+    initEmocionBtns();
+    initCharCounter();
+    initOpcionalToggle();
+    document.getElementById("alertForm").addEventListener("submit", handleSubmit);
+  });
 })();
 </script>
 {% endblock %}

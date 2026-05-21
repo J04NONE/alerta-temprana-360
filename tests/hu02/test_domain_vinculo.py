@@ -89,6 +89,10 @@ class InMemoryUsuarioRepository(IUsuarioRepository):
     def existe_por_correo(self, correo: str) -> bool:
         return any(u.correo == correo for u in self._store.values())
 
+    def desactivar(self, usuario_id: int) -> None:
+        # HU-02 no requiere desactivacion; se implementa para cumplir el contrato del puerto.
+        return None
+
 
 class InMemoryVinculoRepository(IVinculoRepository):
     def __init__(self):
@@ -105,6 +109,16 @@ class InMemoryVinculoRepository(IVinculoRepository):
         self._store[self._next_id] = saved
         self._next_id += 1
         return saved
+
+    def revocar_padre(self, padre_id: int, razon: str) -> VinculoPadreEstudiante:
+        for key, vinculo in self._store.items():
+            if vinculo.padre_id == padre_id:
+                del self._store[key]
+                return vinculo
+        raise KeyError(f"No existe vinculo activo para padre_id={padre_id}")
+
+    def buscar_activo_por_padre(self, padre_id: int) -> VinculoPadreEstudiante | None:
+        return next((v for v in self._store.values() if v.padre_id == padre_id), None)
 
 
 class InMemoryAuditoriaRepository(IAuditoriaRepository):
