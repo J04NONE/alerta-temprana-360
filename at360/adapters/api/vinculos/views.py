@@ -84,6 +84,8 @@ class RegistroPadreView(APIView):
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
         padre_orm = UsuarioORM.objects.get(pk=padre.id)
+        padre_orm.set_password(serializer.validated_data['contrasena'])
+        padre_orm.save(update_fields=['password'])
         refresh = RefreshToken.for_user(padre_orm)
 
         return Response(

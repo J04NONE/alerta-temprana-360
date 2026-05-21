@@ -99,7 +99,7 @@
                   Estado Emocional del Estudiante <span class="text-risk-high">*</span>
                 </label>
                 <div class="flex flex-row gap-3">
-                  <button type="button" class="emocion-btn flex items-center justify-center gap-2 px-4 py-3 border-2 border-gray-200 rounded-sm text-sm font-medium text-gray-500 hover:border-primary hover:text-primary transition-all flex-1 min-w-0" data-value="Estable">
+                  <button type="button" class="emocion-btn flex items-center justify-center gap-2 px-4 py-3 border-2 border-gray-200 rounded-sm text-sm font-medium text-gray-500 hover:border-risk-low hover:text-risk-low transition-all flex-1 min-w-0" data-value="Estable">
                     <span class="material-symbols-outlined text-[28px]">sentiment_satisfied</span>
                     Estable
                   </button>
@@ -194,6 +194,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
 <script nonce="{{ csp_nonce }}">
 (function () {
   var MODULOS_SED = [
@@ -222,68 +223,8 @@
     {% endfor %}
   ];
 
-  function getAuthToken() {
-    return localStorage.getItem("access_token");
-  }
-
-  function getRefreshToken() {
-    return localStorage.getItem("refresh_token");
-  }
-
-  function setAuthToken(token) {
-    localStorage.setItem("access_token", token);
-  }
-
-  function refreshAccessToken() {
-    var refresh = getRefreshToken();
-    if (!refresh) {
-      return Promise.resolve(null);
-    }
-
-    return fetch("/api/token/refresh/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh: refresh })
-    })
-      .then(function (response) {
-        if (!response.ok) return null;
-        return response.json().then(function (data) {
-          if (data && data.access) {
-            setAuthToken(data.access);
-            return data.access;
-          }
-          return null;
-        });
-      })
-      .catch(function () {
-        return null;
-      });
-  }
-
-  function showMessage(text, type) {
-    var container = document.getElementById("messageContainer");
-    if (!text) {
-      container.classList.add("hidden");
-      container.innerHTML = "";
-      return;
-    }
-
-    var bg = type === "success" ? "bg-risk-low/10 text-risk-low border-risk-low/20"
-      : type === "error" ? "bg-error-container text-on-error-container border-error/20"
-      : type === "warning" ? "bg-risk-medium/10 text-risk-medium border-risk-medium/20"
-      : "bg-primary-container text-on-primary-fixed border-primary-fixed-dim/20";
-
-    var icon = type === "success" ? "check_circle"
-      : type === "error" ? "error"
-      : type === "warning" ? "warning"
-      : "info";
-
-    container.className = "p-4 rounded-sm border text-sm flex items-center gap-3 " + bg;
-    container.innerHTML = '<span class="material-symbols-outlined text-[18px] shrink-0">' + icon + '</span><span>' + text + '</span>';
-    container.classList.remove("hidden");
-    container.scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(function () { container.classList.add("hidden"); }, 8000);
-  }
+  function getAuthToken() { return window.AT360.auth.getAccessToken(); }
+  function showMessage(text, type) { window.AT360.ui.flash("messageContainer", text, type); }
 
   function escapeHtml(str) {
     if (!str) return "";
@@ -379,6 +320,7 @@
     btns.forEach(function (btn) {
       btn.addEventListener("click", function () {
         btns.forEach(function (b) {
+          b.classList.remove("border-risk-low", "text-risk-low", "bg-risk-low/5");
           b.classList.remove("border-primary", "text-primary", "bg-primary/5");
           b.classList.remove("border-risk-medium", "text-risk-medium", "bg-risk-medium/5");
           b.classList.remove("border-risk-high", "text-risk-high", "bg-risk-high/5");
@@ -387,7 +329,7 @@
 
         var val = btn.getAttribute("data-value");
         if (val === "Estable") {
-          btn.classList.add("border-primary", "text-primary", "bg-primary/5");
+          btn.classList.add("border-risk-low", "text-risk-low", "bg-risk-low/5");
         } else if (val === "Alterado") {
           btn.classList.add("border-risk-medium", "text-risk-medium", "bg-risk-medium/5");
         } else if (val === "En Riesgo") {
@@ -425,19 +367,13 @@
     var headers = { "Content-Type": "application/json" };
     if (token) headers["Authorization"] = "Bearer " + token;
 
-    return fetch("/api/v1/alertas/", {
+    return window.AT360.api.request("/api/v1/alertas/registrar/", {
       method: "POST",
+      authRequired: true,
+      retryOn401: false,
       headers: headers,
       body: JSON.stringify(payload)
-    })
-      .then(function (response) {
-        return response.json().then(function (data) {
-          return { ok: response.ok, status: response.status, data: data };
-        });
-      })
-      .catch(function () {
-        return { ok: false, status: 0, data: { detail: "No se pudo conectar con el servidor." } };
-      });
+    });
   }
 
   function createAlertWithRetry(payload) {
@@ -445,7 +381,7 @@
       if (res.status !== 401) {
         return res;
       }
-      return refreshAccessToken().then(function (newAccess) {
+      return window.AT360.auth.refreshAccessToken().then(function (newAccess) {
         if (!newAccess) {
           return res;
         }

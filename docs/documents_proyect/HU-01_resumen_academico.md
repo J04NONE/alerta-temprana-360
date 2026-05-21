@@ -90,7 +90,7 @@ class IUsuarioRepository(ABC):
 
 **¿Qué es esto?** Una **interfaz** (en Python se llama Clase Abstracta o ABC). Define un **contrato**: "cualquier repositorio de usuarios DEBE tener los métodos `guardar()` y `existe_por_correo()`".
 
-**¿Para qué sirve?** El Caso de Uso solo conoce esta interfaz. No sabe si por debajo hay PostgreSQL, SQLite o un diccionario en memoria. Esto es lo que permite que los tests no necesiten base de datos real.
+**¿Para qué sirve?** El Caso de Uso solo conoce esta interfaz. No sabe si por debajo hay Neon (PostgreSQL) o un diccionario en memoria. Esto es lo que permite que los tests no necesiten base de datos real.
 
 ---
 
@@ -332,8 +332,8 @@ Estos tests verifican los **criterios de aceptación** de la historia de usuario
 
 ## 6. La base de datos: Neon PostgreSQL
 
-Usamos **Neon** (PostgreSQL administrado en la nube) en vez de SQLite local porque:
-- Es el mismo motor que usaría en producción (no hay sorpresas).
+Usamos **Neon** (PostgreSQL administrado en la nube) como base de datos porque:
+- Es el mismo motor que usaríamos en producción (no hay sorpresas).
 - Neon es gratis para proyectos pequeños y soporta conexiones desde Windows sin configuración de servidor.
 
 La URL de conexión está en `.env`:

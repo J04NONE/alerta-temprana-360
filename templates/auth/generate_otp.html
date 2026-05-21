@@ -75,30 +75,16 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
 <script nonce="{{csp_nonce}}">
 (function () {
 
 function getAuthToken() {
-  return localStorage.getItem("access_token");
+  return AT360.auth.getAccessToken();
 }
 
 function showMessage(text, type) {
-  var container = document.getElementById("messageContainer");
-  if (!text) {
-    container.classList.add("hidden");
-    container.innerHTML = "";
-    return;
-  }
-  var bg = type === "success" ? "bg-risk-low/10 text-risk-low border-risk-low/20"
-       : type === "error"   ? "bg-error-container text-on-error-container border-error/20"
-       : type === "warning" ? "bg-risk-medium/10 text-risk-medium border-risk-medium/20"
-       : "bg-primary-container text-on-primary-fixed border-primary-fixed-dim/20";
-  container.className = "p-4 rounded-sm border text-sm flex items-center gap-3 " + bg;
-  container.innerHTML = '<span class="material-symbols-outlined text-[18px] shrink-0">'
-    + (type === "success" ? "check_circle" : type === "error" ? "error" : type === "warning" ? "warning" : "info")
-    + '</span><span>' + text + '</span>';
-  container.scrollIntoView({ behavior: "smooth", block: "center" });
-  setTimeout(function () { container.classList.add("hidden"); }, 8000);
+  AT360.ui.flash("messageContainer", text, type, 8000);
 }
 
 function apiRequest(url, options) {
@@ -107,7 +93,9 @@ function apiRequest(url, options) {
   if (token) {
     headers["Authorization"] = "Bearer " + token;
   }
-  return fetch(url, Object.assign({}, options, { headers: headers }))
+  var controller = new AbortController();
+  var timeoutId = window.setTimeout(function () { controller.abort(); }, 15000);
+  return fetch(url, Object.assign({}, options, { headers: headers, signal: controller.signal }))
     .then(function (response) {
       if (response.status === 401) {
         showMessage("Sesión expirada. Inicie sesión nuevamente.", "error");
@@ -166,12 +154,18 @@ document.addEventListener("DOMContentLoaded", function () {
     var btn = document.getElementById("generateBtn");
     btn.disabled = true;
     btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Generando...';
+    var releaseGuardId = window.setTimeout(function () {
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">vpn_key</span> Generar Token';
+      showMessage("La solicitud tardó demasiado. Intente nuevamente.", "warning");
+    }, 20000);
 
     apiRequest('/api/v1/vinculos/generar-otp/', {
       method: "POST",
       body: JSON.stringify({ estudiante_id: parseInt(estudianteId, 10) })
     })
     .then(function (res) {
+      window.clearTimeout(releaseGuardId);
       btn.disabled = false;
       btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">vpn_key</span> Generar Token';
       if (res.status === 201) {
@@ -183,6 +177,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     })
     .catch(function () {
+      window.clearTimeout(releaseGuardId);
       btn.disabled = false;
       btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">vpn_key</span> Generar Token';
     });
