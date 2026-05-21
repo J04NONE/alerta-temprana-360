@@ -367,11 +367,25 @@ El serializer tiene `allow_blank=True` para `testigos_evidencias` y `registro_ac
 
 ---
 
-## 8. ¿Qué quedó pendiente?
+## 8. Decisión de arquitectura: checklist_sed JSONField — descartado
+
+Durante la implementación del Sprint 2 se evaluó agregar un campo `checklist_sed = JSONField` a `AlertaORM` para almacenar los tres campos obligatorios (descripcion, fecha_incidente, estado_nna) en un JSON estructurado con fines de auditoría y despacho SED.
+
+**Conclusión del equipo:** El campo fue descartado porque:
+
+1. Los campos ya existen como columnas independientes en `AlertaORM` — duplicar la información en JSON es redundante.
+2. El protocolo SED no exige un JSON estructurado, sino que los campos estén presentes en el registro.
+3. La auditoría ya se cubre con `LogAuditoriaORM`.
+
+El campo `checklist_sed` **no está** en el código final. La validación obligatoria se mantiene en las dos capas (serializer + use case).
+
+---
+
+## 9. ¿Qué quedó pendiente?
 
 | Pendiente | Razón | Bloqueado por |
 |---|---|---|
-| Botón "Guardar" deshabilitado hasta completar checklist | Requiere frontend (formulario web) | Trabajo de frontend (Andrés) |
+| Botón "Guardar" deshabilitado hasta completar checklist | Requiere frontend (formulario web) | T-06.3 Andrés |
 | Historial de cambios del checklist (auditoría) | Requiere tabla de auditoría separada | Decisión de arquitectura pendiente |
 | Validación de `fecha_incidente` no futura | Decisión del negocio: ¿puede registrarse un incidente de ayer? | Requiere criterio del cliente |
 
