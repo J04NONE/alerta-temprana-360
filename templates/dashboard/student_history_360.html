@@ -33,11 +33,13 @@
 
 {% block extra_scripts %}
 <script src="{% static 'js/core/at360-core.js' %}"></script>
-<script src="{% static 'js/features/historial360.js' %}"></script>
+<script src="{% static 'js/features/historial360-real.js' %}"></script>
+{{ student_profile|json_script:"student-profile-data" }}
 <script nonce="{{ csp_nonce }}">
 document.addEventListener("DOMContentLoaded", function () {
   window.AT360.historial360.initPage({
     studentId: {{ student_id|default:1 }},
+    studentProfileDataId: "student-profile-data",
     mockCase: "{{ mock_case|escapejs }}",
     mockCaseExport: "{{ mock_case_export|escapejs }}",
     demoRole: "{{ demo_role|escapejs }}"

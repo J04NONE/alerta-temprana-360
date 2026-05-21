@@ -22,11 +22,15 @@
 
 {% block extra_scripts %}
 <script src="{% static 'js/core/at360-core.js' %}"></script>
-<script src="{% static 'js/features/alerta-detalle.js' %}"></script>
+<script src="{% static 'js/features/alerta-detalle-real.js' %}"></script>
+{{ alerta|json_script:"alerta-data" }}
+{{ seguimientos|json_script:"seguimientos-data" }}
 <script nonce="{{ csp_nonce }}">
 document.addEventListener("DOMContentLoaded", function () {
   window.AT360.alertaDetallePage.init({
     alertaId: {{ alerta_id|default:1 }},
+    alertDataId: "alerta-data",
+    entriesDataId: "seguimientos-data",
     mockCase: "{{ mock_case|escapejs }}"
   });
 });

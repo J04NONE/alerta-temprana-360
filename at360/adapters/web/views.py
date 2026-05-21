@@ -43,10 +43,43 @@ class StudentHistory360View(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['student_id'] = kwargs.get('student_id')
-        context['mock_case'] = self.request.GET.get('mock_case', 'ok')
-        context['mock_case_export'] = self.request.GET.get('mock_case_export', 'ok')
+        student_id = kwargs.get('student_id')
+        context['student_id'] = student_id
+        context['mock_case'] = self.request.GET.get('mock_case', 'real')
+        context['mock_case_export'] = self.request.GET.get('mock_case_export', 'real')
         context['demo_role'] = self.request.GET.get('demo_role', '').upper()
+
+        estudiante = UsuarioORM.objects.filter(id=student_id).values(
+            'id', 'first_name', 'last_name', 'email', 'sede_id'
+        ).first()
+        profile = {
+            'id': student_id,
+            'full_name': f"Estudiante #{student_id}",
+            'email': '',
+            'sede_id': None,
+            'guardian_name': '',
+            'guardian_email': '',
+        }
+        if estudiante:
+            profile.update({
+                'id': estudiante['id'],
+                'full_name': (f"{estudiante.get('first_name') or ''} {estudiante.get('last_name') or ''}").strip() or f"Estudiante #{student_id}",
+                'email': estudiante.get('email') or '',
+                'sede_id': estudiante.get('sede_id'),
+            })
+
+        vinculo = VinculoPadreEstudianteORM.objects.filter(
+            estudiante_id=student_id, activo=True
+        ).order_by('-vinculado_en').first()
+        if vinculo:
+            padre = UsuarioORM.objects.filter(id=vinculo.padre_id).values(
+                'first_name', 'last_name', 'email'
+            ).first()
+            if padre:
+                profile['guardian_name'] = (f"{padre.get('first_name') or ''} {padre.get('last_name') or ''}").strip()
+                profile['guardian_email'] = padre.get('email') or ''
+
+        context['student_profile'] = profile
         return context
 
 
@@ -99,8 +132,55 @@ class AlertDetailView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['alerta_id'] = kwargs.get('alerta_id')
-        context['mock_case'] = self.request.GET.get('mock_case', 'ok')
+        alerta_id = kwargs.get('alerta_id')
+        context['alerta_id'] = alerta_id
+        context['mock_case'] = self.request.GET.get('mock_case', 'real')
+
+        try:
+            alerta = AlertaORM.objects.get(id=alerta_id)
+        except AlertaORM.DoesNotExist:
+            raise Http404(f'Alerta {alerta_id} no encontrada.')
+
+        estudiante = UsuarioORM.objects.filter(id=alerta.estudiante_id).values(
+            'first_name', 'last_name'
+        ).first()
+        estudiante_nombre = f"Estudiante #{alerta.estudiante_id}"
+        if estudiante:
+            estudiante_nombre = (
+                f"{estudiante.get('first_name') or ''} {estudiante.get('last_name') or ''}"
+            ).strip() or estudiante_nombre
+
+        seguimientos = list(
+            SeguimientoORM.objects.filter(alerta_id=alerta_id)
+            .order_by('-timestamp')
+            .values('id', 'actor_id', 'tipo_intervencion', 'observaciones', 'timestamp')
+        )
+        entries = [
+            {
+                'id': s['id'],
+                'actor_id': s['actor_id'],
+                'tipo_intervencion': s['tipo_intervencion'],
+                'observaciones': s['observaciones'],
+                'timestamp': s['timestamp'].isoformat(),
+            }
+            for s in seguimientos
+        ]
+
+        context['alerta'] = {
+            'id': alerta.id,
+            'modulo': alerta.modulo,
+            'estado': alerta.estado,
+            'nivel_riesgo': alerta.nivel_riesgo,
+            'descripcion': alerta.descripcion,
+            'estudiante_id': alerta.estudiante_id,
+            'estudiante_nombre': estudiante_nombre,
+            'sede_id': None,
+            'docente_id': alerta.docente_id,
+            'creado_por': f"Usuario #{alerta.docente_id}",
+            'created_at': alerta.timestamp.isoformat(),
+            'updated_at': alerta.timestamp.isoformat(),
+        }
+        context['seguimientos'] = entries
         return context
 
 class ParentLinksManagementView(TemplateView):
