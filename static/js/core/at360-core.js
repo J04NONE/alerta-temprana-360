@@ -11,14 +11,28 @@
     return localStorage.getItem("access_token");
   };
 
-  AT360.auth.getPayload = AT360.auth.getPayload || function () {
-    var token = this.getAccessToken();
+  AT360.auth.setTokens = AT360.auth.setTokens || function (access, refresh) {
+    if (access) localStorage.setItem("access_token", access);
+    if (refresh) localStorage.setItem("refresh_token", refresh);
+  };
+
+  AT360.auth.clearTokens = AT360.auth.clearTokens || function () {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+  };
+
+  AT360.auth.parseJwtPayload = AT360.auth.parseJwtPayload || function (token) {
     if (!token) return null;
     try {
-      return JSON.parse(atob(token.split(".")[1]));
+      return JSON.parse(atob(String(token).split(".")[1]));
     } catch (e) {
       return null;
     }
+  };
+
+  AT360.auth.getPayload = AT360.auth.getPayload || function () {
+    var token = this.getAccessToken();
+    return this.parseJwtPayload(token);
   };
 
   AT360.auth.refreshAccessToken = AT360.auth.refreshAccessToken || function () {
@@ -47,9 +61,9 @@
   AT360.getToken = function () { return AT360.auth.getAccessToken(); };
   AT360.getRefreshToken = function () { return localStorage.getItem("refresh_token"); };
   AT360.setToken = function (token) { localStorage.setItem("access_token", token); };
+  AT360.setTokens = function (access, refresh) { AT360.auth.setTokens(access, refresh); };
   AT360.clearTokens = function () {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
+    AT360.auth.clearTokens();
   };
   AT360.refreshAccessToken = function () { return AT360.auth.refreshAccessToken(); };
   AT360.authHeaders = function () {
