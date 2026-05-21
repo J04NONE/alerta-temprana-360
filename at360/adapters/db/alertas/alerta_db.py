@@ -23,6 +23,10 @@ class AlertaRepositorioDB(IAlertaRepository):
     def listar_por_estudiante(self, estudiante_id: int) -> list[Alerta]:
         return [self._to_domain(o) for o in AlertaORM.objects.filter(estudiante_id=estudiante_id)]
 
+    def actualizar_estado(self, alerta_id: int, nuevo_estado: str) -> Alerta:
+        AlertaORM.objects.filter(pk=alerta_id).update(estado=nuevo_estado)
+        return self._to_domain(AlertaORM.objects.get(pk=alerta_id))
+
     @staticmethod
     def _to_domain(orm: AlertaORM) -> Alerta:
         return Alerta(

@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     'at360.adapters.db.usuarios',
     'at360.adapters.db.vinculos',
     'at360.adapters.db.alertas',
+    'at360.adapters.db.seguimientos',
 ]
 
 MIDDLEWARE = [

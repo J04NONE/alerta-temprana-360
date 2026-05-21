@@ -47,6 +47,18 @@ class AlertaRepoEnMemoria(IAlertaRepository):
     def listar_por_estudiante(self, estudiante_id: int) -> list:
         return [a for a in self._alertas if a.estudiante_id == estudiante_id]
 
+    def actualizar_estado(self, alerta_id: int, nuevo_estado: str) -> Alerta:
+        self._alertas = [
+            Alerta(
+                id=a.id, modulo=a.modulo, estado=nuevo_estado,
+                nivel_riesgo=a.nivel_riesgo, descripcion=a.descripcion,
+                estudiante_id=a.estudiante_id, docente_id=a.docente_id,
+                timestamp=a.timestamp,
+            ) if a.id == alerta_id else a
+            for a in self._alertas
+        ]
+        return next(a for a in self._alertas if a.id == alerta_id)
+
 
 # ---------------------------------------------------------------------------
 # Helpers
