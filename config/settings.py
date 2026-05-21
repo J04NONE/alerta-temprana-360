@@ -95,6 +95,8 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
+
 # Monkey-patch: LazyNonce.__bool__ retorna False antes de evaluarse,
 # lo que impide que CSP.NONCE se reemplace por 'nonce-<valor>' en el header.
 # Forzamos la evaluacion al hacer bool() para que el nonce funcione.
