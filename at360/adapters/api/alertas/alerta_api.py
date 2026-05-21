@@ -3,58 +3,48 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
-from ...application.use_cases.registrar_alerta import RegistrarAlerta
-from ...application.dtos.alerta_dto import AlertaDTO
-from ...adapters.db.alerta_db import AlertaRepositorioDB
-from ...domain.usuario import Usuario
+from at360.application.use_cases.registrar_alerta import (
+    RegistrarAlertaUseCase,
+    ModuloInvalidoError,
+)
+from at360.application.dtos.alerta_dto import AlertaDTO
+from at360.adapters.db.alertas.alerta_db import AlertaRepositorioDB
+from at360.adapters.api.auth.resolvers import resolve_domain_user
+from at360.domain.usuario import RolUsuario
 
 
 class AlertaCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        docente = resolve_domain_user(request.user)
+
+        if docente is None or docente.rol not in (RolUsuario.DOCENTE, RolUsuario.COORDINADOR):
+            return Response(
+                {'detail': 'Solo docentes y coordinadores pueden registrar alertas.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         datos = request.data
 
-        # Validar que no falte ningún campo obligatorio
         if not datos.get('modulo'):
-            return Response(
-                {'error': 'El módulo es obligatorio.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({'detail': 'El modulo es obligatorio.'}, status=status.HTTP_400_BAD_REQUEST)
         if not datos.get('descripcion'):
-            return Response(
-                {'error': 'La descripción es obligatoria.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({'detail': 'La descripcion es obligatoria.'}, status=status.HTTP_400_BAD_REQUEST)
         if not datos.get('estudiante_id'):
-            return Response(
-                {'error': 'El estudiante es obligatorio.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-            estudiante = Usuario.objects.get(id=datos['estudiante_id'])
-        except Usuario.DoesNotExist:
-            return Response(
-                {'error': 'Estudiante no encontrado.'},
-                status=status.HTTP_404_NOT_FOUND
-            )
+            return Response({'detail': 'El estudiante_id es obligatorio.'}, status=status.HTTP_400_BAD_REQUEST)
 
         dto = AlertaDTO(
             modulo=datos['modulo'],
             descripcion=datos['descripcion'],
-            estudiante=estudiante,
+            estudiante_id=int(datos['estudiante_id']),
         )
 
         try:
-            repo = AlertaRepositorioDB()
-            use_case = RegistrarAlerta(repo)
-            alerta = use_case.ejecutar(dto, docente=request.user)
-        except PermissionError as e:
-            return Response(
-                {'error': str(e)},
-                status=status.HTTP_403_FORBIDDEN
-            )
+            use_case = RegistrarAlertaUseCase(repo=AlertaRepositorioDB())
+            alerta = use_case.ejecutar(dto, docente=docente)
+        except ModuloInvalidoError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(
             {
@@ -64,5 +54,5 @@ class AlertaCreateView(APIView):
                 'estado': alerta.estado,
                 'timestamp': alerta.timestamp,
             },
-            status=status.HTTP_201_CREATED
+            status=status.HTTP_201_CREATED,
         )

@@ -3,16 +3,12 @@
 contexto.md
 T01_APPROVAL_SPEC.md
 
-#Ignorar toda la carpeta docs por defecto
-/docs/*
-
-# Excepción: NO ignorar la carpeta documents_proyect ni su contenido
-!/docs/documents_proyect/
-
-# Archivos internos de planificación Claude Code — nunca al repositorio
+# Archivos de planificación interna — nunca al repositorio
 task_plan.md
 findings.md
 progress.md
+
+# Planificación interna de Claude Code
 docs/superpowers/
 # Byte-compiled / optimized / DLL files
 __pycache__/

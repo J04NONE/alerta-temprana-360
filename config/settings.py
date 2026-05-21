@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'at360.adapters.db.usuarios',
     'at360.adapters.db.vinculos',
+    'at360.adapters.db.alertas',
 ]
 
 MIDDLEWARE = [
@@ -92,6 +93,7 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+TEST_RUNNER = 'config.test_runner.NeonTestRunner'
 
 # Monkey-patch: LazyNonce.__bool__ retorna False antes de evaluarse,
 # lo que impide que CSP.NONCE se reemplace por 'nonce-<valor>' en el header.
