@@ -17,6 +17,7 @@ class AlertaRepositorioDB(IAlertaRepository):
             estado_nna=alerta.estado_nna,
             testigos_evidencias=alerta.testigos_evidencias,
             registro_acciones=alerta.registro_acciones,
+            checklist_sed=alerta.checklist_sed,
         )
         orm.save()
         return self._to_domain(orm)
@@ -46,4 +47,5 @@ class AlertaRepositorioDB(IAlertaRepository):
             testigos_evidencias=orm.testigos_evidencias,
             registro_acciones=orm.registro_acciones,
             timestamp=orm.timestamp,
+            checklist_sed=orm.checklist_sed,
         )

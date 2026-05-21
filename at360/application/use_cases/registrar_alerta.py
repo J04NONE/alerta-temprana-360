@@ -46,6 +46,11 @@ class RegistrarAlertaUseCase:
             )
 
         nivel_riesgo = TRIAGE_MAP[dto.modulo]
+        checklist_sed = {
+            'descripcion': dto.descripcion,
+            'fecha_incidente': dto.fecha_incidente.isoformat(),
+            'estado_nna': dto.estado_nna,
+        }
         alerta = Alerta(
             id=None,
             modulo=dto.modulo,
@@ -59,6 +64,7 @@ class RegistrarAlertaUseCase:
             testigos_evidencias=dto.testigos_evidencias,
             registro_acciones=dto.registro_acciones,
             timestamp=None,
+            checklist_sed=checklist_sed,
         )
 
         return self._repo.guardar(alerta)

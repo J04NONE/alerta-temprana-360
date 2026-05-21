@@ -46,6 +46,7 @@ class AlertaRepoEnMemoria(IAlertaRepository):
             estado_nna=alerta.estado_nna,
             testigos_evidencias=alerta.testigos_evidencias,
             registro_acciones=alerta.registro_acciones,
+            checklist_sed=alerta.checklist_sed,
             timestamp=datetime.now(tz=timezone.utc),
         )
         self._alertas.append(guardada)
@@ -133,6 +134,19 @@ class TestChecklistSEDCamposObligatorios(TestCase):
         self.assertIsNotNone(alerta.id)
         self.assertEqual(alerta.fecha_incidente, _DT)
         self.assertEqual(alerta.estado_nna, 'alterado')
+
+    def test_checklist_sed_se_construye_con_tres_claves(self):
+        """El use case construye checklist_sed con descripcion, fecha_incidente y estado_nna."""
+        dto = AlertaDTO(
+            modulo='MOD-01', descripcion='Hecho ocurrido a las 10am en el patio.',
+            estudiante_id=1, fecha_incidente=_DT, estado_nna='estable',
+        )
+        alerta = _use_case().ejecutar(dto, docente=_docente())
+        self.assertIsNotNone(alerta.checklist_sed)
+        self.assertEqual(alerta.checklist_sed['descripcion'], dto.descripcion)
+        self.assertEqual(alerta.checklist_sed['estado_nna'], 'estable')
+        self.assertIn('fecha_incidente', alerta.checklist_sed)
+        self.assertEqual(len(alerta.checklist_sed), 3)
 
     def test_campos_opcionales_se_persisten(self):
         """testigos_evidencias y registro_acciones se persisten si se envían."""
@@ -252,3 +266,45 @@ class TestChecklistSEDAPI(TestCase):
         data = response.json()
         self.assertIn('fecha_incidente', data)
         self.assertIn('2025-06-01', data['fecha_incidente'])
+
+    # --- T-06.4: checklist_sed persiste en BD ---
+
+    def test_checklist_sed_en_respuesta_201(self):
+        """
+        Gherkin: 'el checklist queda guardado como parte del registro'
+        → checklist_sed aparece en la respuesta 201.
+        """
+        self.client.force_authenticate(user=self.docente)
+        response = self.client.post(self._url, self._payload(), format='json')
+        self.assertEqual(response.status_code, 201)
+        data = response.json()
+        self.assertIn('checklist_sed', data)
+        checklist = data['checklist_sed']
+        self.assertIn('descripcion', checklist)
+        self.assertIn('fecha_incidente', checklist)
+        self.assertIn('estado_nna', checklist)
+
+    def test_checklist_sed_persiste_en_db(self):
+        """
+        El JSONField checklist_sed queda almacenado en AlertaORM.
+        """
+        from at360.adapters.db.alertas.models import AlertaORM
+        self.client.force_authenticate(user=self.docente)
+        response = self.client.post(self._url, self._payload(), format='json')
+        self.assertEqual(response.status_code, 201)
+
+        orm = AlertaORM.objects.get(id=response.json()['id'])
+        self.assertIsNotNone(orm.checklist_sed)
+        self.assertEqual(orm.checklist_sed['estado_nna'], 'estable')
+
+    def test_descripcion_vacia_400_sin_registro_parcial(self):
+        """
+        Gherkin: 'deja el campo Descripción vacío → Guardar permanece deshabilitado'
+        → backend devuelve 400, no hay registro parcial en DB.
+        """
+        from at360.adapters.db.alertas.models import AlertaORM
+        self.client.force_authenticate(user=self.docente)
+        conteo_antes = AlertaORM.objects.count()
+        response = self.client.post(self._url, self._payload(descripcion=''), format='json')
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(AlertaORM.objects.count(), conteo_antes)

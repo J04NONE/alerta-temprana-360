@@ -19,6 +19,7 @@ class Alerta:
     docente_id:          int
     fecha_incidente:     datetime | None = None   # Cuando ocurrio el incidente
     estado_nna:          str | None = None        # 'estable', 'alterado', 'riesgo_inminente'
-    testigos_evidencias: str | None = None         # Opcional
-    registro_acciones:   str | None = None         # Opcional — entidad notificada, fecha, forma
+    testigos_evidencias: str | None = None
+    registro_acciones:   str | None = None
     timestamp:           datetime | None = None
+    checklist_sed:       dict | None = None
