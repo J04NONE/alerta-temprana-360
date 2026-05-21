@@ -12,6 +12,7 @@ urlpatterns = [
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('api/v1/datos/', include('at360.adapters.api.datos.urls')),
+    path('api/v1/grupo/', include('at360.adapters.api.grupos.urls')),
     path('favicon.ico', lambda request: HttpResponse(status=204)),
     path('', include('at360.adapters.web.urls')),
 ]
