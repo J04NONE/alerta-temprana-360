@@ -61,7 +61,10 @@ class DjangoVinculoRepository(IVinculoRepository):
             revocado_en=ahora,
             razon_revocacion=razon,
         )
-        orm = VinculoPadreEstudianteORM.objects.get(padre_id=padre_id, activo=False)
+        orm = (VinculoPadreEstudianteORM.objects
+               .filter(padre_id=padre_id, activo=False)
+               .order_by('-revocado_en')
+               .first())
         return self._to_domain(orm)
 
     @staticmethod

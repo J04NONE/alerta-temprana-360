@@ -24,7 +24,6 @@ El resultado es un endpoint: `POST /api/v1/vinculos/revocar/<padre_id>/`
 
 HU-04 introduce el **patrón Command** (parte de CQRS — Command Query Responsibility Segregation). En lugar de poner la lógica directamente en la view, la encapsulamos en un objeto inmutable:
 
-```
 ┌─────────────────────────────────────────────────────────────────┐
 │  MUNDO EXTERIOR (HTTP, Base de Datos, Tests)                    │
 ├─────────────────────────────────────────────────────────────────┤
@@ -212,7 +211,7 @@ Porque el RBAC por nivel es más robusto: un Rector (nivel 4) y un Admin TI (niv
 
 ## 4. El flujo completo de una petición HTTP
 
-```
+
 Coordinador: POST /api/v1/vinculos/revocar/10/  { "razon": "El padre solicitó retiro formal." }
         │
         ├─ JWT Middleware valida el token del Coordinador

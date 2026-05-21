@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from at360.domain.usuario import Usuario
 from at360.domain.vinculo import TokenOTP, VinculoPadreEstudiante
 from at360.domain.alerta import Alerta
+from at360.domain.seguimiento import Seguimiento
 
 
 class IUsuarioRepository(ABC):
@@ -56,3 +57,15 @@ class IAlertaRepository(ABC):
 
     @abstractmethod
     def listar_por_estudiante(self, estudiante_id: int) -> list[Alerta]: ...
+
+    @abstractmethod
+    def actualizar_estado(self, alerta_id: int, nuevo_estado: str) -> Alerta: ...
+
+
+class ISeguimientoRepository(ABC):
+
+    @abstractmethod
+    def guardar(self, seguimiento: Seguimiento) -> Seguimiento: ...
+
+    @abstractmethod
+    def listar_por_alerta(self, alerta_id: int) -> list[Seguimiento]: ...

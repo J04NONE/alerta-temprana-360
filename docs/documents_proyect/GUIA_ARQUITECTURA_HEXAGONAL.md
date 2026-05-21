@@ -198,6 +198,85 @@ estudiante = Usuario.objects.get(id=datos['estudiante_id'])  # NUNCA
 
 ---
 
+## Como resolver conflictos de merge al hacer PR
+
+Cuando creas un PR de `feature/HU-XX` hacia `main`, GitHub puede mostrar conflictos si otro compañero toco los mismos archivos en `main`. Aqui el proceso para resolverlos correctamente.
+
+### Regla de oro al resolver conflictos
+
+**Nuestra rama `feature/HU-XX` siempre tiene la version correcta** — sigue la arquitectura hexagonal, tiene tests que pasan, y fue revisada. Si `main` tiene una version vieja (sin serializer, con ORM en el dominio, con acceso directo a `request.data`), **nuestra version gana**.
+
+### Caso real: conflicto en `alerta_api.py` (HU-05 vs main)
+
+GitHub mostro esto al crear el PR de `feature/HU-05`:
+
+```
+<<<<<<< feature/HU-05 (Current change)
+        serializer = RegistrarAlertaSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        dto = serializer.to_dto()
+=======
+        datos = request.data
+
+        dto = AlertaDTO(
+            modulo=datos['modulo'],
+            descripcion=datos['descripcion'],
+            estudiante_id=int(datos['estudiante_id']),
+        )
+>>>>>>> main (Incoming change)
+```
+
+**Decision:** Aceptar `Current change` (feature/HU-05). Razon: la version de `main` accede directamente a `request.data` sin validar — esto no maneja campos faltantes, no valida el modulo, y no da mensajes de error claros. La version de la feature usa el serializer correctamente.
+
+### Paso a paso en GitHub web
+
+1. Abre el PR en GitHub — si hay conflictos, aparece el boton **"Resolve conflicts"**.
+2. GitHub muestra el archivo con los marcadores `<<<<<<<`, `=======`, `>>>>>>>`.
+3. Para cada bloque de conflicto:
+   - Lee las dos versiones (Current = tu rama, Incoming = main).
+   - Aplica la tabla de decision de abajo.
+   - Borra los marcadores y deja solo el codigo correcto.
+4. Cuando el archivo este limpio, haz clic en **"Mark as resolved"**.
+5. Repite para cada archivo con conflicto.
+6. Clic en **"Commit merge"**.
+
+### Tabla de decision rapida
+
+| Situacion | Que hacer |
+|---|---|
+| `main` usa `request.data['campo']` directamente, tu rama usa serializer | Quedarte con **tu rama** |
+| `main` tiene `class X(models.Model)` en `domain/`, tu rama tiene `@dataclass` | Quedarte con **tu rama** |
+| `main` tiene `Usuario.objects.get(...)` en la view, tu rama usa `resolve_domain_user` | Quedarte con **tu rama** |
+| `main` agrego un campo nuevo al ORM que tu rama no tiene | **Fusionar ambos** — mantener tu logica + agregar el campo nuevo |
+| `main` agrego una nueva URL que tu rama no toca | **Aceptar ambas** — quedate con tu URL y agrega la de main tambien |
+| No sabes cual es correcta | Preguntale a Michael antes de hacer merge |
+
+### Como evitar conflictos la proxima vez
+
+Antes de crear una rama `feature/HU-XX` nueva:
+
+```bash
+# 1. Asegurarte de que main esta actualizado
+git checkout main
+git pull origin main
+
+# 2. Crear la rama desde main actualizado
+git checkout -b feature/HU-09
+```
+
+Si tu rama lleva varios dias y main recibio cambios:
+
+```bash
+# Actualizar tu rama con los ultimos cambios de main
+git fetch origin
+git merge origin/main
+# Resolver conflictos si los hay, luego continuar
+```
+
+---
+
 ## Preguntas frecuentes
 
 **P: Quiero hacer un `.filter()` en el use case para buscar datos. ¿Puedo?**
