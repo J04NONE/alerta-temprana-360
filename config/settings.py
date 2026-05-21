@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'at360.adapters.db.usuarios',
     'at360.adapters.db.vinculos',
+    'at360.adapters.db.alertas',
 ]
 
 MIDDLEWARE = [
@@ -105,3 +106,5 @@ def _force_nonce_bool(self):
     return True
 
 LazyNonce.__bool__ = _force_nonce_bool
+
+TEST_RUNNER = 'config.test_runner.NeonTestRunner'

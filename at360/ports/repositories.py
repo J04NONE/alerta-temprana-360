@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from at360.domain.usuario import Usuario
 from at360.domain.vinculo import TokenOTP, VinculoPadreEstudiante
+from at360.domain.alerta import Alerta
 
 
 class IUsuarioRepository(ABC):
@@ -10,6 +11,9 @@ class IUsuarioRepository(ABC):
 
     @abstractmethod
     def existe_por_correo(self, correo: str) -> bool: ...
+
+    @abstractmethod
+    def desactivar(self, usuario_id: int) -> None: ...
 
 
 class IAuditoriaRepository(ABC):
@@ -35,19 +39,20 @@ class IVinculoRepository(ABC):
     @abstractmethod
     def guardar(self, vinculo: VinculoPadreEstudiante) -> VinculoPadreEstudiante: ...
 
-class AlertaRepository(ABC):
+    @abstractmethod
+    def revocar_padre(self, padre_id: int, razon: str) -> VinculoPadreEstudiante: ...
 
     @abstractmethod
-    def guardar(self, alerta: Alerta) -> Alerta:
-        """Guarda una alerta nueva en la base de datos"""
-        pass
+    def buscar_activo_por_padre(self, padre_id: int) -> VinculoPadreEstudiante | None: ...
+
+
+class IAlertaRepository(ABC):
 
     @abstractmethod
-    def buscar_por_id(self, alerta_id: int) -> Alerta:
-        """Busca una alerta por su ID"""
-        pass
+    def guardar(self, alerta: Alerta) -> Alerta: ...
 
     @abstractmethod
-    def listar_por_estudiante(self, estudiante_id: int) -> list:
-        """Lista todas las alertas de un estudiante"""
-        pass
+    def buscar_por_id(self, alerta_id: int) -> Alerta: ...
+
+    @abstractmethod
+    def listar_por_estudiante(self, estudiante_id: int) -> list[Alerta]: ...
