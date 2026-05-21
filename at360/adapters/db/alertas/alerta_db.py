@@ -1,0 +1,40 @@
+from at360.ports.repositories import IAlertaRepository
+from at360.domain.alerta import Alerta
+from .models import AlertaORM
+
+
+class AlertaRepositorioDB(IAlertaRepository):
+
+    def guardar(self, alerta: Alerta) -> Alerta:
+        orm = AlertaORM(
+            modulo=alerta.modulo,
+            estado=alerta.estado,
+            nivel_riesgo=alerta.nivel_riesgo,
+            descripcion=alerta.descripcion,
+            estudiante_id=alerta.estudiante_id,
+            docente_id=alerta.docente_id,
+        )
+        orm.save()
+        return self._to_domain(orm)
+
+    def buscar_por_id(self, alerta_id: int) -> Alerta:
+        orm = AlertaORM.objects.get(id=alerta_id)
+        return self._to_domain(orm)
+
+    def listar_por_estudiante(self, estudiante_id: int) -> list[Alerta]:
+        return [
+            self._to_domain(o)
+            for o in AlertaORM.objects.filter(estudiante_id=estudiante_id)
+        ]
+
+    def _to_domain(self, orm: AlertaORM) -> Alerta:
+        return Alerta(
+            id=orm.id,
+            modulo=orm.modulo,
+            estado=orm.estado,
+            nivel_riesgo=orm.nivel_riesgo,
+            descripcion=orm.descripcion,
+            estudiante_id=orm.estudiante_id,
+            docente_id=orm.docente_id,
+            timestamp=orm.timestamp,
+        )

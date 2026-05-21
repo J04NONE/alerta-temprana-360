@@ -1,0 +1,57 @@
+from abc import ABC, abstractmethod
+from at360.domain.usuario import Usuario
+from at360.domain.vinculo import TokenOTP, VinculoPadreEstudiante
+from at360.domain.alerta import Alerta
+
+
+class IUsuarioRepository(ABC):
+
+    @abstractmethod
+    def guardar(self, usuario: Usuario) -> Usuario: ...
+
+    @abstractmethod
+    def existe_por_correo(self, correo: str) -> bool: ...
+
+    @abstractmethod
+    def desactivar(self, usuario_id: int) -> None: ...
+
+
+class IAuditoriaRepository(ABC):
+
+    @abstractmethod
+    def registrar(self, actor_correo: str, evento: str, detalle: dict) -> None: ...
+
+
+class IOTPTokenRepository(ABC):
+
+    @abstractmethod
+    def guardar(self, token: TokenOTP) -> TokenOTP: ...
+
+    @abstractmethod
+    def buscar_por_hash(self, token_hash: str) -> TokenOTP | None: ...
+
+    @abstractmethod
+    def marcar_usado(self, token_id: int) -> TokenOTP: ...
+
+
+class IVinculoRepository(ABC):
+
+    @abstractmethod
+    def guardar(self, vinculo: VinculoPadreEstudiante) -> VinculoPadreEstudiante: ...
+
+    @abstractmethod
+    def revocar_padre(self, padre_id: int, razon: str) -> VinculoPadreEstudiante: ...
+
+    @abstractmethod
+    def buscar_activo_por_padre(self, padre_id: int) -> VinculoPadreEstudiante | None: ...
+
+class IAlertaRepository(ABC):
+
+    @abstractmethod
+    def guardar(self, alerta: Alerta) -> Alerta: ...
+
+    @abstractmethod
+    def buscar_por_id(self, alerta_id: int) -> Alerta: ...
+
+    @abstractmethod
+    def listar_por_estudiante(self, estudiante_id: int) -> list[Alerta]: ...
