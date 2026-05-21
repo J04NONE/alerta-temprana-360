@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 - Gestion de Vinculos de Padres{% endblock %}
+{% block extra_head %}
+<style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+  .at-btn {
+    height: 44px;
+    width: 100%;
+    border-radius: 2px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .at-btn-white {
+    background: #fff;
+    color: #374151;
+    border-color: #d1d5db;
+  }
+  .at-btn-black {
+    background: #111827;
+    color: #fff;
+    border-color: #000;
+  }
+  .at-btn-danger {
+    background: #dc2626;
+    color: #fff;
+    border-color: #b91c1c;
+  }
+  .at-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex bg-background">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto">
+    {% include "components/header.html" with page_title="Gestion de Vinculos de Padres" page_subtitle="P-20 · Revocacion de credenciales por vinculo OTP" %}
+
+    <div class="p-6 max-w-6xl mx-auto w-full space-y-5">
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <section class="bg-white border border-gray-200 rounded-sm p-5">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-[20px] text-primary mt-0.5">policy</span>
+          <p class="text-sm text-gray-700">
+            Aqui puedes revisar padres registrados por OTP y revocar su acceso cuando corresponda.
+            La revocacion requiere confirmacion y una razon minima de 20 caracteres.
+          </p>
+        </div>
+      </section>
+
+      <section class="bg-white border border-gray-200 rounded-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-200">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h2 class="text-headline-sm font-semibold text-primary">Padres vinculados</h2>
+            <div class="relative w-full max-w-[360px]">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span>
+              <input id="parentSearchInput" type="text"
+                     class="w-full h-10 pl-10 pr-3 border border-gray-300 rounded-sm text-sm outline-none"
+                     placeholder="Buscar por padre, correo o ID...">
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[840px] text-sm">
+            <thead class="bg-gray-50 text-xs uppercase tracking-wider text-gray-600">
+              <tr>
+                <th class="text-left px-5 py-3">Padre</th>
+                <th class="text-left px-5 py-3">Correo</th>
+                <th class="text-left px-5 py-3">Estudiante ID</th>
+                <th class="text-left px-5 py-3">Sede</th>
+                <th class="text-left px-5 py-3">Vinculado</th>
+                <th class="text-left px-5 py-3">Estado</th>
+                <th class="text-right px-5 py-3">Revocar</th>
+              </tr>
+            </thead>
+            <tbody id="linksTableBody" class="divide-y divide-gray-100">
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="confirmOverlay" class="hidden" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.45); align-items:center; justify-content:center; padding:16px;">
+  <div style="width:100%; max-width:640px;">
+    <div class="bg-white border border-gray-200 rounded-sm w-full shadow-xl overflow-hidden">
+      <div style="padding:14px 18px; border-bottom:1px solid #e5e7eb; background:#f9fafb;">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px]" style="color:#dc2626;">warning</span>
+          <h3 class="text-headline-sm font-semibold text-primary">Confirmar revocacion</h3>
+        </div>
+      </div>
+
+      <div style="padding:18px;" class="space-y-4">
+        <p class="text-sm text-gray-700">
+          Estas seguro de revocar las credenciales de este padre? Esta accion bloquea su acceso inmediato.
+        </p>
+
+        <div class="text-sm text-gray-700 border border-gray-200 rounded-sm" style="background:#f8fafc;">
+          <div class="grid grid-cols-[120px_1fr] gap-2 px-3 py-2 border-b border-gray-200">
+            <span class="font-semibold text-gray-900">Padre</span>
+            <span id="confirmParentName">-</span>
+          </div>
+          <div class="grid grid-cols-[120px_1fr] gap-2 px-3 py-2 border-b border-gray-200">
+            <span class="font-semibold text-gray-900">Correo</span>
+            <span id="confirmParentEmail">-</span>
+          </div>
+          <div class="grid grid-cols-[120px_1fr] gap-2 px-3 py-2">
+            <span class="font-semibold text-gray-900">Estudiante ID</span>
+            <span id="confirmStudentId">-</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="revokeReason" class="text-xs font-bold text-primary uppercase tracking-wider">
+            Razon de revocacion <span style="color:#dc2626;">*</span>
+          </label>
+          <textarea id="revokeReason" rows="4"
+                    class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-sm text-sm outline-none"
+                    style="resize:none; box-shadow: inset 0 1px 2px rgba(0,0,0,.05);"
+                    placeholder="Explique por que se revoca el acceso (minimo 20 caracteres)."></textarea>
+        </div>
+
+        <div style="display:flex; flex-direction:row; gap:12px; padding-top:4px; align-items:center;">
+          <button id="cancelRevokeBtn" type="button" class="at-btn at-btn-white" style="flex:1;">
+            Cancelar
+          </button>
+          <button id="confirmRevokeBtn" type="button" class="at-btn at-btn-danger" style="flex:1;">
+            Revocar acceso ahora
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ vinculos|json_script:"vinculos-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/parent_links_management.js' %}"></script>
+<script nonce="{{ csp_nonce }}">
+document.addEventListener("DOMContentLoaded", function () {
+  window.AT360.parentLinksPage.init({ dataId: "vinculos-data" });
+});
+</script>
+{% endblock %}

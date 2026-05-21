@@ -3,6 +3,7 @@ from django.http import Http404
 from at360.adapters.db.usuarios.models import UsuarioORM
 from at360.adapters.db.alertas.models import AlertaORM
 from at360.adapters.db.seguimientos.models import SeguimientoORM
+from at360.adapters.db.vinculos.models import VinculoPadreEstudianteORM
 
 
 class LoginView(TemplateView):
@@ -90,4 +91,55 @@ class AlertFollowUpView(TemplateView):
             'timestamp': alerta.timestamp.isoformat(),
         }
         context['seguimientos'] = entries
+        return context
+
+
+class ParentLinksManagementView(TemplateView):
+    template_name = 'dashboard/parent_links_management.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        vinculos = list(
+            VinculoPadreEstudianteORM.objects.all()
+            .order_by('-vinculado_en')
+            .values(
+                'padre_id',
+                'estudiante_id',
+                'activo',
+                'vinculado_en',
+                'revocado_en',
+                'razon_revocacion',
+            )
+        )
+        padres_ids = sorted({v['padre_id'] for v in vinculos})
+        padres = {
+            p['id']: p
+            for p in UsuarioORM.objects.filter(id__in=padres_ids).values(
+                'id', 'email', 'first_name', 'last_name', 'sede_id'
+            )
+        }
+
+        rows = []
+        for v in vinculos:
+            padre = padres.get(v['padre_id'])
+            nombre = ""
+            correo = ""
+            sede_id = None
+            if padre:
+                nombre = (f"{padre.get('first_name') or ''} {padre.get('last_name') or ''}").strip()
+                correo = padre.get('email') or ""
+                sede_id = padre.get('sede_id')
+            rows.append({
+                'padre_id': v['padre_id'],
+                'padre_nombre': nombre or correo or f"Padre #{v['padre_id']}",
+                'padre_correo': correo,
+                'sede_id': sede_id,
+                'estudiante_id': v['estudiante_id'],
+                'activo': v['activo'],
+                'vinculado_en': v['vinculado_en'].isoformat() if v['vinculado_en'] else None,
+                'revocado_en': v['revocado_en'].isoformat() if v['revocado_en'] else None,
+                'razon_revocacion': v['razon_revocacion'] or "",
+            })
+
+        context['vinculos'] = rows
         return context
