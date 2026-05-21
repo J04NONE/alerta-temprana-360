@@ -8,6 +8,7 @@ from .views import (
     AlertRegistrationView,
     StudentHistory360View,
     AlertFollowUpView,
+    ParentLinksManagementView,
 )
 
 urlpatterns = [
@@ -18,5 +19,6 @@ urlpatterns = [
     path('auth/registro-padre/', ParentRegistrationView.as_view(), name='parent-registration'),
     path('alertas/registrar/', AlertRegistrationView.as_view(), name='alert-registration'),
     path('alertas/<int:alerta_id>/seguimientos/', AlertFollowUpView.as_view(), name='alert-followup'),
+    path('vinculos/padres/', ParentLinksManagementView.as_view(), name='parent-links-management'),
     path('estudiantes/<int:student_id>/historial/', StudentHistory360View.as_view(), name='student-history-360'),
 ]
