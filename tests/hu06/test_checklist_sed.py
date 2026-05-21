@@ -188,12 +188,16 @@ class TestChecklistSEDAPI(TestCase):
         return {k: v for k, v in base.items() if v is not None}
 
     def test_checklist_completo_201(self):
-        """Checklist SED completo → alerta creada."""
+        """Checklist SED completo → alerta creada con todos los campos en la respuesta."""
         self.client.force_authenticate(user=self.docente)
         response = self.client.post(self._url, self._payload(), format='json')
         self.assertEqual(response.status_code, 201)
         data = response.json()
         self.assertIn('id', data)
+        self.assertIsNotNone(data['fecha_incidente'])
+        self.assertEqual(data['estado_nna'], 'estable')
+        self.assertIsNone(data['testigos_evidencias'])
+        self.assertIsNone(data['registro_acciones'])
 
     def test_fecha_incidente_faltante_400(self):
         """Sin fecha_incidente → 400."""
@@ -226,3 +230,25 @@ class TestChecklistSEDAPI(TestCase):
         payload = self._payload(registro_acciones=None)
         response = self.client.post(self._url, payload, format='json')
         self.assertEqual(response.status_code, 201)
+
+    def test_campos_opcionales_en_respuesta_cuando_se_envian(self):
+        """testigos_evidencias y registro_acciones enviados → aparecen en la respuesta 201."""
+        self.client.force_authenticate(user=self.docente)
+        payload = self._payload(
+            testigos_evidencias='Dos compañeros presenciaron el hecho.',
+            registro_acciones='Se notificó a orientación el 02/06/2025.',
+        )
+        response = self.client.post(self._url, payload, format='json')
+        self.assertEqual(response.status_code, 201)
+        data = response.json()
+        self.assertEqual(data['testigos_evidencias'], 'Dos compañeros presenciaron el hecho.')
+        self.assertEqual(data['registro_acciones'], 'Se notificó a orientación el 02/06/2025.')
+
+    def test_fecha_incidente_en_respuesta_coincide_con_enviada(self):
+        """La fecha_incidente retornada en 201 debe corresponder a la enviada."""
+        self.client.force_authenticate(user=self.docente)
+        response = self.client.post(self._url, self._payload(), format='json')
+        self.assertEqual(response.status_code, 201)
+        data = response.json()
+        self.assertIn('fecha_incidente', data)
+        self.assertIn('2025-06-01', data['fecha_incidente'])

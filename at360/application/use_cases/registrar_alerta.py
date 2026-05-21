@@ -1,4 +1,4 @@
-from at360.domain.alerta import Alerta, MODULOS_VALIDOS
+from at360.domain.alerta import Alerta, MODULOS_VALIDOS, ESTADOS_NNA_VALIDOS
 from at360.application.dtos.alerta_dto import AlertaDTO
 from at360.ports.repositories import IAlertaRepository
 from at360.domain.usuario import Usuario
@@ -12,8 +12,6 @@ TRIAGE_MAP = {
     'MOD-05': 'medio',
     'MOD-06': 'medio',
 }
-
-ESTADOS_NNA_VALIDOS = {'estable', 'alterado', 'riesgo_inminente'}
 
 
 class ModuloInvalidoError(Exception):

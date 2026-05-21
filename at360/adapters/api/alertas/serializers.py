@@ -1,7 +1,6 @@
 from rest_framework import serializers
 from at360.application.dtos.alerta_dto import AlertaDTO
-from at360.domain.alerta import MODULOS_VALIDOS
-from at360.application.use_cases.registrar_alerta import ESTADOS_NNA_VALIDOS
+from at360.domain.alerta import MODULOS_VALIDOS, ESTADOS_NNA_VALIDOS
 
 
 class RegistrarAlertaSerializer(serializers.Serializer):

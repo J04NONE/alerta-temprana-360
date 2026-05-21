@@ -90,14 +90,6 @@ def _use_case():
     return RegistrarAlertaUseCase(repo=AlertaRepoEnMemoria())
 
 
-def _dto(modulo='MOD-01', descripcion='Descripción de prueba suficientemente larga.', estudiante_id=42,
-         fecha_incidente=None, estado_nna=None):
-    return AlertaDTO(
-        modulo=modulo, descripcion=descripcion, estudiante_id=estudiante_id,
-        fecha_incidente=fecha_incidente, estado_nna=estado_nna,
-    )
-
-
 def _dto_completo(modulo='MOD-01', descripcion='Descripción de prueba suficientemente larga.', estudiante_id=42):
     """Helper con campos checklist completos."""
     return AlertaDTO(
