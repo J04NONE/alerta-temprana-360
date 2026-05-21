@@ -2,18 +2,23 @@
 .git/contexto.md
 contexto.md
 T01_APPROVAL_SPEC.md
-
-#Ignorar toda la carpeta docs por defecto
-/docs/*
-
-# Excepción: NO ignorar la carpeta documents_proyect ni su contenido
-!/docs/documents_proyect/
-
-# Archivos internos de planificación Claude Code — nunca al repositorio
+<<<<<<< Updated upstream
+# Archivos de planificación Claude Code (sesión local)
 task_plan.md
 findings.md
 progress.md
+ManualSkills.md
+
+=======
+
+# Archivos de planificación interna — nunca al repositorio
+task_plan.md
+findings.md
+progress.md
+
+# Planificación interna de Claude Code
 docs/superpowers/
+>>>>>>> Stashed changes
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -237,7 +242,3 @@ __marimo__/
 ManualSkills.md
 .claude/
 superpowers/
-
-# Node / Frontend tooling
-node_modules/
-package-lock.json
