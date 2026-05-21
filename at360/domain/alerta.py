@@ -9,11 +9,15 @@ NIVELES_RIESGO  = {'critico', 'alto', 'medio'}
 
 @dataclass(frozen=True)
 class Alerta:
-    id:            int | None
-    modulo:        str
-    estado:        str
-    nivel_riesgo:  str
-    descripcion:   str
-    estudiante_id: int
-    docente_id:    int
-    timestamp:     datetime | None
+    id:                  int | None
+    modulo:              str
+    estado:              str
+    nivel_riesgo:        str
+    descripcion:         str          # Descripcion de Hechos (tiempo/modo/lugar)
+    estudiante_id:       int
+    docente_id:          int
+    fecha_incidente:     datetime | None = None   # Cuando ocurrio el incidente
+    estado_nna:          str | None = None        # 'estable', 'alterado', 'riesgo_inminente'
+    testigos_evidencias: str | None = None         # Opcional
+    registro_acciones:   str | None = None         # Opcional — entidad notificada, fecha, forma
+    timestamp:           datetime | None = None

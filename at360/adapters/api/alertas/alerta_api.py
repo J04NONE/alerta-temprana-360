@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
 from .serializers import RegistrarAlertaSerializer
-from at360.application.use_cases.registrar_alerta import RegistrarAlertaUseCase, ModuloInvalidoError
+from at360.application.use_cases.registrar_alerta import RegistrarAlertaUseCase, ModuloInvalidoError, ChecklistSEDIncompletoError
 from at360.adapters.db.alertas.alerta_db import AlertaRepositorioDB
 from at360.adapters.api.auth.resolvers import resolve_domain_user
 from at360.domain.usuario import RolUsuario
@@ -29,7 +29,7 @@ class AlertaCreateView(APIView):
 
         try:
             alerta = RegistrarAlertaUseCase(repo=AlertaRepositorioDB()).ejecutar(dto, docente=docente)
-        except ModuloInvalidoError as e:
+        except (ModuloInvalidoError, ChecklistSEDIncompletoError) as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(
