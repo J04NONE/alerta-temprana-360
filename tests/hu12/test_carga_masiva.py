@@ -45,6 +45,9 @@ class AlertaRepoEnMemoria(IAlertaRepository):
     def actualizar_estado(self, alerta_id: int, nuevo_estado: str) -> Alerta:
         return self.buscar_por_id(alerta_id)
 
+    def listar_activas_por_criticidad(self) -> list:
+        return [a for a in self._alertas if a.estado in ('activa', 'en_seguimiento')]
+
 
 class DatoAcademicoRepoEnMemoria(IDatoAcademicoRepository):
 

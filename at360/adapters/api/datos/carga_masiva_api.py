@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 
-from at360.adapters.db.usuarios.utils import resolve_domain_user
+from at360.adapters.api.auth.resolvers import resolve_domain_user
 from at360.domain.usuario import NivelAcceso
 from at360.adapters.db.alertas.alerta_db import AlertaRepositorioDB
 from at360.adapters.db.datos.dato_academico_db import DatoAcademicoRepositorioDB

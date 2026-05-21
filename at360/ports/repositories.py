@@ -61,6 +61,9 @@ class IAlertaRepository(ABC):
     @abstractmethod
     def actualizar_estado(self, alerta_id: int, nuevo_estado: str) -> Alerta: ...
 
+    @abstractmethod
+    def listar_activas_por_criticidad(self) -> list[Alerta]: ...
+
 
 class ISeguimientoRepository(ABC):
 
