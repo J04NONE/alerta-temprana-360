@@ -49,7 +49,7 @@ Abre el navegador en `http://127.0.0.1:8000/` — deberías ver la página de lo
 
 ### 1.3 ¿Qué es Neon y por qué importa?
 
-**Neon** es la base de datos PostgreSQL del proyecto. Está en la nube — no es SQLite local.
+**Neon** es la base de datos PostgreSQL del proyecto. Está en la nube.
 
 - **Tú NO necesitas entrar a Neon directamente.** Solo necesitas el `.env`.
 - Cuando el servidor Django corre, se conecta automáticamente a Neon con la `DATABASE_URL`.

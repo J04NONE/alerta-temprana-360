@@ -129,7 +129,7 @@ PSI <-- UC19
 
 ## 2. Diagrama de Secuencia 1 — Registro y Escalamiento de Alerta Crítica
 
-**Escenario:** Docente registra una alerta de "Conducta Suicida". El sistema hace triage, notifica al Coordinador y Psicólogo. Si el Coordinador no atiende en 24h, escala al Rector.
+**Escenario:** Docente registra una alerta de "Conducta Suicida". El sistema hace triage y notifica. El Cron Job de Railway ejecuta el Management Command cada 30 min; si la alerta superó 24h sin seguimiento, escala automáticamente.
 
 ```plantuml
 @startuml AT360_Seq_AlertaCritica
@@ -140,14 +140,12 @@ skinparam roundcorner 5
 actor "Docente" as DOC
 participant "Frontend\n(HTML/JS)" as FE
 participant "Django\nBackend" as BE
-participant "Celery\nWorker" as CEL
 database "PostgreSQL\n(Supabase)" as DB
-participant "Cola Redis" as REDIS
+participant "Cron Job\n(Railway)" as CRON
 actor "Coordinador" as COORD
-actor "Psicólogo" as PSI
 actor "Rector" as RECT
 
-DOC -> FE : Completa checklist MOD-03\n(Conducta Suicida)
+DOC -> FE : Completa formulario MOD-03\n(Conducta Suicida)
 FE -> BE : POST /api/alertas/\n{modulo: "MOD-03", datos: {...}}
 
 BE -> BE : Validar RLS:\n¿estudiante pertenece al docente?
@@ -155,24 +153,31 @@ BE -> DB : INSERT alerta\n{estado: "Activa", nivel: "Critico"}
 DB --> BE : alerta_id generado
 
 BE -> BE : Triage automático:\nMOD-03 → nivel CRITICO
-BE -> REDIS : Encolar notificación urgente\n(prioridad máxima)
 BE --> FE : HTTP 201 Created\n{alerta_id, estado: "Activa"}
-FE --> DOC : "Alerta registrada.\nCoordinador notificado."
+FE --> DOC : "Alerta registrada."
 
-REDIS -> CEL : Procesar notificación urgente
-CEL -> COORD : Email + Push:\n"Alerta CRÍTICA — Conducta Suicida\n[Estudiante X] — Ver caso"
-CEL -> PSI : Notificación preliminar:\n"Caso referido para evaluación"
-CEL -> DB : UPDATE log_notificaciones\n{estado: "enviado"}
+note over DB : La alerta queda en estado "Activa"
 
-note over BE, DB : La alerta queda en "En Revisión"\nhasta visto bueno del Coordinador
+... Cada 30 minutos — Railway Cron Job ejecuta el Management Command ...
 
-... 25 horas después — sin seguimiento del Coordinador ...
+CRON -> BE : python manage.py\ncheck_escalamientos
+BE -> DB : SELECT LogAuditoriaORM\nWHERE evento='ALERTA_ESCALADA'
+DB --> BE : [IDs de alertas ya escaladas]
+BE -> DB : SELECT alertas WHERE\nestado IN ('activa','en_seguimiento')\nAND pk NOT IN (ids_escalados)
+DB --> BE : [candidatos a evaluar]
+BE -> BE : Para cada candidata:\n¿(ahora - último_seguimiento) >= umbral?
 
-CEL -> DB : SELECT alertas WHERE\nestado="Activa" AND\nsin_seguimiento > 24h
-DB --> CEL : [alerta_id escalable]
-CEL -> DB : UPDATE alerta\n{escalado_a: "Coordinador",\ntimestamp_escalamiento: now()}
-CEL -> COORD : "Alerta CRÍTICA escalada\npor inactividad (>24h)"
-CEL -> RECT : "Riesgo de Ruptura de Ruta:\nalerta sin atención — Nivel Rector"
+note over BE : Umbrales: Crítico=24h | Alto=48h | Medio=72h
+
+BE -> DB : INSERT LogAuditoriaORM\n{evento: 'ALERTA_ESCALADA',\ndetalle: {alerta_id, nivel_riesgo,\ndocente_id, estudiante_id}}
+BE -> CRON : stdout: "N candidatas evaluadas,\nM escaladas"
+
+... 25 horas después — se detecta que la alerta superó el umbral ...
+
+BE -> COORD : (Stub) logger.warning:\n"[HU-10] ESCALAMIENTO | alerta_id=X"
+BE -> RECT : (Pendiente: notificación\nemail real cuando se configure)
+
+note over BE : Idempotencia: si el cron corre dos veces\nseguidas, LogAuditoriaORM evita duplicados
 
 @enduml
 ```

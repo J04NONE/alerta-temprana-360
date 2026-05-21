@@ -224,6 +224,8 @@ El sistema debe enviar notificaciones automáticas por correo electrónico y por
 - El actor destinatario tiene una dirección de correo registrada y activa en el sistema.
 - El servidor de cola de tareas (Celery + Redis) está operativo.
 
+  > **Nota de implementación (2026-05):** Las notificaciones reales (email/push) están pendientes de implementación. Actualmente se usa un stub con `logger.warning` en `at360/application/tasks.py`. La activación del servicio de notificaciones está planificada para cuando se configure un servidor SMTP externo. Ver ADR-001 en `11_decisiones_arquitectura.md`.
+
 **Postcondición:**
 - El destinatario recibe la notificación por el canal configurado (correo y/o app) en menos de 5 minutos.
 - El sistema registra el estado de entrega: `enviado`, `fallido` o `pendiente`.
@@ -259,6 +261,8 @@ Escenario 3: Fallo en el envío de notificación
 - RB-14: Un actor puede configurar sus preferencias de notificación (solo correo, solo app, ambos), pero no puede desactivar completamente las notificaciones de módulos Críticos.
 - RB-15: El contenido de la notificación no debe incluir el detalle clínico o descripción completa del incidente — solo el tipo de alerta y el enlace al perfil. Esto protege la confidencialidad en caso de que el correo sea interceptado.
 - RB-16: El envío de notificaciones se ejecuta de forma asíncrona mediante colas de tareas (Celery + Redis) para no bloquear el hilo principal de la aplicación durante picos de demanda.
+
+  > **Nota de implementación (2026-05):** Actualmente las notificaciones no usan Celery + Redis (ver ADR-001). El stub de notificación (`logger.warning`) es síncrono. La implementación asíncrona real se activará cuando el volumen lo requiera y se configure el servicio SMTP.
 
 ---
 
@@ -435,7 +439,7 @@ Escenario 3: Escalamiento en cadena
 ```
 
 **Reglas de negocio:**
-- RB-25: El proceso de verificación de escalamiento se ejecuta cada 30 minutos mediante una tarea programada (Celery Beat).
+- RB-25: El proceso de verificación de escalamiento se ejecuta cada 30 minutos mediante un Django Management Command (`python manage.py check_escalamientos`) programado como Cron Job en Railway (`*/30 * * * *`). Esta decisión remplaza a Celery Beat, que estaba en el diseño original pero requería infraestructura Redis adicional. Ver ADR-001 en `11_decisiones_arquitectura.md`.
 - RB-26: Una alerta puede escalar como máximo dos niveles (Docente → Coordinador → Rector). No existe escalamiento fuera de la institución.
 - RB-27: El escalamiento no transfiere la responsabilidad del Docente original — ambos, el Docente y el nuevo nivel escalado, tienen visibilidad del caso y obligación de actuar.
 - RB-28: El período de escalamiento se reinicia con cualquier entrada nueva en la bitácora de seguimiento (RF-05), independientemente de quién la registre.

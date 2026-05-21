@@ -3,6 +3,8 @@ from at360.domain.usuario import Usuario
 from at360.domain.vinculo import TokenOTP, VinculoPadreEstudiante
 from at360.domain.alerta import Alerta
 from at360.domain.seguimiento import Seguimiento
+from at360.domain.grupo import GrupoAsignacion
+from at360.domain.handoff import TraspasoResponsabilidad
 
 
 class IUsuarioRepository(ABC):
@@ -61,6 +63,9 @@ class IAlertaRepository(ABC):
     @abstractmethod
     def actualizar_estado(self, alerta_id: int, nuevo_estado: str) -> Alerta: ...
 
+    @abstractmethod
+    def listar_activas_por_criticidad(self) -> list[Alerta]: ...
+
 
 class ISeguimientoRepository(ABC):
 
@@ -69,3 +74,50 @@ class ISeguimientoRepository(ABC):
 
     @abstractmethod
     def listar_por_alerta(self, alerta_id: int) -> list[Seguimiento]: ...
+
+class IDatoAcademicoRepository(ABC):
+
+    @abstractmethod
+    def guardar_lote(self, datos: list) -> int: ...
+
+
+class IGrupoRepository(ABC):
+
+    @abstractmethod
+    def listar_por_docente(self, docente_id: int) -> list[GrupoAsignacion]: ...
+
+    @abstractmethod
+    def confirmar_grupo(self, docente_id: int) -> list[GrupoAsignacion]: ...
+
+    @abstractmethod
+    def remover_estudiante(self, docente_id: int, estudiante_id: int) -> GrupoAsignacion: ...
+
+    @abstractmethod
+    def tiene_confirmacion_vigente(self, docente_id: int) -> bool: ...
+
+    @abstractmethod
+    def crear_asignacion(self, docente_id: int, estudiante_id: int, nombre_estudiante: str) -> GrupoAsignacion: ...
+
+
+class ITraspasoRepository(ABC):
+
+    @abstractmethod
+    def crear_traspaso(
+        self,
+        estudiante_id: int,
+        nombre_estudiante: str,
+        docente_origen_id: int,
+        docente_receptor_id: int,
+    ) -> TraspasoResponsabilidad: ...
+
+    @abstractmethod
+    def buscar_por_id(self, traspaso_id: int) -> TraspasoResponsabilidad: ...
+
+    @abstractmethod
+    def responder_traspaso(self, traspaso_id: int, nuevo_estado: str) -> TraspasoResponsabilidad: ...
+
+    @abstractmethod
+    def listar_pendientes_por_receptor(self, receptor_id: int) -> list[TraspasoResponsabilidad]: ...
+
+    @abstractmethod
+    def listar_por_docente_origen(self, docente_id: int) -> list[TraspasoResponsabilidad]: ...
