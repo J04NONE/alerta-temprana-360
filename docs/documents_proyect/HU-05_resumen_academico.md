@@ -348,11 +348,11 @@ class AlertaRepoEnMemoria(IAlertaRepository):
 
 | Pendiente | Razón | Bloqueado por |
 |---|---|---|
-| Notificación email al Coordinador | Requiere Celery + Redis | HU-05 T-05.4 (infraestructura async) |
+| Notificación email al Coordinador | Pendiente — requiere servicio SMTP externo | HU-05 T-05.4 / DT-01 (ver ADR-001: Sin Celery) |
 | Dashboard del Coordinador con indicador CRÍTICO | Frontend — vista de alertas | HU-05 T-05.5 (Andrés) |
 | RLS: verificar que estudiante pertenece al docente | Requiere tabla de asignaciones | HU-12 |
 
-La arquitectura ya está preparada para estos cambios: `RegistrarAlertaUseCase.ejecutar()` puede llamar a `notificar_coordinador(alerta.id)` cuando Celery esté configurado, sin cambiar la interfaz pública del use case.
+La arquitectura ya está preparada para estos cambios: `RegistrarAlertaUseCase.ejecutar()` puede llamar a `notificar_coordinador(alerta.id)` cuando el servicio de notificaciones esté configurado, sin cambiar la interfaz pública del use case. La implementación asíncrona real (colas de tareas) podría usar Celery en el futuro si el volumen lo justifica (ver ADR-001).
 
 ---
 
@@ -387,7 +387,7 @@ El triage es una **política de negocio**, no una propiedad intrínseca de la al
 - El serializer (adaptador HTTP) valida que el valor sea un string del catálogo → error de formato.
 - El Use Case (aplicación) valida que el módulo sea válido para la lógica de negocio → error semántico.
 
-Si alguien llama el Use Case sin pasar por DRF (desde un script, un job de Celery, un test directo), la validación de negocio sigue aplicando. El serializer solo protege la frontera HTTP.
+Si alguien llama el Use Case sin pasar por DRF (desde un script, un management command como `check_escalamientos`, un test directo), la validación de negocio sigue aplicando. El serializer solo protege la frontera HTTP.
 
 ### ¿Por qué `application/signals.py` está vacío?
 
@@ -398,7 +398,7 @@ def alerta_creada(sender, instance, created, **kwargs):
     notificar_coordinador.delay(instance.id)
 ```
 
-Esto viola la Zero-Django Policy (usa `post_save` de Django en la capa de aplicación) y además referenciaba `Alerta` como modelo Django. Lo reemplazamos por una llamada directa desde `RegistrarAlertaUseCase` cuando Celery esté disponible. Los signals de Django no deben cruzar la frontera hacia la capa de aplicación.
+Esto viola la Zero-Django Policy (usa `post_save` de Django en la capa de aplicación) y además referenciaba `Alerta` como modelo Django. Lo reemplazamos por una llamada directa desde `RegistrarAlertaUseCase` (actualmente un stub con `logger.warning`). Los signals de Django no deben cruzar la frontera hacia la capa de aplicación.
 
 ---
 

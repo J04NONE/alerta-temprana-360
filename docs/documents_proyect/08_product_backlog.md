@@ -74,7 +74,7 @@
 | ID | Tarea técnica | MoSCoW | SP | Sprint | RNF | Descripción |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | PB-17 | Configuración RBAC + RLS en Supabase | Must Have | 5 | Sprint 1 | RNF-03 | Políticas RLS por sede_id, grupo_id y caso_id |
-| PB-18 | Implementación JWT + token blacklist (Redis) | Must Have | 3 | Sprint 1 | RNF-03 | Invalidación instantánea de sesiones |
+| PB-18 | Implementación JWT + token blacklist (PostgreSQL) | Must Have | 3 | Sprint 1 | RNF-03 | Invalidación instantánea de sesiones mediante tabla `token_blacklist` en PostgreSQL (ver ADR-004) |
 | PB-19 | ~Configuración Celery + Redis para colas asíncronas~ → **Sustituido por Management Command + Railway Cron Job** | Must Have | 5 → **0** | Sprint 1 | RNF-01, RNF-06 | ~~Motor de notificaciones y escalamiento~~ → **Escalamiento implementado como Django Management Command (`check_escalamientos`) ejecutado por Railway Cron Job (`*/30 * * * *`). Decisión ADR-001: Sin Celery. La complejidad de Redis + Celery no se justifica para el volumen actual.** |
 | PB-20 | Canal de respaldo push in-app (resiliencia SMTP) | Should Have | 3 | Sprint 2 | RNF-06 | Fallback si SMTP no disponible |
 | PB-21 | Read Replicas en Supabase para dashboards | Could Have | 3 | Sprint 3 | RNF-04 | Distribución de carga de lectura |

@@ -66,7 +66,7 @@ HU-06 introduce un patrón importante: **validar el mismo invariante en dos punt
 
 **¿Por qué validar dos veces?**
 
-La capa 1 (serializer) protege la frontera HTTP — es rápida y da mensajes de error DRF estándar. La capa 2 (use case) protege la lógica de negocio — garantiza que *ningún cliente* pueda registrar una alerta incompleta, incluso si alguien llama al Use Case directamente desde un script, un job de Celery o un test de integración que no pase por DRF. Es el mismo principio que usar `NOT NULL` en la DB además de validar en la aplicación.
+La capa 1 (serializer) protege la frontera HTTP — es rápida y da mensajes de error DRF estándar. La capa 2 (use case) protege la lógica de negocio — garantiza que *ningún cliente* pueda registrar una alerta incompleta, incluso si alguien llama al Use Case directamente desde un script, un management command o un test de integración que no pase por DRF. Es el mismo principio que usar `NOT NULL` en la DB además de validar en la aplicación.
 
 ---
 
