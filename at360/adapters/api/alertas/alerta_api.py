@@ -3,8 +3,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
+from .serializers import RegistrarAlertaSerializer
 from at360.application.use_cases.registrar_alerta import RegistrarAlertaUseCase, ModuloInvalidoError
-from at360.application.dtos.alerta_dto import AlertaDTO
 from at360.adapters.db.alertas.alerta_db import AlertaRepositorioDB
 from at360.adapters.api.auth.resolvers import resolve_domain_user
 from at360.domain.usuario import RolUsuario
@@ -21,13 +21,11 @@ class AlertaCreateView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        datos = request.data
+        serializer = RegistrarAlertaSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        dto = AlertaDTO(
-            modulo=datos['modulo'],
-            descripcion=datos['descripcion'],
-            estudiante_id=int(datos['estudiante_id']),
-        )
+        dto = serializer.to_dto()
 
         try:
             alerta = RegistrarAlertaUseCase(repo=AlertaRepositorioDB()).ejecutar(dto, docente=docente)
