@@ -348,7 +348,13 @@ Y el Docente recibe aviso de que su caso fue escalado por inactividad
 Dado que el Docente registró una entrada de seguimiento hace 10 horas en una alerta de 50h
 Cuando el proceso de verificación se ejecuta
 Entonces el sistema no escala (contador reiniciado desde el último seguimiento)
+
+Dado que el Cron Job de Railway ejecuta el comando dos veces seguidas
+Cuando la segunda ejecución encuentra una alerta ya escalada
+Entonces el sistema no genera un segundo registro de escalamiento (idempotencia)
 ```
+
+**Nota de implementación:** El escalamiento no usa Celery Beat como estaba planificado originalmente. Se implementó como un **Django Management Command** (`check_escalamientos`) ejecutado por el Cron Job de Railway (`*/30 * * * *`), que verifica el `LogAuditoriaORM` antes de procesar cada candidata para garantizar idempotencia. Ver ADR-001 en `11_decisiones_arquitectura.md`.
 
 | Campo | Valor |
 | :--- | :--- |

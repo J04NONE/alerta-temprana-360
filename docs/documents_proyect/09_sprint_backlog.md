@@ -59,7 +59,7 @@ Una tarea está "terminada" cuando cumple **todos** los criterios siguientes:
 | T-00.2 | Conectar Django a Supabase/PostgreSQL (`.env` con DATABASE_URL) | Iván | 0.5h | ⬜ Por hacer |
 | T-00.3 | Configurar políticas RLS en Supabase: aislamiento por `sede_id`, `grupo_id`, `caso_id` | Iván | 1.5h | ⬜ Por hacer |
 | T-00.4 | Configurar JWT con django-rest-framework-simplejwt + tabla de token blacklist | Iván | 1h | ⬜ Por hacer |
-| T-00.5 | Configurar Celery + Redis para colas asíncronas de notificaciones | Iván | 1h | ⬜ Por hacer |
+| T-00.5 | ~~Configurar Celery + Redis para colas asíncronas de notificaciones~~ → **Sustituido: Implementar Management Command check_escalamientos + Railway Cron Job** | Iván | 1h → **0.5h** | ✅ **Completado (Sin Celery)** |
 | T-00.6 | Crear plantilla base HTML (layout, navbar por rol, sistema de alertas visuales) | Andrés | 1h | ⬜ Por hacer |
 
 **Subtotal infraestructura:** ~6h
@@ -162,7 +162,7 @@ Una tarea está "terminada" cuando cumple **todos** los criterios siguientes:
 
 | ID Tarea | Descripción | Responsable | Estimación | Estado |
 | :--- | :--- | :--- | :--- | :--- |
-| T-10.1 | Tarea Celery Beat: verificación cada 30min de alertas sin seguimiento | Iván | 1h | ⬜ Por hacer |
+| T-10.1 | ~~Tarea Celery Beat~~ → **Django Management Command check_escalamientos: verificación cada 30min de alertas sin seguimiento vía Railway Cron Job** | Iván | 1h → **1h** | ✅ **Completado** |
 | T-10.2 | Lógica de escalamiento por nivel: Crítico=24h, Alto=48h, Medio=72h | Iván | 0.5h | ⬜ Por hacer |
 | T-10.3 | Envío de notificación de escalamiento al Coordinador + aviso al Docente | Iván | 0.5h | ⬜ Por hacer |
 | T-10.4 | Prueba de aceptación: alerta sin seguimiento escala en tiempo correcto | Michael | 0.5h | ⬜ Por hacer |
@@ -210,7 +210,7 @@ Una tarea está "terminada" cuando cumple **todos** los criterios siguientes:
 | Riesgo | Impacto | Mitigación |
 | :--- | :--- | :--- |
 | Configuración de RLS en Supabase es más compleja de lo estimado | Alto | Dedicar la primera sesión de trabajo exclusivamente a T-00.3; si bloquea, simplificar a validación solo en Django |
-| Celery + Redis no están instalados en el entorno local | Medio | Usar un worker en modo eager (sin Redis) para las pruebas locales del Sprint 1 |
+| ~~Celery + Redis no están instalados en el entorno local~~ → **Riesgo eliminado: se descartó Celery + Redis (ADR-001)** | Medio → **Eliminado** | ~~Usar un worker en modo eager~~ → **No aplica: la implementación con Management Command + Railway Cron Job no requiere Redis ni worker adicional.** |
 | El Sprint tiene demasiados SP para el tiempo disponible | Alto | Negociar con el profesor que el Sprint 1 académico cubre los Must Have de RF-01, RF-02 y RF-05 como demostración |
 
 ---
