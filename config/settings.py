@@ -49,7 +49,7 @@ AUTH_USER_MODEL = 'usuarios.UsuarioORM'
 
 DATABASES = {
     'default': dj_database_url.config(
-        default=config('DATABASE_URL'),
+        default=config('DATABASE_URL', default='sqlite:///tmp-build.db'),
         conn_max_age=600,
         conn_health_checks=True,
     )
@@ -102,7 +102,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STORAGES = {
     'staticfiles': {
-        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        'BACKEND': 'config.storage.NonStrictManifestStorage',
     },
 }
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
