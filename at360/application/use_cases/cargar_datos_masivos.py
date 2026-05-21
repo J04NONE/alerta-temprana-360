@@ -1,8 +1,9 @@
-from at360.domain.dato_academico import DatoAcademico
-from at360.domain.alerta import TRIAGE_MAP
-from at360.ports.repositories import IAlertaRepository, IDatoAcademicoRepository
 import csv
 import io
+
+from at360.domain.dato_academico import DatoAcademico
+from at360.domain.alerta import Alerta
+from at360.ports.repositories import IAlertaRepository, IDatoAcademicoRepository
 
 
 COLUMNAS_REQUERIDAS = {
@@ -83,8 +84,6 @@ class CargarDatosMasivosUseCase:
         return None
 
     def _activar_motor_riesgo(self, datos: list[DatoAcademico]) -> int:
-        from at360.domain.alerta import Alerta
-        from datetime import datetime
         alertas = 0
         for dato in datos:
             if dato.tiene_indicador_riesgo():
