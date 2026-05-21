@@ -7,6 +7,7 @@ from .views import (
     ParentRegistrationView,
     AlertRegistrationView,
     StudentHistory360View,
+    AlertFollowUpView,
 )
 
 urlpatterns = [
@@ -16,5 +17,6 @@ urlpatterns = [
     path('admin/generar-otp/', GenerateOTPView.as_view(), name='generate-otp'),
     path('auth/registro-padre/', ParentRegistrationView.as_view(), name='parent-registration'),
     path('alertas/registrar/', AlertRegistrationView.as_view(), name='alert-registration'),
+    path('alertas/<int:alerta_id>/seguimientos/', AlertFollowUpView.as_view(), name='alert-followup'),
     path('estudiantes/<int:student_id>/historial/', StudentHistory360View.as_view(), name='student-history-360'),
 ]

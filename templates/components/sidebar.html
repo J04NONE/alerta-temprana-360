@@ -55,6 +55,11 @@
       Registrar Alerta
     </a>
 
+    <a href="{% url 'alert-followup' alerta_id=1 %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-prefix="/alertas/" data-route-contains="/seguimientos/" data-label="Seguimientos">
+      <span class="material-symbols-outlined text-[18px]">event_note</span>
+      Seguimientos
+    </a>
+
     <a href="{% url 'student-history-360' student_id=1 %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="1" data-route-prefix="/estudiantes/" data-label="Historial 360">
       <span class="material-symbols-outlined text-[18px]">history</span>
       Historial 360
@@ -120,8 +125,15 @@
   document.querySelectorAll("#sidebarNav .sidebar-item").forEach(function(item) {
     var href = item.getAttribute("href") || "";
     var prefix = item.getAttribute("data-route-prefix");
+    var contains = item.getAttribute("data-route-contains");
     var isActive = false;
     if (prefix && pathname.startsWith(prefix)) {
+      if (contains) {
+        isActive = pathname.indexOf(contains) !== -1;
+      } else {
+        isActive = true;
+      }
+    } else if (contains && pathname.indexOf(contains) !== -1) {
       isActive = true;
     } else if (href && href !== "#" && pathname === href) {
       isActive = true;
