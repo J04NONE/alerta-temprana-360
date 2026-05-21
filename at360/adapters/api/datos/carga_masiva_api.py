@@ -17,42 +17,37 @@ class CargaMasivaView(APIView):
 
     def post(self, request):
 
-        # Verificar nivel de acceso usando el helper del proyecto
         usuario_dominio = resolve_domain_user(request.user)
         if usuario_dominio.nivel_acceso not in (
             NivelAcceso.RECTOR,
             NivelAcceso.COORDINADOR,
         ):
             return Response(
-                {'detail': 'Sin permiso.'},
+                {'detalle': 'No tienes permiso para realizar cargas masivas.'},
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        # Verificar que se subió un archivo
         archivo = request.FILES.get('archivo')
         if not archivo:
             return Response(
-                {'error': 'No se encontró ningún archivo. Sube un CSV con el campo "archivo".'},
+                {'detalle': 'No se encontró ningún archivo. Envía un CSV en el campo "archivo".'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Verificar extensión
         if not archivo.name.endswith('.csv'):
             return Response(
-                {'error': 'El archivo debe ser formato CSV.'},
+                {'detalle': 'El archivo debe tener formato CSV.'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Leer contenido
         try:
             contenido = archivo.read().decode('utf-8')
         except UnicodeDecodeError:
             return Response(
-                {'error': 'El archivo debe estar codificado en UTF-8.'},
+                {'detalle': 'El archivo debe estar codificado en UTF-8.'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Inyectar repositorios y ejecutar use case
         uc = CargarDatosMasivosUseCase(
             alerta_repo = AlertaRepositorioDB(),
             dato_repo   = DatoAcademicoRepositorioDB(),
@@ -62,7 +57,7 @@ class CargaMasivaView(APIView):
         if not resultado['exito']:
             return Response(
                 {
-                    'error': 'La carga fue rechazada. Ningún registro fue importado.',
+                    'detalle': 'La carga fue rechazada. Ningún registro fue importado.',
                     'errores': resultado['errores'],
                 },
                 status=status.HTTP_422_UNPROCESSABLE_ENTITY
