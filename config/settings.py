@@ -103,6 +103,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STORAGES = {
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        'OPTIONS': {
+            'manifest_strict': False,
+        },
     },
 }
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
