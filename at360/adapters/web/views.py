@@ -1,5 +1,5 @@
-from django.views.generic import TemplateView
 from django.http import Http404
+from django.views.generic import TemplateView
 from at360.adapters.db.usuarios.models import UsuarioORM
 from at360.adapters.db.alertas.models import AlertaORM
 from at360.adapters.db.seguimientos.models import SeguimientoORM
@@ -93,6 +93,15 @@ class AlertFollowUpView(TemplateView):
         context['seguimientos'] = entries
         return context
 
+
+class AlertDetailView(TemplateView):
+    template_name = 'dashboard/alert_detail.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['alerta_id'] = kwargs.get('alerta_id')
+        context['mock_case'] = self.request.GET.get('mock_case', 'ok')
+        return context
 
 class ParentLinksManagementView(TemplateView):
     template_name = 'dashboard/parent_links_management.html'
