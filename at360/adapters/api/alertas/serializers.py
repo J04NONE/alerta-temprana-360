@@ -1,12 +1,7 @@
 from rest_framework import serializers
 from at360.application.dtos.alerta_dto import AlertaDTO
 from at360.domain.alerta import MODULOS_VALIDOS
-
-
-from datetime import datetime
-
-
-ESTADOS_NNA_VALIDOS = {'estable', 'alterado', 'riesgo_inminente'}
+from at360.application.use_cases.registrar_alerta import ESTADOS_NNA_VALIDOS
 
 
 class RegistrarAlertaSerializer(serializers.Serializer):
@@ -25,6 +20,6 @@ class RegistrarAlertaSerializer(serializers.Serializer):
             estudiante_id=self.validated_data['estudiante_id'],
             fecha_incidente=self.validated_data['fecha_incidente'],
             estado_nna=self.validated_data['estado_nna'],
-            testigos_evidencias=self.validated_data.get('testigos_evidencias'),
-            registro_acciones=self.validated_data.get('registro_acciones'),
+            testigos_evidencias=self.validated_data.get('testigos_evidencias') or None,
+            registro_acciones=self.validated_data.get('registro_acciones') or None,
         )

@@ -37,10 +37,14 @@ class RegistrarAlertaUseCase:
             raise ChecklistSEDIncompletoError(
                 'El campo "Fecha y hora del incidente" es obligatorio.'
             )
-        if dto.estado_nna is None or dto.estado_nna not in ESTADOS_NNA_VALIDOS:
+        if dto.estado_nna is None:
             raise ChecklistSEDIncompletoError(
-                'El campo "Estado del NNA al momento" es obligatorio. '
-                'Valores válidos: estable, alterado, riesgo_inminente.'
+                'El campo "Estado del NNA al momento" es obligatorio.'
+            )
+        if dto.estado_nna not in ESTADOS_NNA_VALIDOS:
+            raise ChecklistSEDIncompletoError(
+                f'Valor de estado_nna no válido: "{dto.estado_nna}". '
+                'Use: estable, alterado, riesgo_inminente.'
             )
 
         nivel_riesgo = TRIAGE_MAP[dto.modulo]
