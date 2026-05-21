@@ -181,6 +181,6 @@ Errores:
 | --- | --- |
 | GET historial de seguimientos | Requiere RLS docente-estudiante (HU-12) para filtrar por sede/docente |
 | Validar que alerta pertenece al docente que registra | Requiere tabla de asignación docente-estudiante (HU-12) |
-| Notificar al Coordinador cuando se registra seguimiento crítico | Requiere Celery configurado (HU-12 / HU-10) |
+| Notificar al Coordinador cuando se registra seguimiento crítico | Pendiente — requiere servicio de notificaciones (ver DT-01 y ADR-001: Sin Celery) |
 
 El seguimiento se puede registrar hoy sin RLS porque el docente ya autenticado actúa sobre alertas identificadas por ID — la validación completa llega con HU-12.
