@@ -26,6 +26,19 @@ class GrupoRepositorioDB(IGrupoRepository):
         orm.save()
         return self._to_domain(orm)
 
+    def crear_asignacion(self, docente_id: int, estudiante_id: int, nombre_estudiante: str) -> GrupoAsignacion:
+        orm, _ = GrupoAsignacionORM.objects.update_or_create(
+            docente_id    = docente_id,
+            estudiante_id = estudiante_id,
+            defaults      = {
+                'nombre_estudiante': nombre_estudiante,
+                'confirmado_en':     None,
+                'vigente_hasta':     None,
+                'activo':            True,
+            },
+        )
+        return self._to_domain(orm)
+
     def tiene_confirmacion_vigente(self, docente_id: int) -> bool:
         ahora = datetime.now(tz=timezone.utc)
         return GrupoAsignacionORM.objects.filter(
