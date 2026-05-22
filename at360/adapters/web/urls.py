@@ -31,6 +31,12 @@ from .views import (
 )
 
 
+class EstudianteAlertaNuevaRedirect(RedirectView):
+    def get_redirect_url(self, *args, **kwargs):
+        student_id = kwargs.get('student_id')
+        return reverse('alert-registration') + f'?estudiante_id={student_id}'
+
+
 class SeguimientoNuevoRedirect(RedirectView):
     def get_redirect_url(self, *args, **kwargs):
         alerta_id = kwargs.get('alerta_id')
@@ -39,7 +45,8 @@ class SeguimientoNuevoRedirect(RedirectView):
 
 class HandOffRedirect(RedirectView):
     def get_redirect_url(self, *args, **kwargs):
-        return reverse('traspaso')
+        student_id = kwargs.get('student_id')
+        return reverse('traspaso') + f'?estudiante_id={student_id}'
 
 urlpatterns = [
     path('', LoginView.as_view(), name='login'),
@@ -72,7 +79,7 @@ urlpatterns = [
     path('confirmacion/grupo/', RedirectView.as_view(pattern_name='grupo-confirmacion'), name='confirmacion-grupo'),
     path('admin/carga-delta/', RedirectView.as_view(pattern_name='importaciones'), name='admin-carga-delta'),
     path('admin/vinculos-padres/', RedirectView.as_view(pattern_name='parent-links-management'), name='admin-vinculos-padres'),
-    path('estudiantes/<int:student_id>/alertas/nueva/', RedirectView.as_view(pattern_name='alert-registration'), name='estudiante-alerta-nueva'),
+    path('estudiantes/<int:student_id>/alertas/nueva/', EstudianteAlertaNuevaRedirect.as_view(), name='estudiante-alerta-nueva'),
     path('alertas/<int:alerta_id>/seguimiento/nuevo/', SeguimientoNuevoRedirect.as_view(), name='alerta-seguimiento-nuevo'),
     path('estudiantes/<int:student_id>/hand-off/', HandOffRedirect.as_view(), name='estudiante-hand-off'),
 ]
