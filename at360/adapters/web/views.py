@@ -349,8 +349,32 @@ class EstudiantesListView(TemplateView):
     template_name = 'dashboard/listado_estudiantes.html'
 
 
+from at360.domain.usuario import RolUsuario
+
+
+class DocenteDashboardView(TemplateView):
+    template_name = 'dashboard/docente_dashboard.html'
+
+
 class CoordinadorDashboardView(TemplateView):
     template_name = 'dashboard/coordinador_dashboard.html'
+
+
+class DashboardRedirectView(TemplateView):
+    def get(self, request, *args, **kwargs):
+        from at360.adapters.api.auth.resolvers import resolve_domain_user
+        actor = resolve_domain_user(request.user)
+        if actor is None:
+            from django.shortcuts import redirect
+            return redirect('login')
+        if actor.rol == RolUsuario.DOCENTE:
+            from django.shortcuts import redirect
+            return redirect('docente-dashboard')
+        if actor.rol in (RolUsuario.COORDINADOR, RolUsuario.RECTOR, RolUsuario.ADMIN_TI):
+            from django.shortcuts import redirect
+            return redirect('coordinador-dashboard')
+        from django.shortcuts import redirect
+        return redirect('login')
 
 
 class GrupoConfirmacionView(TemplateView):

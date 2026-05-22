@@ -39,6 +39,114 @@ def _build_nombre_map(ids):
     }
 
 
+class DocenteDashboardApiView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        actor = resolve_domain_user(request.user)
+        if actor is None:
+            return Response({'detail': 'No autenticado.'}, status=status.HTTP_401_UNAUTHORIZED)
+
+        if actor.rol != RolUsuario.DOCENTE:
+            return Response(
+                {'detail': 'Solo docentes pueden acceder a este dashboard.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        docente_id = actor.id
+
+        # --- Stats ---
+        asignaciones = GrupoAsignacionORM.objects.filter(
+            activo=True, docente_id=docente_id
+        )
+        estudiantes_ids = list(asignaciones.values_list('estudiante_id', flat=True))
+        total_estudiantes = len(set(estudiantes_ids))
+
+        alertas_qs = AlertaORM.objects.filter(
+            estudiante_id__in=estudiantes_ids, docente_id=docente_id
+        )
+        alertas_activas = alertas_qs.filter(estado__in=['activa', 'en_seguimiento'])
+        activas_count = alertas_activas.count()
+        criticas_count = alertas_activas.filter(nivel_riesgo='critico').count()
+
+        ahora = datetime.now(tz=timezone.utc)
+        pendientes_confirmacion = asignaciones.filter(
+            confirmado_en__isnull=True
+        ).count()
+
+        # --- Semáforo ---
+        todas_asignaciones = GrupoAsignacionORM.objects.filter(
+            activo=True, docente_id=docente_id
+        )
+        verde = 0; amarillo = 0; rojo = 0
+        for g in todas_asignaciones:
+            if g.novedad_pendiente:
+                amarillo += 1
+            elif g.confirmado_en and g.vigente_hasta and g.vigente_hasta < ahora:
+                rojo += 1
+            else:
+                verde += 1
+
+        # --- Alertas recientes ---
+        recientes_qs = alertas_activas.order_by('-timestamp')[:10]
+        recientes_ids = set(
+            list(recientes_qs.values_list('estudiante_id', flat=True)) +
+            list(recientes_qs.values_list('docente_id', flat=True))
+        )
+        nombres_map = _build_nombre_map(recientes_ids)
+
+        alertas_recientes = []
+        for a in recientes_qs:
+            alertas_recientes.append({
+                'id': a.id,
+                'estudiante_id': a.estudiante_id,
+                'nombre_estudiante': nombres_map.get(a.estudiante_id, f'#{a.estudiante_id}'),
+                'modulo': a.modulo,
+                'modulo_label': MODULO_LABELS.get(a.modulo, a.modulo),
+                'nivel_riesgo': a.nivel_riesgo,
+                'estado': a.estado,
+                'timestamp': a.timestamp,
+            })
+        alertas_recientes.sort(key=_riesgo_sort_key)
+
+        # --- Alertas críticas ---
+        criticas_qs = alertas_activas.filter(nivel_riesgo='critico').order_by('-timestamp')[:5]
+        criticas_ids = set(
+            list(criticas_qs.values_list('estudiante_id', flat=True)) +
+            list(criticas_qs.values_list('docente_id', flat=True))
+        )
+        criticas_nombres = _build_nombre_map(criticas_ids)
+
+        alertas_criticas = []
+        for a in criticas_qs:
+            alertas_criticas.append({
+                'id': a.id,
+                'estudiante_id': a.estudiante_id,
+                'nombre_estudiante': criticas_nombres.get(a.estudiante_id, f'#{a.estudiante_id}'),
+                'modulo': a.modulo,
+                'modulo_label': MODULO_LABELS.get(a.modulo, a.modulo),
+                'nivel_riesgo': a.nivel_riesgo,
+                'estado': a.estado,
+                'timestamp': a.timestamp,
+            })
+
+        return Response({
+            'estadisticas': {
+                'total_estudiantes': total_estudiantes,
+                'pendientes_confirmacion': pendientes_confirmacion,
+                'alertas_activas': activas_count,
+                'criticas': criticas_count,
+            },
+            'semaforo': {
+                'verde': verde,
+                'amarillo': amarillo,
+                'rojo': rojo,
+            },
+            'alertas_recientes': alertas_recientes,
+            'alertas_criticas': alertas_criticas,
+        })
+
+
 class CoordinadorDashboardApiView(APIView):
     permission_classes = [IsAuthenticated]
 

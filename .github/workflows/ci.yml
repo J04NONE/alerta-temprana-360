@@ -30,7 +30,7 @@ jobs:
         run: python -m unittest tests.hu02.test_domain_vinculo -v
 
       - name: HU-03 — Confirmación vigencia de grupo
-        run: python -m unittest discover -s tests/hu03 -v
+        run: python -m unittest tests.hu03.test_confirmacion_grupo -v
 
       - name: HU-04 — Dominio revocar acceso
         run: python -m unittest tests.hu04.test_domain_revocar -v

@@ -17,7 +17,7 @@
     El JavaScript filtra los items segun el JWT del usuario.
     {% endcomment %}
 
-    <a href="{% url 'coordinador-dashboard' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-route-prefix="/dashboard/coordinador/" data-label="Dashboard">
+    <a href="{% url 'docente-dashboard' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-prefix="/dashboard/" data-label="Dashboard">
       <span class="material-symbols-outlined text-[18px]">dashboard</span>
       Dashboard
     </a>
@@ -117,6 +117,15 @@
       payload = JSON.parse(atob(token.split(".")[1]));
       nivelAcceso = payload.nivel_acceso || 1;
     } catch(e) {}
+  }
+
+  var dashboardLink = document.querySelector('#sidebarNav [data-label="Dashboard"]');
+  if (dashboardLink) {
+    if (nivelAcceso >= 3) {
+      dashboardLink.setAttribute('href', "{% url 'coordinador-dashboard' %}");
+    } else {
+      dashboardLink.setAttribute('href', "{% url 'docente-dashboard' %}");
+    }
   }
 
   document.querySelectorAll("#sidebarNav [data-nivel-min]").forEach(function(el) {
