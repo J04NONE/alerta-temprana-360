@@ -232,30 +232,8 @@ class GrupoAsignacionORM(models.Model):
 | Tarea | Responsable | Estado |
 | --- | --- | --- |
 | T-03.1 Backend (modelos, use cases, API) | Michael | **Completado** |
-| T-03.2 Restricción de acceso a detalles de alertas cuando semáforo=rojo | Michael | Pendiente — depende de endpoint Docente para alertas |
+| T-03.2 Restricción de acceso a detalles de alertas cuando semáforo=rojo | Michael | **Completado** — `HistorialEstudianteView` verifica `tiene_confirmacion_vigente()` antes de devolver detalles |
 | T-03.3 Notificación al Coordinador al remover estudiante (RF-11) | Michael | Pendiente Sprint 2 |
 | T-03.4 Frontend: pantalla de confirmación de grupo con semáforo visual | Andrés | Pendiente |
 
 ---
-
-## 11. Comandos git para esta HU
-
-```bash
-git checkout main
-git pull origin main
-git checkout -b feature/HU-03
-
-git add at360/domain/grupo.py
-git add at360/application/dtos/grupo_dto.py
-git add at360/application/use_cases/confirmar_grupo.py
-git add at360/ports/repositories.py
-git add at360/adapters/db/grupos/
-git add at360/adapters/api/grupos/
-git add config/settings.py config/urls.py
-git add tests/hu03/
-git add docs/documents_proyect/HU-03_resumen_academico.md
-git add docs/documents_proyect/HU-12_resumen_academico.md
-
-git commit -m "feat(HU-03): confirmacion activa de vigencia de grupo (RF-11)"
-git push -u origin feature/HU-03
-```
