@@ -98,11 +98,6 @@
 
   var provider = {
     load: function (params) {
-      var mode = params.mockCase || "real";
-      if (mode !== "real") {
-        if (mode === "empty") return Promise.resolve({ empty: true });
-        return Promise.reject({ code: mode });
-      }
       var vm = toViewModel(params.bootstrapAlert, params.bootstrapEntries, params.roleNivel, params.actorId);
       return Promise.resolve(applyRbacViewModel(params.roleNivel, vm, params.actorId));
     },
@@ -283,14 +278,9 @@
       alertaId: config.alertaId,
       roleNivel: roleNivel,
       actorId: actorId,
-      mockCase: config.mockCase || "real",
       bootstrapAlert: parseJsonScript(config.alertDataId),
       bootstrapEntries: parseJsonScript(config.entriesDataId) || []
     }).then(function (vm) {
-      if (vm.empty) {
-        content.innerHTML = '<section class="bg-white border border-gray-200 rounded-sm p-5 text-sm text-gray-600">No hay informacion disponible para esta alerta.</section>';
-        return;
-      }
       if (vm.blocked403) {
         renderBlocked(content, provider.mapError(403));
         return;

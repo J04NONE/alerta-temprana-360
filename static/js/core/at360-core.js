@@ -4,7 +4,7 @@
 
   var AT360 = global.AT360 || {};
 
-  // --- Auth API nueva ---
+  // --- Auth API ---
   AT360.auth = AT360.auth || {};
 
   AT360.auth.getAccessToken = AT360.auth.getAccessToken || function () {
@@ -35,6 +35,20 @@
     return this.parseJwtPayload(token);
   };
 
+  AT360.auth.getNivelAcceso = AT360.auth.getNivelAcceso || function () {
+    var payload = this.getPayload();
+    return payload ? (payload.nivel_acceso || 1) : 1;
+  };
+
+  AT360.auth.hasAccess = AT360.auth.hasAccess || function (minNivel) {
+    return this.getNivelAcceso() >= minNivel;
+  };
+
+  AT360.auth.logout = AT360.auth.logout || function (redirectUrl) {
+    this.clearTokens();
+    window.location.href = redirectUrl || "/auth/logout/";
+  };
+
   AT360.auth.refreshAccessToken = AT360.auth.refreshAccessToken || function () {
     var refresh = localStorage.getItem("refresh_token");
     if (!refresh) return Promise.resolve(null);
@@ -57,14 +71,12 @@
       .catch(function () { return null; });
   };
 
-  // --- Compat con main (API vieja) ---
+  // --- Helpers (deprecated — use AT360.auth.*) ---
   AT360.getToken = function () { return AT360.auth.getAccessToken(); };
   AT360.getRefreshToken = function () { return localStorage.getItem("refresh_token"); };
   AT360.setToken = function (token) { localStorage.setItem("access_token", token); };
   AT360.setTokens = function (access, refresh) { AT360.auth.setTokens(access, refresh); };
-  AT360.clearTokens = function () {
-    AT360.auth.clearTokens();
-  };
+  AT360.clearTokens = function () { AT360.auth.clearTokens(); };
   AT360.refreshAccessToken = function () { return AT360.auth.refreshAccessToken(); };
   AT360.authHeaders = function () {
     var token = AT360.getToken();

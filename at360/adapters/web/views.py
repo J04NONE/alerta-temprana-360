@@ -29,6 +29,12 @@ class LoginView(TemplateView):
         return self.render_to_response(context, status=400)
 
 
+class LogoutView(TemplateView):
+    def get(self, request, *args, **kwargs):
+        from django.shortcuts import redirect
+        return redirect('login')
+
+
 class NotFoundView(TemplateView):
     template_name = '404.html'
 
@@ -64,9 +70,6 @@ class StudentHistory360View(TemplateView):
         context = super().get_context_data(**kwargs)
         student_id = kwargs.get('student_id')
         context['student_id'] = student_id
-        context['mock_case'] = self.request.GET.get('mock_case', 'real')
-        context['mock_case_export'] = self.request.GET.get('mock_case_export', 'real')
-        context['demo_role'] = self.request.GET.get('demo_role', '').upper()
 
         estudiante = UsuarioORM.objects.filter(id=student_id).values(
             'id', 'first_name', 'last_name', 'email', 'sede_id'
@@ -153,7 +156,6 @@ class AlertDetailView(TemplateView):
         context = super().get_context_data(**kwargs)
         alerta_id = kwargs.get('alerta_id')
         context['alerta_id'] = alerta_id
-        context['mock_case'] = self.request.GET.get('mock_case', 'real')
 
         try:
             alerta = AlertaORM.objects.get(id=alerta_id)
@@ -364,6 +366,10 @@ class RectorDashboardView(TemplateView):
     template_name = 'dashboard/rector_dashboard.html'
 
 
+class AdminTIDashboardView(TemplateView):
+    template_name = 'dashboard/admin_dashboard.html'
+
+
 class AprobarAlertaView(TemplateView):
     template_name = 'dashboard/aprobar_alerta.html'
 
@@ -472,7 +478,10 @@ class DashboardRedirectView(TemplateView):
         if actor.rol == RolUsuario.RECTOR:
             from django.shortcuts import redirect
             return redirect('rector-dashboard')
-        if actor.rol in (RolUsuario.COORDINADOR, RolUsuario.ADMIN_TI):
+        if actor.rol == RolUsuario.ADMIN_TI:
+            from django.shortcuts import redirect
+            return redirect('admin-dashboard')
+        if actor.rol in (RolUsuario.COORDINADOR,):
             from django.shortcuts import redirect
             return redirect('coordinador-dashboard')
         from django.shortcuts import redirect

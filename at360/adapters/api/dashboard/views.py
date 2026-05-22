@@ -456,3 +456,127 @@ class RectorDashboardApiView(APIView):
             'carga_masiva_reciente': carga_masiva_reciente,
             'alertas_por_modulo': alertas_por_modulo,
         })
+
+
+class AdminTIDashboardApiView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        actor = resolve_domain_user(request.user)
+        if actor is None:
+            return Response({'detail': 'No autenticado.'}, status=status.HTTP_401_UNAUTHORIZED)
+
+        if actor.rol != RolUsuario.ADMIN_TI:
+            return Response(
+                {'detail': 'Solo administradores TI pueden acceder a este dashboard.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        ahora = datetime.now(tz=timezone.utc)
+
+        # --- Totales globales ---
+        total_usuarios = UsuarioORM.objects.count()
+        por_rol = {}
+        for r in ['Docente', 'Estudiante', 'Padre', 'Coordinador', 'Rector', 'AdminTI']:
+            cnt = UsuarioORM.objects.filter(rol=r).count()
+            if cnt > 0:
+                por_rol[r] = cnt
+
+        alertas_qs = AlertaORM.objects.all()
+        alertas_total = alertas_qs.count()
+        alertas_por_estado = {}
+        for e in ['activa', 'en_seguimiento', 'remitida', 'validada', 'cerrada']:
+            cnt = alertas_qs.filter(estado=e).count()
+            if cnt > 0:
+                alertas_por_estado[e] = cnt
+
+        # --- Usuarios por sede ---
+        sede_rows = (
+            UsuarioORM.objects
+            .exclude(sede_id__isnull=True)
+            .values('sede_id', 'rol')
+            .annotate(count=Count('id'))
+        )
+        sede_map: dict = {}
+        sede_last = {}
+        for row in sede_rows:
+            sid = row['sede_id']
+            if sid not in sede_map:
+                sede_map[sid] = {'sede_id': sid}
+            sede_map[sid][row['rol'].lower()] = row['count']
+            if sid not in sede_last:
+                sede_last[sid] = UsuarioORM.objects.filter(sede_id=sid).order_by('-last_login').values_list('last_login', flat=True).first()
+
+        usuarios_por_sede = []
+        for sid in sorted(sede_map.keys()):
+            entry = sede_map[sid]
+            entry['nombre'] = f"Sede #{sid}"
+            entry['ultima_actividad'] = sede_last.get(sid)
+            usuarios_por_sede.append(entry)
+
+        # --- Logs de auditoría ---
+        logs_qs = LogAuditoriaORM.objects.order_by('-timestamp')[:50]
+        logs_auditoria = []
+        for log in logs_qs:
+            logs_auditoria.append({
+                'id': log.id,
+                'actor_correo': log.actor_correo,
+                'evento': log.evento,
+                'detalle': log.detalle,
+                'timestamp': log.timestamp,
+            })
+
+        # --- Estado del sistema ---
+        alertas_activas_global = alertas_qs.filter(estado__in=['activa', 'en_seguimiento']).count()
+        hace_24h = ahora - timedelta(hours=24)
+        escalamientos_24h = LogAuditoriaORM.objects.filter(
+            evento='ALERTA_ESCALADA', timestamp__gte=hace_24h
+        ).count()
+        ultimo_escalamiento = LogAuditoriaORM.objects.filter(
+            evento='ALERTA_ESCALADA'
+        ).order_by('-timestamp').values_list('timestamp', flat=True).first()
+
+        total_carga_masiva = ImportacionLogORM.objects.filter(tipo='carga_masiva').count()
+        total_delta = ImportacionLogORM.objects.filter(tipo='delta_csv').count()
+
+        estado_sistema = {
+            'alertas_activas_global': alertas_activas_global,
+            'escalamientos_ultimas_24h': escalamientos_24h,
+            'ultimo_escalamiento': ultimo_escalamiento,
+            'total_importaciones_carga_masiva': total_carga_masiva,
+            'total_importaciones_delta': total_delta,
+        }
+
+        # --- Revocaciones recientes ---
+        revocaciones_qs = VinculoPadreEstudianteORM.objects.filter(
+            activo=False, revocado_en__isnull=False
+        ).order_by('-revocado_en')[:20]
+
+        rev_padre_ids = set(revocaciones_qs.values_list('padre_id', flat=True))
+        rev_est_ids = set(revocaciones_qs.values_list('estudiante_id', flat=True))
+        padres_map = _build_nombre_map(rev_padre_ids)
+        ests_map = _build_nombre_map(rev_est_ids)
+
+        revocaciones_recientes = []
+        for r in revocaciones_qs:
+            revocaciones_recientes.append({
+                'padre_id': r.padre_id,
+                'padre_nombre': padres_map.get(r.padre_id, f'#{r.padre_id}'),
+                'estudiante_id': r.estudiante_id,
+                'estudiante_nombre': ests_map.get(r.estudiante_id, f'#{r.estudiante_id}'),
+                'razon': r.razon_revocacion or '',
+                'revocado_en': r.revocado_en,
+            })
+
+        return Response({
+            'totales_globales': {
+                'total_usuarios': total_usuarios,
+                'por_rol': por_rol,
+                'alertas_total': alertas_total,
+                'alertas_por_estado': alertas_por_estado,
+            },
+            'usuarios_por_sede': usuarios_por_sede,
+            'logs_auditoria': logs_auditoria,
+            'estado_sistema': estado_sistema,
+            'revocaciones_recientes': revocaciones_recientes,
+        })

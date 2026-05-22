@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 — Dashboard Admin TI{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+:root {
+  --bg-deep: #0a0e14;
+  --bg-panel: #111827;
+  --bg-card: #1a1f2e;
+  --bg-hover: #232a3b;
+  --border-panel: #2a3346;
+  --green-term: #00ff88;
+  --green-dim: #00cc66;
+  --green-subtle: rgba(0, 255, 136, 0.08);
+  --amber: #ffb700;
+  --amber-subtle: rgba(255, 183, 0, 0.1);
+  --rose: #ff3355;
+  --rose-subtle: rgba(255, 51, 85, 0.1);
+  --cyan: #00ccff;
+  --cyan-subtle: rgba(0, 204, 255, 0.08);
+  --text-primary: #e8edf2;
+  --text-secondary: #8892a4;
+  --text-dim: #4a5568;
+}
+
+* { box-sizing: border-box; }
+
+body { background: var(--bg-deep); }
+
+/* Stats bar */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-panel);
+  border-radius: 4px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.stat-card:hover {
+  border-color: var(--green-term);
+  transform: translateY(-1px);
+}
+
+.stat-card .stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--green-term);
+  letter-spacing: -0.02em;
+}
+
+.stat-card .stat-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+
+.stat-card .stat-sub {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+
+/* Widget grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
+
+.widget-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-panel);
+  border-radius: 4px;
+  overflow: hidden;
+  opacity: 0;
+  animation: widgetEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes widgetEnter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.widget-card:nth-child(1) { animation-delay: 0.03s; }
+.widget-card:nth-child(2) { animation-delay: 0.06s; }
+.widget-card:nth-child(3) { animation-delay: 0.09s; }
+.widget-card:nth-child(4) { animation-delay: 0.12s; }
+.widget-card:nth-child(5) { animation-delay: 0.15s; }
+
+.widget-card.full-width { grid-column: 1 / -1; }
+@media (max-width: 1100px) {
+  .widget-card.full-width { grid-column: 1; }
+}
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-panel);
+  background: var(--bg-panel);
+}
+
+.widget-header h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.widget-header .widget-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 500;
+  background: rgba(0, 255, 136, 0.1);
+  color: var(--green-term);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+}
+
+.widget-body {
+  padding: 2px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.widget-body::-webkit-scrollbar { width: 4px; }
+.widget-body::-webkit-scrollbar-thumb { background: var(--border-panel); border-radius: 2px; }
+
+/* Sede table */
+.sede-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sede-table th {
+  text-align: left;
+  padding: 10px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border-panel);
+  background: var(--bg-panel);
+}
+
+.sede-table td {
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(42, 51, 70, 0.5);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.sede-table td:first-child {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.sede-table .count-cell {
+  color: var(--green-term);
+  font-weight: 500;
+}
+
+.sede-table tr:last-child td { border-bottom: none; }
+
+/* Log items */
+.log-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(42, 51, 70, 0.3);
+  transition: background 0.1s;
+}
+.log-item:hover { background: var(--bg-hover); }
+.log-item:last-child { border-bottom: none; }
+
+.log-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.log-dot.docente { background: var(--green-term); }
+.log-dot.alerta { background: var(--amber); }
+.log-dot.vinculo { background: var(--cyan); }
+.log-dot.default { background: var(--text-dim); }
+
+.log-body { flex: 1; min-width: 0; }
+.log-body .log-event {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--green-term);
+}
+.log-body .log-actor {
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  margin-top: 1px;
+  font-family: 'DM Sans', sans-serif;
+}
+.log-body .log-actor .log-correo {
+  color: var(--text-secondary);
+}
+
+.log-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* System metrics grid */
+.sys-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 14px 18px;
+}
+
+.sys-metric {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: 4px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sys-metric .sys-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sys-metric .sys-label {
+  font-size: 0.6rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.sys-metric.sys-ok .sys-value { color: var(--green-term); }
+.sys-metric.sys-warn .sys-value { color: var(--amber); }
+
+/* Revocacion items */
+.rev-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(42, 51, 70, 0.3);
+  transition: background 0.1s;
+}
+.rev-item:hover { background: var(--bg-hover); }
+.rev-item:last-child { border-bottom: none; }
+
+.rev-indicator {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex-shrink: 0;
+}
+
+.rev-body { flex: 1; min-width: 0; }
+.rev-body .rev-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.rev-body .rev-meta {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+.rev-body .rev-razon {
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+  font-style: italic;
+}
+.rev-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Action buttons */
+.actions-wrap {
+  padding: 14px 20px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-panel);
+  border-radius: 3px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.btn-action:hover {
+  border-color: var(--green-term);
+  color: var(--green-term);
+  background: var(--green-subtle);
+}
+
+/* Empty states */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 18px;
+  gap: 6px;
+  color: var(--text-dim);
+}
+
+.empty-state .material-symbols-outlined { font-size: 28px; }
+.empty-state p { font-size: 0.7rem; margin: 0; font-family: 'DM Sans', sans-serif; }
+
+@media (max-width: 768px) {
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .dashboard-grid { gap: 12px; }
+  .widget-card { animation-delay: 0s !important; }
+  .sys-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block body_class %}bg-background{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto" id="mainContent">
+    {% include "components/header.html" with page_title="Dashboard Admin" page_subtitle="P-07 · Panel de operaciones — Administraci&oacute;n TI" %}
+
+    <div class="p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <div id="loadingContainer" class="flex flex-col items-center justify-center py-24 gap-4" style="color:var(--text-dim)">
+        <span class="material-symbols-outlined text-[48px]" style="color:var(--green-term)">terminal</span>
+        <p class="text-sm font-medium" style="font-family:'JetBrains Mono',monospace">Cargando dashboard...</p>
+      </div>
+
+      <div id="errorContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3" style="color:var(--rose)">
+        <span class="material-symbols-outlined text-[48px]">error_outline</span>
+        <p class="text-sm font-medium" id="errorMessage">No se pudo cargar el dashboard.</p>
+        <button id="retryBtn" class="mt-2 px-5 py-2" style="border:1px solid var(--border-panel);border-radius:3px;background:var(--bg-card);color:var(--text-secondary);font-size:0.7rem;font-family:'DM Sans',sans-serif;cursor:pointer">Reintentar</button>
+      </div>
+
+      <div id="emptyContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3" style="color:var(--text-dim)">
+        <span class="material-symbols-outlined text-[48px]">dns</span>
+        <p class="text-sm font-medium">Sin datos del sistema.</p>
+      </div>
+
+      <div id="contentContainer" class="hidden space-y-6">
+
+        <div class="stats-bar" id="statsBar"></div>
+
+        <div class="dashboard-grid" id="dashboardGrid">
+
+          <div class="widget-card" id="widgetSedes">
+            <div class="widget-header">
+              <h3>Usuarios por sede</h3>
+              <span class="widget-badge" id="badgeSedes">0</span>
+            </div>
+            <div class="widget-body" id="sedesBody"></div>
+          </div>
+
+          <div class="widget-card" id="widgetLogs">
+            <div class="widget-header">
+              <h3>Logs de auditor&iacute;a</h3>
+              <span class="widget-badge" id="badgeLogs">0</span>
+            </div>
+            <div class="widget-body" id="logsList"></div>
+          </div>
+
+          <div class="widget-card" id="widgetSistema">
+            <div class="widget-header">
+              <h3>Estado del sistema</h3>
+            </div>
+            <div class="sys-grid" id="sistemaBody"></div>
+          </div>
+
+          <div class="widget-card" id="widgetRevocaciones">
+            <div class="widget-header">
+              <h3>Revocaciones recientes</h3>
+              <span class="widget-badge" id="badgeRevocaciones">0</span>
+            </div>
+            <div class="widget-body" id="revocacionesList"></div>
+          </div>
+
+          <div class="widget-card full-width" id="widgetAcciones">
+            <div class="widget-header">
+              <h3>Acciones r&aacute;pidas</h3>
+            </div>
+            <div class="actions-wrap" id="accionesBody">
+              <a href="/admin/usuarios/" class="btn-action">
+                <span class="material-symbols-outlined" style="font-size:16px">person_add</span>
+                Registrar Docente
+              </a>
+              <a href="/admin/generar-otp/" class="btn-action">
+                <span class="material-symbols-outlined" style="font-size:16px">vpn_key</span>
+                Generar OTP
+              </a>
+              <a href="{% url 'admin-carga-delta' %}" class="btn-action">
+                <span class="material-symbols-outlined" style="font-size:16px">upload_file</span>
+                Importar Datos
+              </a>
+              <a href="{% url 'admin-vinculos-padres' %}" class="btn-action">
+                <span class="material-symbols-outlined" style="font-size:16px">family_restroom</span>
+                V&iacute;nculos Padres
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/admin_dashboard.js' %}"></script>
+{% endblock %}

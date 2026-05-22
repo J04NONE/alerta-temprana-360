@@ -1,10 +1,6 @@
 (function (window) {
   function byId(id) { return document.getElementById(id); }
 
-  function delay(ms) {
-    return new Promise(function (resolve) { setTimeout(resolve, ms); });
-  }
-
   function parseJsonScript(id) {
     var el = byId(id);
     if (!el) return null;
@@ -125,15 +121,7 @@
 
   var provider = {
     load: function (params) {
-      var mode = params.mockCase || "real";
-      if (mode === "timeout") {
-        return delay(1200).then(function () { throw { code: "timeout" }; });
-      }
-      if (mode === "400" || mode === "401" || mode === "403" || mode === "404" || mode === "500") {
-        return Promise.reject({ code: Number(mode) });
-      }
       return loadReal(params).then(function (vm) {
-        if (mode === "empty") return { empty: true };
         return vm;
       });
     },
@@ -252,18 +240,11 @@
     var roleNivel = normalizeRole(payload);
     var profile = parseJsonScript(config.studentProfileDataId);
 
-    if ((!payload || roleNivel === "OTHER") && config.demoRole) roleNivel = config.demoRole;
-
     provider.load({
       studentId: config.studentId,
       roleNivel: roleNivel,
-      profile: profile,
-      mockCase: config.mockCase
+      profile: profile
     }).then(function (vm) {
-      if (vm.empty) {
-        container.innerHTML = '<div class="bg-white border border-gray-200 rounded-sm p-6 text-gray-600 text-sm">Sin historial disponible para este estudiante.</div>';
-        return;
-      }
       config.vm = vm;
       if (roleNivel === "N1") renderParent(container, vm);
       else renderFull(container, vm);
