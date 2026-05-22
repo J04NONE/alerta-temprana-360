@@ -16,6 +16,18 @@ from at360.adapters.db.datos.importacion_log_db import ImportacionLogRepositorio
 class LoginView(TemplateView):
     template_name = 'registration/login.html'
 
+    # Si el POST llega aqui es porque el handler JS no intercepto el submit
+    # (JS roto, CSP bloqueando inline script, autofill antes de cargar JS, etc.).
+    # En vez de 405, re-renderizamos el login con un mensaje accionable.
+    def post(self, request, *args, **kwargs):
+        context = self.get_context_data(**kwargs)
+        context['js_required_error'] = (
+            'No se pudo procesar el inicio de sesion. '
+            'Habilita JavaScript y recarga la pagina (o desactiva las extensiones '
+            'que puedan estar bloqueando scripts).'
+        )
+        return self.render_to_response(context, status=400)
+
 
 class NotFoundView(TemplateView):
     template_name = '404.html'

@@ -4,6 +4,7 @@ from datetime import datetime
 
 MODULOS_VALIDOS = {'MOD-01', 'MOD-02', 'MOD-03', 'MOD-04', 'MOD-05', 'MOD-06'}
 ESTADOS_VALIDOS  = {'activa', 'en_seguimiento', 'remitida', 'cerrada', 'validada'}
+ESTADOS_VALIDOS = {'activa', 'en_seguimiento', 'remitida', 'cerrada', 'validada'}
 NIVELES_RIESGO  = {'critico', 'alto', 'medio'}
 ESTADOS_NNA_VALIDOS = {'estable', 'alterado', 'riesgo_inminente'}
 
@@ -21,5 +22,6 @@ class Alerta:
     estado_nna:          str | None = None        # 'estable', 'alterado', 'riesgo_inminente'
     testigos_evidencias: str | None = None
     registro_acciones:   str | None = None
-    timestamp:           datetime | None = None
-    checklist_sed:       dict | None = None
+    timestamp:              datetime | None = None
+    checklist_sed:          dict | None = None
+    ultimo_seguimiento_en:  datetime | None = None

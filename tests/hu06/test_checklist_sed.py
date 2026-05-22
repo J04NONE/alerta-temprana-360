@@ -64,6 +64,8 @@ class AlertaRepoEnMemoria(IAlertaRepository):
         orden = {'critico': 0, 'alto': 1, 'medio': 2, 'bajo': 3}
         return sorted(activas, key=lambda a: orden.get(a.nivel_riesgo, 99))
 
+    def actualizar_ultimo_seguimiento(self, alerta_id, timestamp): pass
+
     def actualizar_estado(self, alerta_id: int, nuevo_estado: str) -> Alerta:
         self._alertas = [
             Alerta(
