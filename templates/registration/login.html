@@ -83,11 +83,23 @@
 <script src="{% static 'js/core/at360-core.js' %}"></script>
 <script nonce="{{csp_nonce}}">
 (function() {
+  function getDashboardPath(payload) {
+    if (!payload) return '{% url "login" %}';
+    var rol = payload.rol || '';
+    var nivel = Number(payload.nivel_acceso || 0);
+    if (rol === 'Docente' || nivel === 2) return '{% url "docente-dashboard" %}';
+    if (rol === 'Coordinador' || rol === 'Rector' || rol === 'AdminTI' || nivel >= 3) {
+      return '{% url "coordinador-dashboard" %}';
+    }
+    return '{% url "login" %}';
+  }
+
   var token = AT360.auth.getAccessToken();
   if (token) {
     var payload = AT360.auth.parseJwtPayload(token);
-    if (payload && payload.nivel_acceso >= 2) {
-      window.location.replace('{% url "alert-registration" %}');
+    var dashboardPath = getDashboardPath(payload);
+    if (dashboardPath !== '{% url "login" %}' && window.location.pathname !== dashboardPath) {
+      window.location.replace(dashboardPath);
       return;
     }
   }
@@ -123,7 +135,8 @@
     .then(function(res) {
       if (res.status === 200) {
         AT360.auth.setTokens(res.data.access, res.data.refresh);
-        window.location.href = '{% url "alert-registration" %}';
+        var payload = AT360.auth.parseJwtPayload(res.data.access);
+        window.location.href = getDashboardPath(payload);
       } else {
         var msg = res.data.detail || 'Credenciales inválidas. Verifique su correo y contraseña.';
         if (res.status === 401) msg = 'Credenciales inválidas. Verifique su correo y contraseña.';
