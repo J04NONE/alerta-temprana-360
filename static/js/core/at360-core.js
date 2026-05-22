@@ -97,6 +97,10 @@
     var cfg = options || {};
     var headers = cfg.headers || {};
 
+    if (cfg.body && !headers["Content-Type"] && !headers["content-type"]) {
+      headers["Content-Type"] = "application/json";
+    }
+
     if (cfg.authRequired) {
       var token = AT360.auth.getAccessToken();
       if (token && !headers.Authorization) headers.Authorization = "Bearer " + token;

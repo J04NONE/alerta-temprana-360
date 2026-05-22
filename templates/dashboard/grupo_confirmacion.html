@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 — Mis Cursos{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+.semaforo-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.semaforo-dot.verde { background: #16a34a; box-shadow: 0 0 0 4px rgba(22,163,74,0.15); }
+.semaforo-dot.amarillo { background: #f97316; box-shadow: 0 0 0 4px rgba(249,115,22,0.15); }
+.semaforo-dot.rojo { background: #dc2626; box-shadow: 0 0 0 4px rgba(220,38,38,0.15); }
+
+.grupo-card {
+  opacity: 0;
+  animation: fadeInUp 0.5s ease forwards;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.grupo-card:nth-child(1) { animation-delay: 0.05s; }
+.grupo-card:nth-child(2) { animation-delay: 0.10s; }
+.grupo-card:nth-child(3) { animation-delay: 0.15s; }
+.grupo-card:nth-child(4) { animation-delay: 0.20s; }
+.grupo-card:nth-child(5) { animation-delay: 0.25s; }
+.grupo-card:nth-child(6) { animation-delay: 0.30s; }
+.grupo-card:nth-child(7) { animation-delay: 0.35s; }
+.grupo-card:nth-child(8) { animation-delay: 0.40s; }
+.grupo-card:nth-child(9) { animation-delay: 0.45s; }
+.grupo-card:nth-child(10) { animation-delay: 0.50s; }
+.grupo-card:nth-child(11) { animation-delay: 0.55s; }
+.grupo-card:nth-child(12) { animation-delay: 0.60s; }
+
+.semaforo-label {
+  font-family: "DM Serif Display", serif;
+  font-style: italic;
+}
+
+.btn-remover {
+  transition: all 0.2s ease;
+}
+.btn-remover:hover {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.modal-bg {
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+}
+</style>
+{% endblock %}
+
+{% block body_class %}bg-background{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto" id="mainContent">
+    {% include "components/header.html" with page_title="Mis Cursos" page_subtitle="HU-03 · Confirmación de vigencia de grupo" %}
+
+    <div class="p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <div id="loadingContainer" class="flex flex-col items-center justify-center py-24 gap-4 text-gray-400">
+        <span class="material-symbols-outlined text-[48px] animate-spin">sync</span>
+        <p class="text-sm font-medium">Cargando grupo...</p>
+      </div>
+
+      <div id="errorContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3 text-risk-high">
+        <span class="material-symbols-outlined text-[48px]">error_outline</span>
+        <p class="text-sm font-medium" id="errorMessage">No se pudo cargar el grupo.</p>
+        <button id="retryBtn" class="mt-2 px-5 py-2 border border-gray-200 rounded-sm text-sm text-gray-600 hover:bg-gray-50 transition-colors">Reintentar</button>
+      </div>
+
+      <div id="emptyContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
+        <span class="material-symbols-outlined text-[48px]">group_off</span>
+        <p class="text-sm font-medium">No tienes estudiantes asignados actualmente.</p>
+      </div>
+
+      <div id="grupoContent" class="hidden space-y-6">
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-on-surface tracking-tight">Estudiantes activos</h2>
+            <p class="text-sm text-gray-500 mt-0.5">Lista de estudiantes bajo tu responsabilidad</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="semaforoResumen" class="flex items-center gap-3 text-xs text-gray-500 bg-white px-4 py-2 rounded-sm border border-gray-200">
+              <span class="flex items-center gap-1.5"><span class="semaforo-dot verde"></span><span id="countVerde">0</span></span>
+              <span class="flex items-center gap-1.5"><span class="semaforo-dot amarillo"></span><span id="countAmarillo">0</span></span>
+              <span class="flex items-center gap-1.5"><span class="semaforo-dot rojo"></span><span id="countRojo">0</span></span>
+            </div>
+            <button id="btnConfirmar"
+                    class="h-11 px-6 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-85 transition-all flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+              Confirmar Grupo
+            </button>
+          </div>
+        </div>
+
+        <div id="grupoTable" class="bg-white rounded-sm shadow-sm border border-gray-200 overflow-hidden"></div>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div id="removerModal" class="hidden fixed inset-0 z-50 modal-bg flex items-center justify-center p-4">
+  <div class="bg-white rounded-sm shadow-2xl max-w-md w-full p-6 space-y-4">
+    <div class="flex items-start gap-3">
+      <span class="material-symbols-outlined text-risk-high text-[28px] shrink-0">warning</span>
+      <div>
+        <h3 class="text-lg font-bold text-on-surface" id="modalTitle">Remover estudiante</h3>
+        <p class="text-sm text-gray-500 mt-1" id="modalBody">¿Estás seguro de remover a este estudiante de tu grupo?</p>
+      </div>
+    </div>
+    <div id="modalAlertas" class="hidden text-xs text-risk-high bg-red-50 border border-red-200 rounded-sm px-3 py-2"></div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button id="modalCancelar" class="px-5 py-2.5 border border-gray-200 rounded-sm text-sm text-gray-600 hover:bg-gray-50 transition-colors">Cancelar</button>
+      <button id="modalConfirmar" class="px-5 py-2.5 bg-risk-high text-white rounded-sm text-sm font-semibold hover:opacity-90 transition-all flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-[16px]">person_remove</span>
+        Remover
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/grupo_confirmacion.js' %}"></script>
+{% endblock %}

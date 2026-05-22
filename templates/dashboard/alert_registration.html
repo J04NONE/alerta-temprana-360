@@ -94,6 +94,25 @@
                 </div>
               </div>
 
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-primary uppercase tracking-wider" for="modoIncidente">
+                    Modo del Incidente <span class="text-risk-high">*</span>
+                  </label>
+                  <input id="modoIncidente" name="modo_incidente"
+                         class="w-full h-11 px-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300"
+                         placeholder="Ej: Verbal, fÃ­sico, virtual">
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-xs font-bold text-primary uppercase tracking-wider" for="lugarIncidente">
+                    Lugar del Incidente <span class="text-risk-high">*</span>
+                  </label>
+                  <input id="lugarIncidente" name="lugar_incidente"
+                         class="w-full h-11 px-4 border border-gray-200 rounded-sm text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-all placeholder:text-gray-300"
+                         placeholder="Ej: SalÃ³n 201, patio central">
+                </div>
+              </div>
+
               <div class="space-y-1.5">
                 <label class="text-xs font-bold text-primary uppercase tracking-wider">
                   Estado Emocional del Estudiante <span class="text-risk-high">*</span>
@@ -174,7 +193,7 @@
                 <span class="material-symbols-outlined text-[18px]">close</span>
                 Cancelar
               </a>
-              <button type="submit" id="saveBtn" class="h-11 px-8 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="submit" id="saveBtn" disabled class="h-11 px-8 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                 <span class="material-symbols-outlined text-[18px]">save</span>
                 <span id="saveBtnText">Guardar Alerta</span>
                 <span id="saveSpinner" class="hidden">
@@ -382,6 +401,32 @@
     });
   }
 
+  function areTiempoModoLugarComplete() {
+    var tiempo = (document.getElementById("fechaDeteccion").value || "").trim();
+    var modo = (document.getElementById("modoIncidente").value || "").trim();
+    var lugar = (document.getElementById("lugarIncidente").value || "").trim();
+    return Boolean(tiempo && modo && lugar);
+  }
+
+  function updateSaveButtonState() {
+    var btn = document.getElementById("saveBtn");
+    if (!btn) return;
+    var ready = areTiempoModoLugarComplete();
+    btn.disabled = !ready;
+    btn.title = ready ? "" : "Complete tiempo, modo y lugar para habilitar guardado.";
+  }
+
+  function initTiempoModoLugarWatcher() {
+    ["fechaDeteccion", "modoIncidente", "lugarIncidente"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", updateSaveButtonState);
+      el.addEventListener("change", updateSaveButtonState);
+      el.addEventListener("blur", updateSaveButtonState);
+    });
+    updateSaveButtonState();
+  }
+
   function createAlert(payload, tokenOverride) {
     var token = tokenOverride || getAuthToken();
     var headers = { "Content-Type": "application/json" };
@@ -417,19 +462,31 @@
     var studentId = document.getElementById("studentId").value;
     var modulo = document.getElementById("moduloSED").value;
     var fecha = document.getElementById("fechaDeteccion").value;
+    var modo = document.getElementById("modoIncidente").value.trim();
+    var lugar = document.getElementById("lugarIncidente").value.trim();
     var emocion = document.getElementById("estadoEmocional").value;
     var descripcion = document.getElementById("descripcion").value.trim();
 
     if (!studentId) return showMessage("Debe seleccionar un estudiante afectado.", "warning");
     if (!modulo) return showMessage("Debe seleccionar un módulo SED relacionado.", "warning");
-    if (!fecha) return showMessage("Debe indicar la fecha y hora de detección.", "warning");
+    if (!fecha) return showMessage("Debe indicar el tiempo del incidente.", "warning");
+    if (!modo) return showMessage("Debe indicar el modo del incidente.", "warning");
+    if (!lugar) return showMessage("Debe indicar el lugar del incidente.", "warning");
     if (!emocion) return showMessage("Debe seleccionar el estado emocional del estudiante.", "warning");
     if (!descripcion) return showMessage("La descripción de los hechos es obligatoria para registrar la alerta.", "warning");
+
+    var descripcionFinal = [
+      "Tiempo: " + fecha,
+      "Modo: " + modo,
+      "Lugar: " + lugar,
+      "",
+      descripcion
+    ].join("\n");
 
     var payload = {
       estudiante_id: parseInt(studentId, 10),
       modulo: modulo,
-      descripcion: descripcion
+      descripcion: descripcionFinal
     };
 
     var btn = document.getElementById("saveBtn");
@@ -490,6 +547,7 @@
     initEmocionBtns();
     initCharCounter();
     initOpcionalToggle();
+    initTiempoModoLugarWatcher();
     document.getElementById("alertForm").addEventListener("submit", handleSubmit);
 
     loadStudentsFromApi().then(function (apiStudents) {

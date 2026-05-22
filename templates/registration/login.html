@@ -58,7 +58,7 @@
         <input class="w-4 h-4 rounded-sm border-gray-300 text-primary focus:ring-primary cursor-pointer" name="remember" type="checkbox">
         <span class="text-sm text-gray-600">Recordarme</span>
       </label>
-      <a class="text-sm font-medium text-primary hover:underline" href="#">¿Olvidó su contraseña?</a>
+      <a class="text-sm font-medium text-primary hover:underline" href="{% url 'password-reset' %}">¿Olvidó su contraseña?</a>
     </div>
 
     <button id="loginBtn" class="w-full h-11 mt-4 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" type="submit">
