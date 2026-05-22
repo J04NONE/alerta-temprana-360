@@ -110,3 +110,13 @@ class RechazarTraspasoView(APIView):
             return Response({'detail': str(e)}, status=status.HTTP_404_NOT_FOUND)
 
         return Response(_traspaso_to_dict(traspaso), status=status.HTTP_200_OK)
+
+
+class EnviadosView(APIView):
+    """GET /api/v1/traspasos/enviados/ — Traspasos donde el usuario es docente origen."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        actor = resolve_domain_user(request.user)
+        traspasos = TraspasoRepositorioDB().listar_por_docente_origen(actor.id)
+        return Response([_traspaso_to_dict(t) for t in traspasos], status=status.HTTP_200_OK)

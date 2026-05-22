@@ -230,6 +230,10 @@ class GrupoConfirmacionView(TemplateView):
     template_name = 'dashboard/grupo_confirmacion.html'
 
 
+class TraspasoView(TemplateView):
+    template_name = 'dashboard/traspaso.html'
+
+
 class ParentLinksManagementView(TemplateView):
     template_name = 'dashboard/parent_links_management.html'
 
