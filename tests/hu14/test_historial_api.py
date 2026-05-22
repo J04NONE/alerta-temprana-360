@@ -6,10 +6,13 @@ Cubren los tres escenarios Gherkin de Taiga: Coordinador, PDF (parcial) y Padre.
 from django.test import TestCase
 from rest_framework.test import APIClient
 
+from datetime import timedelta
+
 from at360.adapters.db.usuarios.models import UsuarioORM, LogAuditoriaORM
 from at360.adapters.db.alertas.models import AlertaORM
 from at360.adapters.db.seguimientos.models import SeguimientoORM
 from at360.adapters.db.vinculos.models import VinculoPadreEstudianteORM
+from at360.adapters.db.grupos.models import GrupoAsignacionORM
 from django.utils import timezone
 
 
@@ -99,6 +102,15 @@ class TestHU14HistorialDocente(TestCase):
             password='Otro1234!', rol='Docente', nivel_acceso=2, sede_id=1,
         )
 
+        # Grupo vigente para que self.docente tenga semáforo verde (T-03.2)
+        ahora = timezone.now()
+        GrupoAsignacionORM.objects.create(
+            docente_id=self.docente.pk, estudiante_id=ESTUDIANTE_ID,
+            nombre_estudiante='Test',
+            confirmado_en=ahora, vigente_hasta=ahora + timedelta(days=15),
+            activo=True, novedad_pendiente=False,
+        )
+
         self.alerta_propia = AlertaORM.objects.create(
             modulo='MOD-02', estado='activa', nivel_riesgo='medio',
             descripcion='Accidente en educación física.',
@@ -124,11 +136,41 @@ class TestHU14HistorialDocente(TestCase):
         self.assertEqual(alertas[0]['id'], self.alerta_propia.pk)
 
     def test_docente_ve_descripcion_y_seguimientos(self):
+        """
+        Con semáforo verde (confirmación vigente), ve detalles completos.
+        """
         self.client.force_authenticate(user=self.docente)
         response = self.client.get(URL)
         alerta = response.json()['alertas'][0]
         self.assertIn('descripcion', alerta)
         self.assertIn('seguimientos', alerta)
+
+    def test_docente_sin_confirmacion_no_ve_descripcion_ni_seguimientos(self):
+        """
+        T-03.2: Con semáforo rojo (sin confirmación vigente), solo ve datos básicos.
+        """
+        docente_sin_grupo = UsuarioORM.objects.create_user(
+            username='doc2@ied.co', email='doc2@ied.co',
+            password='Doc1234!', rol='Docente', nivel_acceso=2, sede_id=1,
+        )
+        AlertaORM.objects.create(
+            modulo='MOD-05', estado='activa', nivel_riesgo='medio',
+            descripcion='Descripcion sensible que NO debe ver sin confirmar.',
+            estudiante_id=ESTUDIANTE_ID, docente_id=docente_sin_grupo.pk,
+        )
+        self.client.force_authenticate(user=docente_sin_grupo)
+
+        response = self.client.get(URL)
+
+        self.assertEqual(response.status_code, 200)
+        alerta = response.json()['alertas'][0]
+        self.assertNotIn('descripcion', alerta)
+        self.assertNotIn('seguimientos', alerta)
+        self.assertNotIn('docente_id', alerta)
+        # Datos básicos visibles
+        self.assertIn('modulo', alerta)
+        self.assertIn('estado', alerta)
+        self.assertIn('nivel_riesgo', alerta)
 
 
 class TestHU14HistorialPadre(TestCase):

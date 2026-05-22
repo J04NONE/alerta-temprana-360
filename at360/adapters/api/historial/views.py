@@ -44,15 +44,22 @@ class HistorialEstudianteView(APIView):
             data = AlertaHistorialRestringidoSerializer(alertas_qs, many=True).data
 
         elif actor.rol == RolUsuario.DOCENTE:
+            from at360.adapters.db.grupos.grupo_db import GrupoRepositorioDB
+            tiene_acceso = GrupoRepositorioDB().tiene_confirmacion_vigente(actor.id)
+
             alertas_qs = AlertaORM.objects.filter(
                 estudiante_id=estudiante_id,
                 docente_id=actor.id,
             ).order_by('-timestamp')
-            alerta_ids = list(alertas_qs.values_list('id', flat=True))
-            seguimientos_map = _build_seguimientos_map(alerta_ids)
-            data = AlertaHistorialCompletoSerializer(
-                alertas_qs, many=True, context={'seguimientos_map': seguimientos_map}
-            ).data
+
+            if tiene_acceso:
+                alerta_ids = list(alertas_qs.values_list('id', flat=True))
+                seguimientos_map = _build_seguimientos_map(alerta_ids)
+                data = AlertaHistorialCompletoSerializer(
+                    alertas_qs, many=True, context={'seguimientos_map': seguimientos_map}
+                ).data
+            else:
+                data = AlertaHistorialRestringidoSerializer(alertas_qs, many=True).data
 
         elif actor.rol in (RolUsuario.COORDINADOR, RolUsuario.RECTOR, RolUsuario.ADMIN_TI):
             alertas_qs = AlertaORM.objects.filter(
