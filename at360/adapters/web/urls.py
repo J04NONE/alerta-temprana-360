@@ -21,6 +21,7 @@ from .views import (
     CoordinadorDashboardView,
     DashboardRedirectView,
     CentroNotificacionesView,
+    AprobarAlertaView,
 )
 
 urlpatterns = [
@@ -34,6 +35,7 @@ urlpatterns = [
     path('alertas/registrar/', AlertRegistrationView.as_view(), name='alert-registration'),
     path('alertas/<int:alerta_id>/', AlertDetailView.as_view(), name='alert-detail'),
     path('alertas/<int:alerta_id>/seguimientos/', AlertFollowUpView.as_view(), name='alert-followup'),
+    path('alertas/<int:alerta_id>/aprobar/', AprobarAlertaView.as_view(), name='aprobar-alerta'),
     path('vinculos/padres/', ParentLinksManagementView.as_view(), name='parent-links-management'),
     path('estudiantes/', EstudiantesListView.as_view(), name='lista-estudiantes'),
     path('estudiantes/<int:student_id>/', PerfilEstudianteView.as_view(), name='perfil-estudiante'),

@@ -348,6 +348,97 @@ class CoordinadorDashboardView(TemplateView):
     template_name = 'dashboard/coordinador_dashboard.html'
 
 
+class AprobarAlertaView(TemplateView):
+    template_name = 'dashboard/aprobar_alerta.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        from at360.adapters.api.auth.resolvers import resolve_domain_user
+        from at360.domain.usuario import NivelAcceso
+        from django.shortcuts import redirect
+
+        usuario = resolve_domain_user(request.user)
+        if usuario is None:
+            return redirect('login')
+        if usuario.nivel_acceso < NivelAcceso.COORDINADOR:
+            return redirect('alert-detail', alerta_id=kwargs.get('alerta_id'))
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        alerta_id = kwargs.get('alerta_id')
+        context['alerta_id'] = alerta_id
+
+        try:
+            alerta = AlertaORM.objects.get(id=alerta_id)
+        except AlertaORM.DoesNotExist:
+            raise Http404(f'Alerta {alerta_id} no encontrada.')
+
+        estudiante = UsuarioORM.objects.filter(id=alerta.estudiante_id).values(
+            'first_name', 'last_name'
+        ).first()
+        estudiante_nombre = f"Estudiante #{alerta.estudiante_id}"
+        if estudiante:
+            estudiante_nombre = (
+                f"{estudiante.get('first_name') or ''} {estudiante.get('last_name') or ''}"
+            ).strip() or estudiante_nombre
+
+        cs = alerta.checklist_sed or {}
+        checklist_items = [
+            {
+                'key': 'descripcion_hechos',
+                'label': 'Descripci\u00f3n de Hechos (tiempo, modo y lugar)',
+                'completo': bool(cs.get('descripcion')),
+                'valor': cs.get('descripcion', ''),
+            },
+            {
+                'key': 'fecha_incidente',
+                'label': 'Fecha y hora del incidente',
+                'completo': bool(cs.get('fecha_incidente')),
+                'valor': cs.get('fecha_incidente', ''),
+            },
+            {
+                'key': 'estado_nna',
+                'label': 'Estado del NNA al momento',
+                'completo': bool(cs.get('estado_nna')),
+                'valor': cs.get('estado_nna', ''),
+            },
+            {
+                'key': 'registro_acciones',
+                'label': 'Registro de Acciones tomadas',
+                'completo': bool(alerta.registro_acciones),
+                'valor': alerta.registro_acciones or '',
+            },
+            {
+                'key': 'testigos_evidencias',
+                'label': 'Testigos / Evidencias',
+                'completo': True,
+                'valor': alerta.testigos_evidencias or 'No registrado',
+            },
+        ]
+        checklist_completo = all(
+            item['completo'] for item in checklist_items if item['key'] != 'testigos_evidencias'
+        )
+
+        context['alerta'] = {
+            'id': alerta.id,
+            'modulo': alerta.modulo,
+            'estado': alerta.estado,
+            'nivel_riesgo': alerta.nivel_riesgo,
+            'descripcion': alerta.descripcion,
+            'estudiante_id': alerta.estudiante_id,
+            'estudiante_nombre': estudiante_nombre,
+            'docente_id': alerta.docente_id,
+            'fecha_incidente': alerta.fecha_incidente.isoformat() if alerta.fecha_incidente else None,
+            'estado_nna': alerta.estado_nna,
+            'timestamp': alerta.timestamp.isoformat() if alerta.timestamp else None,
+        }
+        context['checklist_items'] = checklist_items
+        context['checklist_completo'] = checklist_completo
+        context['ya_validada'] = alerta.estado == 'validada'
+        context['ya_cerrada'] = alerta.estado == 'cerrada'
+        return context
+
+
 class CentroNotificacionesView(TemplateView):
     template_name = 'dashboard/centro_notificaciones.html'
 
