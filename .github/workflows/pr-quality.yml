@@ -1,0 +1,61 @@
+name: PR Quality Checks
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    name: Validacion de PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 1. Detectar marcadores de merge conflict
+        run: |
+          CONFLICT_FILES=$(grep -rn "<<<<<<<\|=======\|>>>>>>>" \
+            --include="*.py" --include="*.yml" --include="*.yaml" \
+            --include="*.html" --include="*.js" \
+            .github/ at360/ tests/ config/ templates/ static/ 2>/dev/null || true)
+          if [ -n "$CONFLICT_FILES" ]; then
+            echo "ERROR: Se encontraron marcadores de merge conflict:"
+            echo "$CONFLICT_FILES"
+            exit 1
+          fi
+          echo "OK - No hay marcadores de conflicto"
+
+      - name: 2. Verificar sintaxis Python
+        run: |
+          ERROR=0
+          find at360/ tests/ config/ scripts/ -name "*.py" -not -path "*migrations/*" | while read -r f; do
+            if ! python -c "compile(open('$f').read(), '$f', 'exec')" 2>/dev/null; then
+              echo "ERROR de sintaxis en $f"
+              python -c "compile(open('$f').read(), '$f', 'exec')" 2>&1 || true
+              ERROR=1
+            fi
+          done
+          if [ "$ERROR" -eq 1 ]; then exit 1; fi
+          echo "OK - Sintaxis Python valida"
+
+      - name: 3. Verificar CI - sin discover en domain-tests
+        run: |
+          if grep -q "unittest discover" .github/workflows/ci.yml 2>/dev/null; then
+            echo "ERROR: CI.yml contiene 'unittest discover'. Usar rutas explicitas."
+            grep -n "discover" .github/workflows/ci.yml
+            exit 1
+          fi
+          echo "OK - Sin discover en CI"
+
+      - name: 4. Verificar CI - rutas explicitas en integration-tests
+        run: |
+          BAD_ROUTES=$(grep -n "python manage.py test tests\.hu[0-9][0-9]$" .github/workflows/ci.yml 2>/dev/null || true)
+          if [ -n "$BAD_ROUTES" ]; then
+            echo "ERROR: Rutas de directorio en integration-tests:"
+            echo "$BAD_ROUTES"
+            echo "Usar tests.huXX.test_archivo_especifico en vez de tests.huXX"
+            exit 1
+          fi
+          echo "OK - Rutas explicitas en integration-tests"
