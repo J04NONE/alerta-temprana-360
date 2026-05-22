@@ -9,105 +9,49 @@
 
   <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="sidebarNav">
     {% comment %}
-    Cada item tiene:
-      - data-nivel-min: nivel minimo requerido para verlo
-      - href: ruta de navegacion
-      - icon: icono Material Symbols
-      - label: texto del item
-    El JavaScript filtra los items segun el JWT del usuario.
+      Sidebar composable por rol (refactor P-21).
+      Cada item tiene:
+        data-nivel-min: nivel minimo para visibilidad basica
+        data-group: "principal" | "complementario"
+        data-step: orden dentro del flujo principal
+        data-route-prefix / data-route-contains: deteccion de ruta activa
+        data-label: identificador unico (JS usa estos para mapear flujo)
     {% endcomment %}
 
-    <a href="{% url 'docente-dashboard' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-prefix="/dashboard/" data-label="Dashboard">
-      <span class="material-symbols-outlined text-[18px]">dashboard</span>
-      Dashboard
-    </a>
-
-    <a href="{% url 'rector-dashboard' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="4" data-route-prefix="/dashboard/rector/" data-label="Dashboard Rector">
-      <span class="material-symbols-outlined text-[18px]">account_balance</span>
-      Dashboard Rector
-    </a>
-
-    <a href="{% url 'admin-dashboard' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="5" data-route-prefix="/dashboard/admin/" data-label="Dashboard Admin">
-      <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-      Dashboard Admin
-    </a>
-
-    <div class="pt-3 pb-1" data-nivel-min="3">
-      <p class="px-3 text-[10px] text-white/40 uppercase tracking-widest font-semibold">Gestión</p>
+    <div id="sidebarPrincipalSection" class="hidden">
+      <div class="flex items-center gap-2 px-3 py-2 mb-1">
+        <span class="text-[9px] text-white/35 uppercase tracking-[0.15em] font-semibold">Flujo principal</span>
+        <span class="flex-1 h-px bg-white/10"></span>
+      </div>
+      <div id="sidebarPrincipalItems"></div>
     </div>
 
-    <a href="{% url 'teacher-management' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="4" data-icon="group" data-label="Usuarios y Roles">
-      <span class="material-symbols-outlined text-[18px]">group</span>
-      Usuarios y Roles
-    </a>
-
-    <a href="{% url 'generate-otp' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="5" data-icon="vpn_key" data-label="Generar OTP">
-      <span class="material-symbols-outlined text-[18px]">vpn_key</span>
-      Generar OTP
-    </a>
-
-    <a href="{% url 'admin-carga-delta' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-icon="upload_file" data-label="Importar Datos">
-      <span class="material-symbols-outlined text-[18px]">upload_file</span>
-      Importar Datos
-    </a>
-
-    <a href="{% url 'confirmacion-grupo' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-contains="/confirmacion/grupo/" data-label="Mis Cursos">
-      <span class="material-symbols-outlined text-[18px]">calendar_month</span>
-      Mis Cursos
-    </a>
-
-    <a href="{% url 'traspaso' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-prefix="/traspaso/" data-label="Traspaso">
-      <span class="material-symbols-outlined text-[18px]">swap_horiz</span>
-      Traspaso
-    </a>
-
-    <div class="pt-3 pb-1" data-nivel-min="2">
-      <p class="px-3 text-[10px] text-white/40 uppercase tracking-widest font-semibold">Monitoreo</p>
+    <div id="sidebarComplementarioSection" class="hidden">
+      <div class="flex items-center gap-2 px-3 py-2 mt-3 mb-1">
+        <span class="text-[9px] text-white/35 uppercase tracking-[0.15em] font-semibold">Accesos</span>
+        <span class="flex-1 h-px bg-white/10"></span>
+      </div>
+      <div id="sidebarComplementarioItems"></div>
     </div>
 
-    <a href="{% url 'alert-registration' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-icon="notification_important" data-label="Registrar Alerta">
-      <span class="material-symbols-outlined text-[18px]">notification_important</span>
-      Registrar Alerta
-    </a>
-
-    <a href="{% url 'alert-followup' alerta_id=1 %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-contains="/seguimientos/" data-label="Seguimientos">
-      <span class="material-symbols-outlined text-[18px]">event_note</span>
-      Seguimientos
-    </a>
-
-    <a href="{% url 'lista-estudiantes' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-prefix="/estudiantes/" data-label="Estudiantes">
-      <span class="material-symbols-outlined text-[18px]">group</span>
-      Estudiantes
-    </a>
-
-    <a href="{% url 'admin-vinculos-padres' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-route-prefix="/admin/vinculos-padres/" data-label="Vínculos Padres">
-      <span class="material-symbols-outlined text-[18px]">family_restroom</span>
-      Vínculos Padres
-    </a>
-
-    <a href="{% url 'centro-notificaciones' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-prefix="/notificaciones/" data-label="Notificaciones" id="sidebarNotifLink">
-      <span class="material-symbols-outlined text-[18px]">notifications</span>
-      Notificaciones
-    </a>
-
-    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="4" data-icon="monitoring" data-label="Auditoría">
-      <span class="material-symbols-outlined text-[18px]">monitoring</span>
-      Auditoría
-    </a>
-
-    <div class="pt-3 pb-1" data-nivel-min="5">
-      <p class="px-3 text-[10px] text-white/40 uppercase tracking-widest font-semibold">Sistema</p>
+    {% comment %}Items ocultos — fuente de datos para el JS{% endcomment %}
+    <div id="sidebarDataStore" class="hidden">
+      <a href="{% url 'admin-dashboard' %}" class="sidebar-item" data-nivel-min="5" data-label="admin-dashboard" data-group="principal" data-step="1" data-icon="admin_panel_settings" data-route-prefix="/dashboard/admin/">Dashboard</a>
+      <a href="{% url 'rector-dashboard' %}" class="sidebar-item" data-nivel-min="4" data-label="rector-dashboard" data-group="principal" data-step="1" data-icon="account_balance" data-route-prefix="/dashboard/rector/">Dashboard</a>
+      <a href="{% url 'coordinador-dashboard' %}" class="sidebar-item" data-nivel-min="3" data-label="coordinador-dashboard" data-group="principal" data-step="1" data-icon="dashboard" data-route-prefix="/dashboard/coordinador/">Dashboard</a>
+      <a href="{% url 'docente-dashboard' %}" class="sidebar-item" data-nivel-min="2" data-label="docente-dashboard" data-group="principal" data-step="1" data-icon="dashboard" data-route-prefix="/dashboard/docente/">Dashboard</a>
+      <a href="{% url 'teacher-management' %}" class="sidebar-item" data-nivel-min="4" data-label="teacher-management" data-group="principal" data-step="2" data-icon="group" data-route-prefix="/admin/usuarios/">Usuarios y Roles</a>
+      <a href="{% url 'generate-otp' %}" class="sidebar-item" data-nivel-min="5" data-label="generate-otp" data-group="principal" data-step="3" data-icon="vpn_key" data-route-prefix="/admin/generar-otp/">Generar OTP</a>
+      <a href="{% url 'lista-estudiantes' %}" class="sidebar-item" data-nivel-min="2" data-label="lista-estudiantes" data-group="principal" data-step="2" data-icon="group" data-route-prefix="/estudiantes/">Estudiantes</a>
+      <a href="{% url 'student-history-360' student_id=1 %}" class="sidebar-item" data-nivel-min="3" data-label="student-history-360" data-group="principal" data-step="3" data-icon="history" data-route-prefix="/estudiantes/" data-route-contains="/historial/">Historial 360</a>
+      <a href="{% url 'alert-registration' %}" class="sidebar-item" data-nivel-min="2" data-label="alert-registration" data-group="principal" data-step="3" data-icon="notification_important" data-route-prefix="/alertas/registrar/">Registrar Alerta</a>
+      <a href="{% url 'admin-vinculos-padres' %}" class="sidebar-item" data-nivel-min="3" data-label="vinculos-padres" data-group="principal" data-step="4" data-icon="family_restroom" data-route-prefix="/admin/vinculos-padres/">V&iacute;nculos Padres</a>
+      <a href="{% url 'confirmacion-grupo' %}" class="sidebar-item" data-nivel-min="2" data-label="confirmacion-grupo" data-group="principal" data-step="2" data-icon="calendar_month" data-route-contains="/confirmacion/grupo/">Mis Cursos</a>
+      <a href="{% url 'alert-followup' alerta_id=1 %}" class="sidebar-item" data-nivel-min="2" data-label="alert-followup" data-group="principal" data-step="4" data-icon="event_note" data-route-contains="/seguimientos/">Seguimientos</a>
+      <a href="{% url 'traspaso' %}" class="sidebar-item" data-nivel-min="2" data-label="traspaso" data-group="principal" data-step="5" data-icon="swap_horiz" data-route-prefix="/traspaso/">Traspaso</a>
+      <a href="{% url 'admin-carga-delta' %}" class="sidebar-item" data-nivel-min="3" data-label="importar-datos" data-group="complementario" data-icon="upload_file" data-route-prefix="/admin/carga-delta/">Importar Datos</a>
+      <a href="{% url 'centro-notificaciones' %}" class="sidebar-item" data-nivel-min="1" data-label="notificaciones" data-group="complementario" data-icon="notifications" data-route-prefix="/notificaciones/" id="sidebarNotifLink">Notificaciones</a>
     </div>
-
-    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="5" data-icon="settings" data-label="Configuración">
-      <span class="material-symbols-outlined text-[18px]">settings</span>
-      Configuración
-    </a>
-
-    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="5" data-icon="security" data-label="Seguridad">
-      <span class="material-symbols-outlined text-[18px]">security</span>
-      Seguridad
-    </a>
   </nav>
 
   <div class="p-3 border-t border-white/10">
@@ -124,6 +68,8 @@
 
 <script nonce="{{csp_nonce}}">
 (function() {
+  function byId(id) { return document.getElementById(id); }
+
   var token = localStorage.getItem("access_token");
   var payload = null;
   var nivelAcceso = 1;
@@ -134,25 +80,92 @@
     } catch(e) {}
   }
 
-  var dashboardLink = document.querySelector('#sidebarNav [data-label="Dashboard"]');
-  if (dashboardLink) {
-    if (nivelAcceso >= 5) {
-      dashboardLink.setAttribute('href', "{% url 'admin-dashboard' %}");
-    } else if (nivelAcceso === 4) {
-      dashboardLink.setAttribute('href', "{% url 'rector-dashboard' %}");
-    } else if (nivelAcceso >= 3) {
-      dashboardLink.setAttribute('href', "{% url 'coordinador-dashboard' %}");
+  var FLUJO_PRINCIPAL = {
+    5: ['admin-dashboard', 'teacher-management', 'generate-otp', 'importar-datos'],
+    4: ['rector-dashboard', 'lista-estudiantes', 'student-history-360', 'importar-datos'],
+    3: ['coordinador-dashboard', 'lista-estudiantes', 'alert-registration', 'vinculos-padres'],
+    2: ['docente-dashboard', 'confirmacion-grupo', 'alert-registration', 'alert-followup', 'traspaso'],
+    1: ['notificaciones']
+  };
+
+  var dataStore = byId("sidebarDataStore");
+  var allItems = dataStore ? Array.from(dataStore.querySelectorAll(".sidebar-item")) : [];
+
+  function cloneItem(src) {
+    var a = document.createElement("a");
+    a.href = src.getAttribute("href") || "#";
+    a.className = "sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors";
+    a.setAttribute("data-label", src.getAttribute("data-label") || "");
+    var prefix = src.getAttribute("data-route-prefix");
+    if (prefix) a.setAttribute("data-route-prefix", prefix);
+    var contains = src.getAttribute("data-route-contains");
+    if (contains) a.setAttribute("data-route-contains", contains);
+    if (src.id) a.id = src.id;
+    var icon = src.getAttribute("data-icon") || "circle";
+    a.innerHTML = '<span class="material-symbols-outlined text-[18px]">' + icon + '</span>' + src.textContent.trim();
+    return a;
+  }
+
+  function renderSidebar() {
+    var flowIds = FLUJO_PRINCIPAL[nivelAcceso] || FLUJO_PRINCIPAL[1];
+    var principalItems = [];
+    var complementarioItems = [];
+
+    allItems.forEach(function(src) {
+      var min = parseInt(src.getAttribute("data-nivel-min"), 10);
+      if (nivelAcceso < min) return;
+      var label = src.getAttribute("data-label");
+      var group = src.getAttribute("data-group") || "complementario";
+      if (group === "principal") {
+        var idx = flowIds.indexOf(label);
+        if (idx !== -1) {
+          var clone = cloneItem(src);
+          clone.setAttribute("data-step", idx + 1);
+          principalItems.push({ el: clone, step: idx });
+        }
+      } else {
+        complementarioItems.push(cloneItem(src));
+      }
+    });
+
+    principalItems.sort(function(a, b) { return a.step - b.step; });
+
+    var principalContainer = byId("sidebarPrincipalItems");
+    var complementarioContainer = byId("sidebarComplementarioItems");
+    var principalSection = byId("sidebarPrincipalSection");
+    var complementarioSection = byId("sidebarComplementarioSection");
+
+    if (principalItems.length > 0) {
+      principalContainer.innerHTML = "";
+      principalItems.forEach(function(item, i) {
+        var wrapper = document.createElement("div");
+        wrapper.className = "relative";
+        var stepBadge = document.createElement("span");
+        stepBadge.className = "absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-sm bg-white/15";
+        if (i < principalItems.length - 1) {
+          stepBadge.style.height = "calc(100% + 4px)";
+        }
+        wrapper.appendChild(stepBadge);
+        wrapper.appendChild(item.el);
+        principalContainer.appendChild(wrapper);
+      });
+      principalSection.classList.remove("hidden");
     } else {
-      dashboardLink.setAttribute('href', "{% url 'docente-dashboard' %}");
+      principalSection.classList.add("hidden");
+    }
+
+    if (complementarioItems.length > 0) {
+      complementarioContainer.innerHTML = "";
+      complementarioItems.forEach(function(item) {
+        complementarioContainer.appendChild(item);
+      });
+      complementarioSection.classList.remove("hidden");
+    } else {
+      complementarioSection.classList.add("hidden");
     }
   }
 
-  document.querySelectorAll("#sidebarNav [data-nivel-min]").forEach(function(el) {
-    var min = parseInt(el.getAttribute("data-nivel-min"), 10);
-    if (nivelAcceso < min) {
-      el.style.display = "none";
-    }
-  });
+  renderSidebar();
 
   var pathname = window.location.pathname || "";
   document.querySelectorAll("#sidebarNav .sidebar-item").forEach(function(item) {
@@ -178,11 +191,11 @@
   });
 
   function updateUserUI() {
-    var emailEl = document.getElementById("userEmailDisplay");
-    var avatarEl = document.getElementById("userAvatar");
-    var nameEl = document.getElementById("dropdownUserName");
-    var emailDropEl = document.getElementById("dropdownUserEmail");
-    var roleEl = document.getElementById("dropdownUserRole");
+    var emailEl = byId("userEmailDisplay");
+    var avatarEl = byId("userAvatar");
+    var nameEl = byId("dropdownUserName");
+    var emailDropEl = byId("dropdownUserEmail");
+    var roleEl = byId("dropdownUserRole");
     if (payload && payload.email) {
       var email = payload.email;
       var name = payload.nombre_completo || payload.first_name || email.split("@")[0];
@@ -204,8 +217,8 @@
   }
   updateUserUI();
 
-  var userMenuBtn = document.getElementById("userMenuBtn");
-  var userDropdown = document.getElementById("userDropdown");
+  var userMenuBtn = byId("userMenuBtn");
+  var userDropdown = byId("userDropdown");
   if (userMenuBtn && userDropdown) {
     userMenuBtn.addEventListener("click", function(e) {
       e.stopPropagation();
@@ -216,9 +229,9 @@
     });
   }
 
-  var toggle = document.getElementById("sidebarToggle");
-  var sidebar = document.getElementById("appSidebar");
-  var overlay = document.getElementById("sidebarOverlay");
+  var toggle = byId("sidebarToggle");
+  var sidebar = byId("appSidebar");
+  var overlay = byId("sidebarOverlay");
   if (toggle && sidebar) {
     function closeSidebar() {
       sidebar.classList.remove("max-lg:translate-x-0");
