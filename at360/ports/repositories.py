@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
 from at360.domain.usuario import Usuario
 from at360.domain.vinculo import TokenOTP, VinculoPadreEstudiante
 from at360.domain.alerta import Alerta
@@ -66,6 +67,9 @@ class IAlertaRepository(ABC):
     @abstractmethod
     def listar_activas_por_criticidad(self) -> list[Alerta]: ...
 
+    @abstractmethod
+    def actualizar_ultimo_seguimiento(self, alerta_id: int, timestamp: datetime) -> None: ...
+
 
 class ISeguimientoRepository(ABC):
 
@@ -127,3 +131,6 @@ class ITraspasoRepository(ABC):
 
     @abstractmethod
     def listar_por_docente_origen(self, docente_id: int) -> list[TraspasoResponsabilidad]: ...
+
+    @abstractmethod
+    def tiene_traspaso_pendiente(self, estudiante_id: int) -> bool: ...

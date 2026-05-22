@@ -44,6 +44,12 @@ class TraspasoRepositorioDB(ITraspasoRepository):
         )
         return [self._to_domain(o) for o in qs]
 
+    def tiene_traspaso_pendiente(self, estudiante_id: int) -> bool:
+        return TraspasoResponsabilidadORM.objects.filter(
+            estudiante_id=estudiante_id,
+            estado='pendiente',
+        ).exists()
+
     def listar_por_docente_origen(self, docente_id: int) -> list[TraspasoResponsabilidad]:
         qs = TraspasoResponsabilidadORM.objects.filter(docente_origen_id=docente_id)
         return [self._to_domain(o) for o in qs]

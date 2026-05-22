@@ -337,3 +337,117 @@ class TestHU05RemitirAlertaView(TestCase):
     def test_sin_autenticacion_devuelve_401(self):
         response = self.client.post(self._url(self.alerta_activa.pk))
         self.assertEqual(response.status_code, 401)
+
+
+# ---------------------------------------------------------------------------
+# GET /api/v1/alertas/  —  P-12 Lista de alertas activas (permisos)
+# ---------------------------------------------------------------------------
+
+class TestHU05ListaAlertasPermisos(TestCase):
+
+    def setUp(self):
+        self.client = APIClient()
+
+        self.coordinador = UsuarioORM.objects.create_user(
+            username='coord@ied.co', email='coord@ied.co',
+            password='Coord1234!', rol='Coordinador', nivel_acceso=3, sede_id=1,
+        )
+        self.docente = UsuarioORM.objects.create_user(
+            username='doc@ied.co', email='doc@ied.co',
+            password='Doc1234!', rol='Docente', nivel_acceso=2, sede_id=1,
+        )
+        self.padre = UsuarioORM.objects.create_user(
+            username='padre@gmail.com', email='padre@gmail.com',
+            password='Padre1234!', rol='Padre', nivel_acceso=1, sede_id=1,
+        )
+
+        AlertaORM.objects.create(
+            modulo='MOD-01', estado='activa', nivel_riesgo='critico',
+            descripcion='Primera alerta activa de prueba.',
+            estudiante_id=10, docente_id=self.docente.pk,
+        )
+        AlertaORM.objects.create(
+            modulo='MOD-05', estado='activa', nivel_riesgo='medio',
+            descripcion='Segunda alerta activa de prueba.',
+            estudiante_id=11, docente_id=self.docente.pk,
+        )
+
+        self._url = '/api/v1/alertas/'
+
+    def test_coordinador_obtiene_lista_200(self):
+        """
+        Dado que el Coordinador está autenticado
+        Cuando GET /api/v1/alertas/
+        Entonces recibe 200 y una lista con 2 elementos.
+        """
+        self.client.force_authenticate(user=self.coordinador)
+
+        response = self.client.get(self._url)
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIsInstance(data, list)
+        self.assertEqual(len(data), 2)
+
+    def test_lista_ordenada_por_criticidad(self):
+        """
+        Dado que existen alertas con nivel_riesgo 'critico' y 'medio'
+        Cuando el Coordinador consulta GET /api/v1/alertas/
+        Entonces el primer elemento tiene nivel_riesgo='critico'.
+        """
+        self.client.force_authenticate(user=self.coordinador)
+
+        response = self.client.get(self._url)
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data[0]['nivel_riesgo'], 'critico')
+
+    def test_docente_no_puede_ver_lista(self):
+        """
+        Dado que el Docente (nivel_acceso=2) intenta consultar la lista
+        Cuando GET /api/v1/alertas/
+        Entonces recibe 403.
+        """
+        self.client.force_authenticate(user=self.docente)
+
+        response = self.client.get(self._url)
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_padre_no_puede_ver_lista(self):
+        """
+        Dado que el Padre (nivel_acceso=1) intenta consultar la lista
+        Cuando GET /api/v1/alertas/
+        Entonces recibe 403.
+        """
+        self.client.force_authenticate(user=self.padre)
+
+        response = self.client.get(self._url)
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_sin_autenticacion_devuelve_401(self):
+        """
+        Sin token JWT, el endpoint devuelve 401.
+        """
+        response = self.client.get(self._url)
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_lista_excluye_alertas_cerradas(self):
+        """
+        Dado que una alerta está en estado 'cerrada'
+        Cuando el Coordinador consulta GET /api/v1/alertas/
+        Entonces esa alerta no aparece en el resultado.
+        """
+        AlertaORM.objects.filter(nivel_riesgo='medio').update(estado='cerrada')
+        self.client.force_authenticate(user=self.coordinador)
+
+        response = self.client.get(self._url)
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        estados = [a['estado'] for a in data]
+        self.assertNotIn('cerrada', estados)
+        self.assertEqual(len(data), 1)

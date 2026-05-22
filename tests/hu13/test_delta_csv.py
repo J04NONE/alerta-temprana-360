@@ -61,6 +61,7 @@ class AlertaRepoEnMemoria(IAlertaRepository):
     def buscar_por_id(self, aid): raise NotImplementedError
     def actualizar_estado(self, aid, estado): raise NotImplementedError
     def listar_activas_por_criticidad(self): return []
+    def actualizar_ultimo_seguimiento(self, alerta_id, timestamp): pass
 
     def listar_por_estudiante(self, estudiante_id):
         return [a for a in self._alertas if a.estudiante_id == estudiante_id]
@@ -245,8 +246,9 @@ class TestDeltaRetiro(unittest.TestCase):
         _uc(grupo_repo, alerta_repo, auditoria_repo).ejecutar(
             _csv('retiro,102,Maria Garcia,,3'), actor_id=1
         )
-        self.assertEqual(len(auditoria_repo.logs), 1)
+        self.assertEqual(len(auditoria_repo.logs), 2)
         self.assertEqual(auditoria_repo.logs[0]['evento'], 'RETIRO_BLOQUEADO')
+        self.assertEqual(auditoria_repo.logs[1]['evento'], 'NOTIFICACION_COORDINADOR_RETIRO_BLOQUEADO')
 
     def test_retiro_bloqueado_no_modifica_grupo(self):
         grupo_repo  = GrupoRepoEnMemoria([_asignacion(docente_id=3, estudiante_id=102)])
@@ -319,6 +321,73 @@ class TestDeltaMixto(unittest.TestCase):
         # Estudiante 999 sigue intacto
         self.assertEqual(len(grupo_repo.listar_por_docente(3)), 1)
         self.assertEqual(grupo_repo.listar_por_docente(3)[0].estudiante_id, 999)
+
+
+# ---------------------------------------------------------------------------
+# Tests — Notificación Coordinador (T#59)
+# ---------------------------------------------------------------------------
+
+class TestDeltaCSVNotificacionCoordinador(unittest.TestCase):
+
+    def _setup(self):
+        self.grupo_repo     = GrupoRepoEnMemoria([_asignacion(docente_id=3, estudiante_id=102)])
+        self.alerta_repo    = AlertaRepoEnMemoria([_alerta_activa(102)])
+        self.auditoria_repo = AuditoriaRepoEnMemoria()
+        _uc(self.grupo_repo, self.alerta_repo, self.auditoria_repo).ejecutar(
+            _csv('retiro,102,Maria Garcia,,3'), actor_id=1
+        )
+
+    def test_notificacion_coordinador_evento_registrado(self):
+        """Retiro bloqueado genera evento NOTIFICACION_COORDINADOR_RETIRO_BLOQUEADO."""
+        self._setup()
+        eventos = [log['evento'] for log in self.auditoria_repo.logs]
+        self.assertIn('NOTIFICACION_COORDINADOR_RETIRO_BLOQUEADO', eventos)
+
+    def test_notificacion_coordinador_contiene_estudiante_id(self):
+        """El detalle de la notificación incluye el estudiante_id correcto."""
+        self._setup()
+        notif = next(
+            log for log in self.auditoria_repo.logs
+            if log['evento'] == 'NOTIFICACION_COORDINADOR_RETIRO_BLOQUEADO'
+        )
+        self.assertEqual(notif['detalle']['estudiante_id'], 102)
+
+    def test_notificacion_coordinador_contiene_nombre_estudiante(self):
+        """El detalle incluye el nombre del estudiante."""
+        self._setup()
+        notif = next(
+            log for log in self.auditoria_repo.logs
+            if log['evento'] == 'NOTIFICACION_COORDINADOR_RETIRO_BLOQUEADO'
+        )
+        self.assertIn('nombre', notif['detalle'])
+        self.assertEqual(notif['detalle']['nombre'], 'Maria Garcia')
+
+    def test_notificacion_coordinador_contiene_num_alertas(self):
+        """El detalle incluye el número de alertas activas."""
+        self._setup()
+        notif = next(
+            log for log in self.auditoria_repo.logs
+            if log['evento'] == 'NOTIFICACION_COORDINADOR_RETIRO_BLOQUEADO'
+        )
+        self.assertGreaterEqual(notif['detalle']['num_alertas'], 1)
+
+    def test_notificacion_coordinador_mensaje_menciona_estudiante(self):
+        """El campo 'mensaje' del detalle menciona al estudiante."""
+        self._setup()
+        notif = next(
+            log for log in self.auditoria_repo.logs
+            if log['evento'] == 'NOTIFICACION_COORDINADOR_RETIRO_BLOQUEADO'
+        )
+        self.assertIn('102', notif['detalle']['mensaje'])
+
+    def test_retiro_libre_no_genera_notificacion(self):
+        """Sin alertas activas, no se registra ningún evento de auditoría."""
+        grupo_repo     = GrupoRepoEnMemoria([_asignacion(docente_id=3, estudiante_id=200)])
+        auditoria_repo = AuditoriaRepoEnMemoria()
+        _uc(grupo_repo, auditoria_repo=auditoria_repo).ejecutar(
+            _csv('retiro,200,Sin Alerta,,3'), actor_id=1
+        )
+        self.assertEqual(len(auditoria_repo.logs), 0)
 
 
 if __name__ == '__main__':

@@ -90,6 +90,8 @@ class AlertaRepoEnMemoria(IAlertaRepository):
     def listar_activas_por_criticidad(self) -> list:
         return [a for a in self._alertas if a.estado in ('activa', 'en_seguimiento')]
 
+    def actualizar_ultimo_seguimiento(self, alerta_id, timestamp): pass
+
 
 # ---------------------------------------------------------------------------
 # Helpers
