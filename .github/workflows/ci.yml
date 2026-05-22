@@ -30,7 +30,10 @@ jobs:
         run: python -m unittest tests.hu02.test_domain_vinculo -v
 
       - name: HU-03 — Confirmación vigencia de grupo
-        run: python -m unittest discover -s tests/hu03 -v
+        run: python -m unittest tests.hu03.test_confirmacion_grupo -v
+
+      - name: HU-08 — Validación de alertas (dominio)
+        run: python -m unittest tests.hu08.test_log_validacion -v
 
       - name: HU-04 — Dominio revocar acceso
         run: python -m unittest tests.hu04.test_domain_revocar -v
@@ -105,8 +108,17 @@ jobs:
       - name: HU-11 — Traspaso web + API
         run: python manage.py test tests.hu11.test_traspaso_web --verbosity=2
 
+      - name: HU-03 — API dashboard docente
+        run: python manage.py test tests.hu03.test_docente_dashboard_api --verbosity=2
+
+      - name: HU-08 — Pantalla aprobación alertas + validación
+        run: python manage.py test tests.hu08 --verbosity=2
+
       - name: HU-14 — Historial 360 + semáforo T-03.2
         run: python manage.py test tests.hu14 --verbosity=2
+
+      - name: HU-16 — API notificaciones
+        run: python manage.py test tests.hu16 --verbosity=2
 
   # ─────────────────────────────────────────────────────────────────
   # JOB 3: Deploy a Railway — SOLO en main, SOLO si los tests pasan
