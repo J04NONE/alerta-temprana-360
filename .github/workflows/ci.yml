@@ -31,6 +31,7 @@ jobs:
 
       - name: HU-03 — Confirmación vigencia de grupo
         run: python -m unittest tests.hu03.test_confirmacion_grupo -v
+
       - name: HU-08 — Validación de alertas (dominio)
         run: python -m unittest tests.hu08.test_log_validacion -v
 
@@ -112,6 +113,7 @@ jobs:
 
       - name: HU-11 — Traspaso web + API
         run: python manage.py test tests.hu11.test_traspaso_web --verbosity=2
+
 
       - name: HU-14 — Historial 360 + semáforo T-03.2
         run: python manage.py test tests.hu14 --verbosity=2
