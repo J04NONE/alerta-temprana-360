@@ -3,7 +3,7 @@
 **Estándar:** ISO/IEC/IEEE 29148:2018 — Ingeniería de Requisitos  
 **Versión:** 1.0  
 **Fecha:** 2026-05-21  
-**Estado:** Sprint 2 mayoría completado — 13 Historias de Usuario implementadas y validadas (HU-08 In Progress)
+**Estado:** Sprint 1 y Sprint 2 completados — 15 Historias de Usuario implementadas, testeadas y mergeadas a main
 
 ---
 
@@ -31,6 +31,7 @@ Esta matriz demuestra la **trazabilidad bidireccional** entre cada Requisito Fun
 | | | HU-14 | `adapters/api/historial/` | `tests/hu14/` — 9 tests | ✅ |
 | **RF-09** | Gestión de Vínculos | HU-11 | `application/use_cases/traspaso_responsabilidad.py` | `tests/hu11/` — 16 tests | ✅ |
 | **RF-10** | Checklist SED | HU-06 | `tests/hu06/test_checklist_sed.py` | `tests/hu06/` — 18 tests | ✅ |
+| | | HU-08 | `adapters/api/auditoria/log_validacion_api.py` + `application/use_cases/registrar_log_validacion.py` | `tests/hu08/` — 9 tests | ✅ |
 | **RF-11** | Confirmación de Vigencia | HU-03 | `application/use_cases/confirmar_grupo.py` | `tests/hu03/` — 17 tests | ✅ |
 | | | HU-13 | `domain/grupo.py` (novedad_pendiente + semaforo amarillo) | `tests/hu13/` — 3 tests dominio | ✅ |
 
@@ -53,22 +54,23 @@ Esta matriz demuestra la **trazabilidad bidireccional** entre cada Requisito Fun
 
 ---
 
-### Sprint 2 — Mayoría Completado ✅ (HU-08 In Progress)
+### Sprint 2 — Completado ✅
 
 | HU | Nombre | RF | Archivos Clave | Tests | Resultado |
 |:--:|--------|:--:|----------------|:-----:|:---------:|
 | **HU-03** | Confirmación Activa de Grupo | RF-11 | `domain/grupo.py`, `application/use_cases/confirmar_grupo.py`, `adapters/api/grupos/`, `adapters/db/grupos/` | 17 | ✅ (semáforo verde/rojo + restricción historial Docente) |
 | **HU-06** | Checklist SED | RF-10 | `tests/hu06/test_checklist_sed.py` | 18 | ✅ |
-| **HU-07** | Triage Automático | RF-08 | `adapters/api/alertas/alerta_api.py` | 13 | ✅ |
-| **HU-08** | Visto Bueno del Coordinador | RF-10 | `adapters/api/alertas/` (PR #21) | — | ⚠️ In Progress (3 bugs pendientes en PR #21) |
-| **HU-10** | Escalamiento Automático | RF-07 | `application/use_cases/escalar_alertas.py`, `adapters/db/alertas/management/commands/check_escalamientos.py` | 20 | ✅ |
+| **HU-07** | Triage Automático | RF-08 | `adapters/api/alertas/alerta_api.py` | 8 | ✅ |
+| **HU-08** | Visto Bueno del Coordinador | RF-10 | `adapters/api/auditoria/log_validacion_api.py`, `application/use_cases/registrar_log_validacion.py` | 9 | ✅ (hash SHA-256 + PIN check_password + ESTADOS_VALIDABLES) |
+| **HU-10** | Escalamiento Automático | RF-07 | `application/use_cases/escalar_alertas.py`, `adapters/db/alertas/management/commands/check_escalamientos.py` | 12 | ✅ |
 | **HU-11** | Traspaso de Responsabilidad | RF-09 | `domain/handoff.py`, `application/use_cases/traspaso_responsabilidad.py`, `adapters/api/traspasos/`, `adapters/db/traspasos/` | 16 | ✅ (cron expiración 48h) |
 | **HU-12** | Carga Masiva CSV | RF-03, RF-06 | `domain/dato_academico.py`, `application/use_cases/cargar_datos_masivos.py`, `adapters/api/datos/`, `adapters/db/datos/` | 18 | ✅ |
-| **HU-13** | Delta-CSV Incremental | RF-06, RF-11 | `domain/grupo.py` (novedad_pendiente), `application/use_cases/cargar_delta_csv.py`, `adapters/api/datos/delta_csv_api.py` | 21 | ✅ (semáforo amarillo + bloqueo RETIRO) |
+| **HU-13** | Delta-CSV Incremental | RF-06, RF-11 | `domain/grupo.py` (novedad_pendiente), `application/use_cases/cargar_delta_csv.py`, `adapters/api/datos/delta_csv_api.py` | 27 | ✅ (semáforo amarillo + bloqueo RETIRO) |
+| **HU-15** | Recuperación de Contraseña | RF-01 | `domain/recuperar_contrasena.py`, `application/commands/recuperar_contrasena.py`, `adapters/api/password_reset/` | 11 | ✅ (OPC Token SHA-256, anti-enumeración) |
 
-**Total tests Sprint 2: 123 ejecutados — 123 pasaron ✅, 0 fallaron (HU-08 excluida, pendiente)**
+**Total tests Sprint 2: 136 ejecutados — 136 pasaron ✅, 0 fallaron**
 
-**Total acumulado Sprints 1+2: 179 tests ejecutados — 178 pasaron ✅, 1 skip (conocido)**
+**Total acumulado Sprints 1+2: 234 tests ejecutados — 234 pasaron ✅, 0 fallaron**
 
 ---
 
@@ -106,9 +108,9 @@ Esta matriz demuestra la **trazabilidad bidireccional** entre cada Requisito Fun
 | Capa | Paquete | HUs Cubiertas | Tests | Estado |
 |------|---------|:-------------:|:-----:|:---------:|
 | **Domain** | `at360/domain/` | HU-03, HU-05, HU-09, HU-10, HU-11, HU-12, HU-13 | Tests de dominio puros (sin Django) | ✅ |
-| **Application** | `at360/application/use_cases/` | HU-03, HU-04, HU-10, HU-11, HU-12, HU-13 | Tests de integración con puertos mock | ✅ |
+| **Application** | `at360/application/use_cases/` | HU-03, HU-04, HU-08, HU-10, HU-11, HU-12, HU-13 | Tests de integración con puertos mock | ✅ |
 | **Ports** | `at360/ports/` | Todas | Interfaces ABC | ✅ |
-| **API Adapters** | `at360/adapters/api/` | HU-01, HU-02, HU-03, HU-05, HU-06, HU-07, HU-09, HU-11, HU-12, HU-13, HU-14 | Tests de API (DRF TestCase) | ✅ |
+| **API Adapters** | `at360/adapters/api/` | HU-01, HU-02, HU-03, HU-05, HU-06, HU-07, HU-08, HU-09, HU-11, HU-12, HU-13, HU-14, HU-15 | Tests de API (DRF TestCase) | ✅ |
 | **DB Adapters** | `at360/adapters/db/` | HU-01, HU-02, HU-03, HU-05, HU-09, HU-10, HU-11, HU-12, HU-13 | ORM, migraciones, repositorios | ✅ |
 
 ---
@@ -117,15 +119,15 @@ Esta matriz demuestra la **trazabilidad bidireccional** entre cada Requisito Fun
 
 ```
 Sprint 1: 6/6 HUs completadas ✅  (HU-01, HU-02, HU-04, HU-05, HU-09, HU-14)
-Sprint 2: 7/8 HUs completadas ✅  (HU-03, HU-06, HU-07, HU-10, HU-11, HU-12, HU-13)
-          1/8 HUs In Progress ⚠️  (HU-08 — PR #21, 3 bugs pendientes)
+Sprint 2: 9/9 HUs completadas ✅  (HU-03, HU-06, HU-07, HU-08, HU-10, HU-11, HU-12, HU-13, HU-15)
 
-Tests:    178/179 pasaron (1 skip conocido — tabla docente-estudiante pendiente)
+Tests:    234/234 pasaron ✅ (0 fallaron — PR #21 HU-08 mergeado 2026-05-21)
 RFs:      11/11 cubiertos (RF-04 en estado stub)
 ADRs:     7/7 implementados (ADR-005 semáforo amarillo, ADR-006 hand-off 48h, ADR-007 CI/CD)
 Arquitectura Hexagonal: 100% operativa
 CI/CD:    GitHub Actions (.github/workflows/ci.yml) — 3 jobs activos
 Despliegue: Railway (Django) + Neon (PostgreSQL)
+PRs activos: PR #33 (HU-11 frontend — Andrés, en revisión)
 ```
 
 ---

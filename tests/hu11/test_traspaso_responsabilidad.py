@@ -67,6 +67,12 @@ class TraspasoRepoEnMemoria(ITraspasoRepository):
     def listar_por_docente_origen(self, docente_id):
         return [t for t in self._data.values() if t.docente_origen_id == docente_id]
 
+    def tiene_traspaso_pendiente(self, estudiante_id: int) -> bool:
+        return any(
+            t.estudiante_id == estudiante_id and t.estado == 'pendiente'
+            for t in self._data.values()
+        )
+
 
 class GrupoRepoEnMemoria(IGrupoRepository):
 

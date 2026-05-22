@@ -150,4 +150,8 @@ jobs:
       - name: Deploy a Railway
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        run: railway up --detach
+        # El proyecto tiene varios servicios (web + cron check-escalamientos),
+        # asi que railway up necesita saber a cual subir el codigo. El cron
+        # comparte el mismo build/imagen via el repo, no requiere su propio
+        # deploy explicito desde aqui.
+        run: railway up --detach --service web
