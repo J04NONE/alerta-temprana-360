@@ -25,7 +25,7 @@ Este goal cubre los dos pilares de valor confirmados por el análisis de la asig
 
 > **"Al final del Sprint 2, el sistema incorpora calidad y compliance: confirmación activa de grupos con semáforo, checklist SED obligatorio, triage automático, hand-off de responsabilidad, escalamiento automático, carga masiva y delta-CSV con semáforo amarillo."**
 
-**Estado Sprint 2: MAYORÍA COMPLETADO — HU-03, HU-06, HU-07, HU-10, HU-11, HU-12, HU-13 entregadas y en CI. HU-08 In Progress (PR #21, 3 bugs pendientes).**
+**Estado Sprint 2: COMPLETADO — HU-03, HU-06, HU-07, HU-08, HU-10, HU-11, HU-12, HU-13, HU-15 entregadas. HU-08 mergeada (PR #21 aprobado y mergeado a main 2026-05-21). Frontend Andrés pendiente (T#40, T#42, T#46, T#51, T#60).**
 
 ---
 
@@ -238,13 +238,13 @@ Una tarea está "terminada" cuando cumple **todos** los criterios siguientes:
 
 ---
 
-### PB-11 — HU-08: Visto Bueno del Coordinador (5 SP) ⚠️ In Progress
+### PB-11 — HU-08: Visto Bueno del Coordinador (5 SP) ✅ Done
 
 | ID Tarea | Descripción | Responsable | Estimación | Estado |
 | :--- | :--- | :--- | :--- | :--- |
-| T-08.1 | Endpoint visto bueno del Coordinador sobre alerta | Iván | 1h | ⚠️ **In Progress** — PR #21 abierto, 3 bugs pendientes |
-| T-08.2 | Firma digital / registro de aprobación en audit log | Iván | 0.5h | ⚠️ **In Progress** |
-| T-08.3 | Tests de aceptación | Michael | 0.5h | ⚠️ **Pendiente revisión PR #21** |
+| T-08.1 | Endpoint visto bueno del Coordinador sobre alerta (`POST /api/v1/alertas/<id>/validar/`) | Iván | 1h | ✅ **Completado** — PR #21 mergeado 2026-05-21 |
+| T-08.2 | Hash SHA-256 de no-repudiación + log `ALERTA_VALIDADA` + validación PIN con `check_password` | Iván | 0.5h | ✅ **Completado** |
+| T-08.3 | Tests de aceptación (9 tests dominio puro) | Iván + Michael | 0.5h | ✅ **Completado** — `tests/hu08/test_log_validacion.py` |
 
 ---
 
