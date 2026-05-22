@@ -55,9 +55,19 @@
       Registrar Alerta
     </a>
 
-    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-icon="assignment" data-label="Reportes">
-      <span class="material-symbols-outlined text-[18px]">assignment</span>
-      Reportes
+    <a href="{% url 'alert-followup' alerta_id=1 %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-prefix="/alertas/" data-route-contains="/seguimientos/" data-label="Seguimientos">
+      <span class="material-symbols-outlined text-[18px]">event_note</span>
+      Seguimientos
+    </a>
+
+    <a href="{% url 'student-history-360' student_id=1 %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="1" data-route-prefix="/estudiantes/" data-label="Historial 360">
+      <span class="material-symbols-outlined text-[18px]">history</span>
+      Historial 360
+    </a>
+
+    <a href="{% url 'parent-links-management' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-route-prefix="/vinculos/padres/" data-label="Vínculos Padres">
+      <span class="material-symbols-outlined text-[18px]">family_restroom</span>
+      Vínculos Padres
     </a>
 
     <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="4" data-icon="monitoring" data-label="Auditoría">
@@ -108,6 +118,29 @@
     var min = parseInt(el.getAttribute("data-nivel-min"), 10);
     if (nivelAcceso < min) {
       el.style.display = "none";
+    }
+  });
+
+  var pathname = window.location.pathname || "";
+  document.querySelectorAll("#sidebarNav .sidebar-item").forEach(function(item) {
+    var href = item.getAttribute("href") || "";
+    var prefix = item.getAttribute("data-route-prefix");
+    var contains = item.getAttribute("data-route-contains");
+    var isActive = false;
+    if (prefix && pathname.startsWith(prefix)) {
+      if (contains) {
+        isActive = pathname.indexOf(contains) !== -1;
+      } else {
+        isActive = true;
+      }
+    } else if (contains && pathname.indexOf(contains) !== -1) {
+      isActive = true;
+    } else if (href && href !== "#" && pathname === href) {
+      isActive = true;
+    }
+    if (isActive) {
+      item.classList.add("bg-white/20", "text-white");
+      item.classList.remove("text-white/70");
     }
   });
 

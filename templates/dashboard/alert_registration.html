@@ -212,7 +212,7 @@
     "Medio": "bg-risk-low/10 text-risk-low border-risk-low/30"
   };
 
-  var ESTUDIANTES = [
+  var BOOTSTRAP_ESTUDIANTES = [
     {% for e in estudiantes %}
     {
       id: {{ e.id }},
@@ -222,6 +222,7 @@
     }{% if not forloop.last %},{% endif %}
     {% endfor %}
   ];
+  var ESTUDIANTES = [];
 
   function getAuthToken() { return window.AT360.auth.getAccessToken(); }
   function showMessage(text, type) { window.AT360.ui.flash("messageContainer", text, type); }
@@ -240,6 +241,25 @@
       opt.value = mod.codigo;
       opt.textContent = mod.codigo + " - " + mod.nombre;
       select.appendChild(opt);
+    });
+  }
+
+  function loadStudentsFromApi() {
+    return window.AT360.api.request("/api/v1/grupo/", {
+      method: "GET",
+      authRequired: true
+    }).then(function (res) {
+      if (!res.ok || !Array.isArray(res.data)) return null;
+      return res.data.map(function (row) {
+        return {
+          id: row.estudiante_id,
+          nombre: row.nombre_estudiante || ("Estudiante #" + row.estudiante_id),
+          curso: "N/A",
+          sede: "N/A"
+        };
+      });
+    }).catch(function () {
+      return null;
     });
   }
 
@@ -466,12 +486,20 @@
     });
 
     initModulos();
-    initStudentSearch();
     initRiskBadge();
     initEmocionBtns();
     initCharCounter();
     initOpcionalToggle();
     document.getElementById("alertForm").addEventListener("submit", handleSubmit);
+
+    loadStudentsFromApi().then(function (apiStudents) {
+      if (apiStudents && apiStudents.length) {
+        ESTUDIANTES = apiStudents;
+      } else {
+        ESTUDIANTES = BOOTSTRAP_ESTUDIANTES.slice();
+      }
+      initStudentSearch();
+    });
   });
 })();
 </script>

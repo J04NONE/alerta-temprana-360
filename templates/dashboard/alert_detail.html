@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 - Detalle de Alerta{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex bg-background">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto">
+    {% include "components/header.html" with page_title="Detalle y Seguimiento de Alerta" page_subtitle="P-12 · HU-09" %}
+
+    <div class="p-6 max-w-6xl mx-auto w-full space-y-5">
+      <div id="messageContainer" class="hidden" role="alert"></div>
+      <section id="p12Content" class="space-y-5">
+        <div class="bg-white border border-gray-200 rounded-sm p-5 text-sm text-gray-500">Cargando detalle de alerta...</div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/alerta-detalle-real.js' %}"></script>
+{{ alerta|json_script:"alerta-data" }}
+{{ seguimientos|json_script:"seguimientos-data" }}
+<script nonce="{{ csp_nonce }}">
+document.addEventListener("DOMContentLoaded", function () {
+  window.AT360.alertaDetallePage.init({
+    alertaId: {{ alerta_id|default:1 }},
+    alertDataId: "alerta-data",
+    entriesDataId: "seguimientos-data",
+    mockCase: "{{ mock_case|escapejs }}"
+  });
+});
+</script>
+{% endblock %}

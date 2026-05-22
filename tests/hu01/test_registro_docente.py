@@ -1,91 +1,76 @@
-import pytest
+from django.test import TestCase
 from rest_framework.test import APIClient
 from at360.adapters.db.usuarios.models import UsuarioORM, LogAuditoriaORM
 
 
-@pytest.fixture
-def client():
-    return APIClient()
+class TestHU01RegistroDocente(TestCase):
 
+    def setUp(self):
+        self.client = APIClient()
+        self.admin = UsuarioORM.objects.create_user(
+            username='admin@ied.co',
+            email='admin@ied.co',
+            password='Admin1234!',
+            rol='AdminTI',
+            nivel_acceso=5,
+            sede_id=1,
+        )
+        self.client.force_authenticate(user=self.admin)
 
-@pytest.fixture
-def admin_autenticado(client, db):
-    admin = UsuarioORM.objects.create_user(
-        username='admin@ied.co',
-        email='admin@ied.co',
-        password='Admin1234!',
-        rol='AdminTI',
-        nivel_acceso=5,
-        sede_id=1,
-    )
-    client.force_authenticate(user=admin)
-    return admin, client
-
-
-@pytest.mark.django_db
-class TestHU01RegistroDocente:
-
-    def test_registro_exitoso_crea_cuenta_nivel2(self, admin_autenticado):
+    def test_registro_exitoso_crea_cuenta_nivel2(self):
         """
         Dado que el Administrador esta autenticado
         Cuando registra un Docente con correo, sede y rol
         Entonces el sistema crea la cuenta con Nivel 2 de acceso vinculado a esa sede
         """
-        _, client = admin_autenticado
-
-        response = client.post('/api/v1/usuarios/', {
+        response = self.client.post('/api/v1/usuarios/', {
             'correo': 'docente.nuevo@ied.co',
             'nombre_completo': 'Pedro Maestro',
             'sede_id': 1,
         }, format='json')
 
-        assert response.status_code == 201
-        assert response.data['correo'] == 'docente.nuevo@ied.co'
-        assert response.data['rol'] == 'Docente'
-        assert response.data['nivel_acceso'] == 2
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['correo'], 'docente.nuevo@ied.co')
+        self.assertEqual(response.data['rol'], 'Docente')
+        self.assertEqual(response.data['nivel_acceso'], 2)
 
-    def test_registro_exitoso_persiste_en_db_con_sede(self, admin_autenticado):
+    def test_registro_exitoso_persiste_en_db_con_sede(self):
         """
         Y el Docente puede autenticarse y ver solo los estudiantes de su sede
         (verifica persistencia y sede correcta en DB)
         """
-        _, client = admin_autenticado
-
-        client.post('/api/v1/usuarios/', {
+        self.client.post('/api/v1/usuarios/', {
             'correo': 'docente.persistido@ied.co',
             'nombre_completo': 'Lucia Profesora',
             'sede_id': 3,
         }, format='json')
 
         docente = UsuarioORM.objects.get(email='docente.persistido@ied.co')
-        assert docente.nivel_acceso == 2
-        assert docente.sede_id == 3
-        assert docente.rol == 'Docente'
+        self.assertEqual(docente.nivel_acceso, 2)
+        self.assertEqual(docente.sede_id, 3)
+        self.assertEqual(docente.rol, 'Docente')
 
-    def test_registro_exitoso_genera_log_auditoria(self, admin_autenticado):
+    def test_registro_exitoso_genera_log_auditoria(self):
         """
         Y se genera un log de auditoria con el evento de creacion
         """
-        admin, client = admin_autenticado
-
-        client.post('/api/v1/usuarios/', {
+        self.client.post('/api/v1/usuarios/', {
             'correo': 'docente.auditado@ied.co',
             'nombre_completo': 'Carlos Docente',
             'sede_id': 2,
         }, format='json')
 
         log = LogAuditoriaORM.objects.get(evento='DOCENTE_CREADO')
-        assert log.actor_correo == admin.email
-        assert log.detalle['correo'] == 'docente.auditado@ied.co'
-        assert log.detalle['sede_id'] == 2
+        self.assertEqual(log.actor_correo, self.admin.email)
+        self.assertEqual(log.detalle['correo'], 'docente.auditado@ied.co')
+        self.assertEqual(log.detalle['sede_id'], 2)
 
-    def test_rechazo_correo_duplicado_mensaje_exacto(self, admin_autenticado, db):
+    def test_rechazo_correo_duplicado_mensaje_exacto(self):
         """
         Dado que ya existe un Docente con ese correo
         Cuando el Admin intenta registrar otro con el mismo correo
         Entonces el sistema rechaza con el mensaje exacto y no crea duplicado
         """
-        _, client = admin_autenticado
         UsuarioORM.objects.create_user(
             username='existente@ied.co',
             email='existente@ied.co',
@@ -95,20 +80,21 @@ class TestHU01RegistroDocente:
             sede_id=1,
         )
 
-        response = client.post('/api/v1/usuarios/', {
+        response = self.client.post('/api/v1/usuarios/', {
             'correo': 'existente@ied.co',
             'nombre_completo': 'Duplicado Intento',
             'sede_id': 1,
         }, format='json')
 
-        assert response.status_code == 400
-        assert response.data['detail'] == 'El correo ya está registrado en el sistema'
-        assert UsuarioORM.objects.filter(email='existente@ied.co').count() == 1
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['detail'], 'El correo ya está registrado en el sistema')
+        self.assertEqual(UsuarioORM.objects.filter(email='existente@ied.co').count(), 1)
 
-    def test_no_admin_recibe_403_forbidden(self, client, db):
+    def test_no_admin_recibe_403_forbidden(self):
         """
         Solo el Administrador de TI puede registrar docentes — otros roles reciben 403
         """
+        client_sin_permiso = APIClient()
         docente_sin_permiso = UsuarioORM.objects.create_user(
             username='docente@ied.co',
             email='docente@ied.co',
@@ -117,12 +103,12 @@ class TestHU01RegistroDocente:
             nivel_acceso=2,
             sede_id=1,
         )
-        client.force_authenticate(user=docente_sin_permiso)
+        client_sin_permiso.force_authenticate(user=docente_sin_permiso)
 
-        response = client.post('/api/v1/usuarios/', {
+        response = client_sin_permiso.post('/api/v1/usuarios/', {
             'correo': 'nuevo@ied.co',
             'nombre_completo': 'Nuevo Intento',
             'sede_id': 1,
         }, format='json')
 
-        assert response.status_code == 403
+        self.assertEqual(response.status_code, 403)

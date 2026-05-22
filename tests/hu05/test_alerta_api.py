@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 
 from at360.adapters.db.usuarios.models import UsuarioORM
 from at360.adapters.db.alertas.models import AlertaORM
+from at360.adapters.db.seguimientos.models import SeguimientoORM
 
 
 class TestHU05RegistrarAlertaAPI(TestCase):
@@ -142,3 +143,197 @@ class TestHU05RegistrarAlertaAPI(TestCase):
         response = self.client.post(self._url, payload, format='json')
 
         self.assertEqual(response.status_code, 403)
+
+
+# ---------------------------------------------------------------------------
+# GET /api/v1/alertas/{id}/  —  P-12 Detalle de alerta + bitácora
+# ---------------------------------------------------------------------------
+
+class TestHU05AlertaDetailView(TestCase):
+
+    def setUp(self):
+        self.client = APIClient()
+        self.coordinador = UsuarioORM.objects.create_user(
+            username='coord@ied.co', email='coord@ied.co',
+            password='Coord1234!', rol='Coordinador', nivel_acceso=3, sede_id=1,
+        )
+        self.docente = UsuarioORM.objects.create_user(
+            username='doc@ied.co', email='doc@ied.co',
+            password='Doc1234!', rol='Docente', nivel_acceso=2, sede_id=1,
+        )
+        self.otro_docente = UsuarioORM.objects.create_user(
+            username='otro@ied.co', email='otro@ied.co',
+            password='Otro1234!', rol='Docente', nivel_acceso=2, sede_id=1,
+        )
+        self.padre = UsuarioORM.objects.create_user(
+            username='padre@gmail.com', email='padre@gmail.com',
+            password='Padre1234!', rol='Padre', nivel_acceso=1, sede_id=1,
+        )
+
+        self.alerta = AlertaORM.objects.create(
+            modulo='MOD-01', estado='en_seguimiento', nivel_riesgo='critico',
+            descripcion='Señales de abuso físico en el aula.',
+            estudiante_id=42, docente_id=self.docente.pk,
+        )
+        SeguimientoORM.objects.create(
+            alerta_id=self.alerta.pk, actor_id=self.coordinador.pk,
+            tipo_intervencion='llamada', observaciones='Se contactó a la familia.',
+        )
+
+    def _url(self):
+        return f'/api/v1/alertas/{self.alerta.pk}/'
+
+    def test_coordinador_obtiene_detalle_con_seguimientos(self):
+        """
+        Coordinador obtiene todos los campos + lista de seguimientos (bitácora).
+        """
+        self.client.force_authenticate(user=self.coordinador)
+
+        response = self.client.get(self._url())
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['id'], self.alerta.pk)
+        self.assertIn('descripcion', data)
+        self.assertIn('checklist_sed', data)
+        self.assertEqual(len(data['seguimientos']), 1)
+        self.assertEqual(data['seguimientos'][0]['tipo_intervencion'], 'llamada')
+
+    def test_docente_obtiene_detalle_de_su_propia_alerta(self):
+        """
+        Docente puede consultar el detalle de una alerta que él mismo registró.
+        """
+        self.client.force_authenticate(user=self.docente)
+
+        response = self.client.get(self._url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['docente_id'], self.docente.pk)
+
+    def test_docente_no_puede_ver_alerta_ajena(self):
+        """
+        Docente recibe 403 si intenta consultar una alerta registrada por otro docente.
+        """
+        self.client.force_authenticate(user=self.otro_docente)
+
+        response = self.client.get(self._url())
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_padre_no_puede_usar_este_endpoint(self):
+        """
+        Padre (nivel_acceso=1) recibe 403; usa /historial/ para su vista.
+        """
+        self.client.force_authenticate(user=self.padre)
+
+        response = self.client.get(self._url())
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_alerta_inexistente_devuelve_404(self):
+        self.client.force_authenticate(user=self.coordinador)
+
+        response = self.client.get('/api/v1/alertas/99999/')
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_sin_autenticacion_devuelve_401(self):
+        response = self.client.get(self._url())
+        self.assertEqual(response.status_code, 401)
+
+
+# ---------------------------------------------------------------------------
+# POST /api/v1/alertas/{id}/remitir/  —  P-12 Aprobar para despacho
+# ---------------------------------------------------------------------------
+
+class TestHU05RemitirAlertaView(TestCase):
+
+    def setUp(self):
+        self.client = APIClient()
+        self.coordinador = UsuarioORM.objects.create_user(
+            username='coord@ied.co', email='coord@ied.co',
+            password='Coord1234!', rol='Coordinador', nivel_acceso=3, sede_id=1,
+        )
+        self.docente = UsuarioORM.objects.create_user(
+            username='doc@ied.co', email='doc@ied.co',
+            password='Doc1234!', rol='Docente', nivel_acceso=2, sede_id=1,
+        )
+
+        self.alerta_activa = AlertaORM.objects.create(
+            modulo='MOD-03', estado='activa', nivel_riesgo='critico',
+            descripcion='Conducta suicida detectada.',
+            estudiante_id=55, docente_id=self.docente.pk,
+        )
+        self.alerta_seguimiento = AlertaORM.objects.create(
+            modulo='MOD-01', estado='en_seguimiento', nivel_riesgo='alto',
+            descripcion='En proceso de seguimiento.',
+            estudiante_id=56, docente_id=self.docente.pk,
+        )
+        self.alerta_ya_remitida = AlertaORM.objects.create(
+            modulo='MOD-02', estado='remitida', nivel_riesgo='alto',
+            descripcion='Ya fue remitida antes.',
+            estudiante_id=57, docente_id=self.docente.pk,
+        )
+        self.alerta_cerrada = AlertaORM.objects.create(
+            modulo='MOD-04', estado='cerrada', nivel_riesgo='medio',
+            descripcion='Caso cerrado.',
+            estudiante_id=58, docente_id=self.docente.pk,
+        )
+
+    def _url(self, alerta_id):
+        return f'/api/v1/alertas/{alerta_id}/remitir/'
+
+    def test_coordinador_remite_alerta_activa_exitosamente(self):
+        """
+        Coordinador puede remitir una alerta activa para despacho a orientación.
+        """
+        self.client.force_authenticate(user=self.coordinador)
+
+        response = self.client.post(self._url(self.alerta_activa.pk))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['estado'], 'remitida')
+
+    def test_estado_persiste_como_remitida_en_db(self):
+        self.client.force_authenticate(user=self.coordinador)
+
+        self.client.post(self._url(self.alerta_seguimiento.pk))
+
+        self.alerta_seguimiento.refresh_from_db()
+        self.assertEqual(self.alerta_seguimiento.estado, 'remitida')
+
+    def test_docente_no_puede_remitir(self):
+        """
+        Docente (nivel_acceso=2) recibe 403. Remitir es acción del Coordinador.
+        """
+        self.client.force_authenticate(user=self.docente)
+
+        response = self.client.post(self._url(self.alerta_activa.pk))
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_alerta_ya_remitida_devuelve_400(self):
+        self.client.force_authenticate(user=self.coordinador)
+
+        response = self.client.post(self._url(self.alerta_ya_remitida.pk))
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('detail', response.json())
+
+    def test_alerta_cerrada_no_puede_remitirse(self):
+        self.client.force_authenticate(user=self.coordinador)
+
+        response = self.client.post(self._url(self.alerta_cerrada.pk))
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_alerta_inexistente_devuelve_404(self):
+        self.client.force_authenticate(user=self.coordinador)
+
+        response = self.client.post(self._url(99999))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_sin_autenticacion_devuelve_401(self):
+        response = self.client.post(self._url(self.alerta_activa.pk))
+        self.assertEqual(response.status_code, 401)

@@ -67,6 +67,9 @@ class AlertaRepoEnMemoria(IAlertaRepository):
         ]
         return next(a for a in self._alertas if a.id == alerta_id)
 
+    def listar_activas_por_criticidad(self) -> list:
+        return [a for a in self._alertas if a.estado in ('activa', 'en_seguimiento')]
+
 
 # ---------------------------------------------------------------------------
 # Helpers

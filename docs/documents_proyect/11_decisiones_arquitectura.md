@@ -1,8 +1,8 @@
 # 11 — Decisiones de Arquitectura y Matriz de Trazabilidad: Alerta Temprana 360
 
-**Versión:** 1.0  
+**Versión:** 2.0  
 **Fecha:** 2026-05-21  
-**Estado:** Consolidado — refleja todas las decisiones hasta el cierre del Sprint 1
+**Estado:** Consolidado — refleja todas las decisiones hasta el cierre del Sprint 2
 
 ---
 
@@ -70,6 +70,57 @@ Cada ADR documenta una decisión significativa: qué se decidió, por qué, y qu
 
 ---
 
+### ADR-005 | Semáforo Amarillo para Novedades de Matrícula (HU-13)
+
+| Campo | Detalle |
+| :--- | :--- |
+| **ID** | ADR-005 |
+| **Título** | Tercer estado de semáforo ("amarillo") para estudiantes llegados por Delta-CSV |
+| **Estado** | ✅ **Aceptada e implementada** |
+| **Contexto** | HU-03 introdujo semáforo verde/rojo para indicar si un Docente ha confirmado activamente su lista de estudiantes. HU-13 añade un caso nuevo: estudiantes que llegan al grupo por carga incremental (traslado o nueva asignación) sin que el Docente los haya elegido. Usar "rojo" no era correcto — el Docente no ha vencido su confirmación, simplemente tiene una novedad pendiente. |
+| **Decisión** | Agregar campo `novedad_pendiente: bool` en `GrupoAsignacion` (dominio) y `GrupoAsignacionORM` (ORM). El método `semaforo()` retorna `'amarillo'` si `novedad_pendiente=True`, con prioridad sobre el semáforo verde/rojo. El amarillo se borra cuando el Docente confirma su grupo. |
+| **Justificación** | Tres estados claros: verde (confirmado y vigente), amarillo (novedad no revisada), rojo (confirmación vencida). El amarillo exige acción del Docente pero no bloquea su acceso — es un aviso, no una restricción. |
+| **Alternativas descartadas** | Reusar "rojo": confundiría novedad con confirmación vencida. Sin estado intermedio: perderíamos información sobre el origen de la asignación. |
+| **Consecuencias** | Migración de base de datos `0002_novedad_pendiente.py` en `grupos`. `AceptarTraspasoUseCase` (HU-11) usa `crear_asignacion(novedad_pendiente=False)` — un traspaso aceptado voluntariamente no es novedad. |
+| **Evidencia de implementación** | `at360/domain/grupo.py` — campo y método `semaforo()`. `at360/adapters/db/grupos/models.py` — `BooleanField(default=False)`. `tests/hu13/` — 3 tests de dominio de semáforo. |
+| **Referencias** | HU-13, RF-06, RF-11, HU-03 |
+
+---
+
+### ADR-006 | Hand-off con Expiración Automática a 48 Horas (HU-11)
+
+| Campo | Detalle |
+| :--- | :--- |
+| **ID** | ADR-006 |
+| **Título** | Expiración de TraspasoResponsabilidad a las 48 horas sin respuesta |
+| **Estado** | ✅ **Aceptada e implementada** |
+| **Contexto** | RF-09 exige que cuando un Docente inicia un Hand-off, el receptor tenga un tiempo límite para responder. La sesión /grill-me (2026-04-30) estableció el requisito RB-38: si nadie acepta en 48h se genera alerta al Rector. Se debía decidir cómo implementar el timeout sin bloquear la aplicación. |
+| **Decisión** | Implementar la lógica de expiración en el dominio puro (`TraspasoResponsabilidad.esta_expirado()`) y resolverla con un Management Command (`check_traspasos_expirados`) ejecutado por Railway Cron Job cada hora (`0 * * * *`). |
+| **Justificación** | Mismo patrón que ADR-001 (HU-10): Management Command + Cron Job evita Redis/Celery. La granularidad de 1 hora es suficiente para un umbral de 48h. |
+| **Alternativas descartadas** | Celery Beat: complejidad no justificada (ADR-001). Webhook con timestamp: requería infraestructura adicional. |
+| **Consecuencias** | Un traspaso expirado queda en estado `'expirado'` en BD con evento `TRASPASO_EXPIRADO` en auditoría. El Docente origen permanece responsable. |
+| **Evidencia de implementación** | `at360/domain/handoff.py` — `esta_expirado()`. `at360/adapters/db/traspasos/management/commands/check_traspasos_expirados.py`. `tests/hu11/` — 16 tests (incluye expiración). |
+| **Referencias** | HU-11, RF-09, RB-38, ADR-001 |
+
+---
+
+### ADR-007 | Pipeline CI/CD con GitHub Actions (3 Jobs)
+
+| Campo | Detalle |
+| :--- | :--- |
+| **ID** | ADR-007 |
+| **Título** | Pipeline de integración continua con tres jobs separados: domain-tests, integration-tests, deploy |
+| **Estado** | ✅ **Aceptada e implementada** |
+| **Contexto** | El equipo necesitaba garantía automática de que cada push a `feature/*` o `main` no rompe tests ni la arquitectura hexagonal. |
+| **Decisión** | Tres jobs en `.github/workflows/ci.yml`: (1) `domain-tests` — corre tests puros de dominio con `unittest` sin dependencias de Django; (2) `integration-tests` — corre tests de API con SQLite en memoria; (3) `deploy` — dispara despliegue en Railway solo cuando el push es a `main`. |
+| **Justificación** | Separar domain-tests garantiza que el dominio nunca acumule dependencias de framework. El deploy solo en `main` protege producción. SQLite en CI evita necesitar conexión a Neon en el pipeline. |
+| **Alternativas descartadas** | Un solo job: mezclaría tiempos de fallo y haría difícil identificar si el problema es de dominio o de integración. |
+| **Consecuencias** | Todo PR debe pasar los dos primeros jobs antes de mergear. El deploy a Railway es automático en main sin intervención manual. |
+| **Evidencia de implementación** | `.github/workflows/ci.yml` |
+| **Referencias** | ADR-002, RNF-01 |
+
+---
+
 ## 2. Matriz de Trazabilidad Completa
 
 Esta matriz traza cada requisito desde su origen en la primera reunión con el profesor (stakeholder) hasta su estado actual de implementación.
@@ -94,17 +145,18 @@ Esta matriz traza cada requisito desde su origen en la primera reunión con el p
 | 4 | Primera reunión (RF-01 original) + pivot SED | RF-02 | HU-05 | Registro de alerta en módulo SED | Sprint 1 | ✅ Completado | `at360/adapters/api/alertas/`, `tests/hu05/` |
 | 5 | Primera reunión (RF-05 original) | RF-05 | HU-09 | Bitácora de seguimiento | Sprint 1 | ✅ Completado | `at360/adapters/api/seguimientos/`, `tests/hu09/` |
 | 6 | Primera reunión (escenario de excepción) | RF-07 | HU-10 | Escalamiento automático de alerta no atendida | Sprint 1 | ✅ **Completado** | `at360/application/use_cases/escalar_alertas.py`, `tests/hu10/` |
-| 7 | Primera reunión (RF-04 original) | RF-06 | HU-12 | Carga masiva CSV — Triage automático | Sprint 1 | ⬜ Por hacer | — |
+| 7 | Primera reunión (RF-04 original) | RF-06 | HU-12 | Carga masiva CSV — Triage automático | Sprint 1 | ✅ **Completado** | `at360/adapters/api/datos/`, `at360/application/use_cases/cargar_datos_masivos.py`, `tests/hu12/` — 18 tests |
 | 8 | Análisis de HU-14 / dashboard | RF-08 | HU-14 | Historial 360 del estudiante | Sprint 1 | ✅ Completado | `at360/adapters/api/historial/`, `tests/hu14/` |
 | 9 | Decisión de arquitectura (ADR-002) | — | — | Arquitectura Hexagonal | Sprint 1 | ✅ Completado | Toda la estructura `at360/` |
 | 10 | Decisión de privacidad (Ley 1581) | RF-01 | — | RBAC + RLS | Sprint 1 | ✅ Completado | `at360/adapters/db/usuarios/models.py` |
 | 11 | Decisión de diseño (ADR-001) | RF-07 | HU-10 | **Sin Celery — Management Command + Railway Cron Job** | Sprint 1 | ✅ **Completado** | `check_escalamientos.py`, Railway Cron `*/30 * * * *` |
 | 12 | Pivot estratégico SED | RF-02 | — | 6 módulos SED (MOD-01 a MOD-06) | Sprint 1 | ✅ Completado | `at360/adapters/db/alertas/models.py` |
-| 13 | Pivot estratégico SED | RF-03 | — | Motor de indicadores indirectos (MOD-06 automático) | Sprint 2 | ⬜ Por hacer | — |
-| 14 | Análisis de checklist (HU-06) | RF-10 | HU-06 | Checklist SED obligatorio | Sprint 2 | ⬜ Por hacer | — |
-| 15 | Análisis de dashboard (HU-03) | RF-11 | HU-03 | Confirmación Activa de Grupo | Sprint 2 | ⬜ Por hacer | — |
-| 16 | Análisis de continuidad (HU-11) | RF-09 | HU-11 | Hand-off de caso activo | Sprint 2 | ⬜ Por hacer | — |
-| 17 | Análisis de ingesta (HU-13) | RF-06 | HU-13 | Delta-CSV incremental | Sprint 2 | ⬜ Por hacer | — |
+| 13 | Pivot estratégico SED | RF-03 | — | Motor de indicadores indirectos (MOD-06 automático vía CSV) | Sprint 2 | ✅ **Completado** | `cargar_datos_masivos.py` → `_activar_motor_riesgo()` |
+| 14 | Análisis de checklist (HU-06) | RF-10 | HU-06 | Checklist SED obligatorio | Sprint 2 | ✅ **Completado** | `tests/hu06/test_checklist_sed.py` — Django TestCase |
+| 15 | Análisis de dashboard (HU-03) | RF-11 | HU-03 | Confirmación Activa de Grupo + semáforo verde/rojo/amarillo | Sprint 2 | ✅ **Completado** | `at360/domain/grupo.py`, `at360/application/use_cases/confirmar_grupo.py`, `tests/hu03/` — 17 tests |
+| 16 | Análisis de continuidad (HU-11) | RF-09 | HU-11 | Hand-off de caso activo (TraspasoResponsabilidad, expiración 48h) | Sprint 2 | ✅ **Completado** | `at360/domain/handoff.py`, `at360/application/use_cases/traspaso_responsabilidad.py`, `tests/hu11/` — 16 tests |
+| 17 | Análisis de ingesta (HU-13) | RF-06 | HU-13 | Delta-CSV incremental + semáforo amarillo + bloqueo RETIRO | Sprint 2 | ✅ **Completado** | `at360/application/use_cases/cargar_delta_csv.py`, `tests/hu13/` — 21 tests |
+| 18 | Decisión de infraestructura | — | — | Pipeline CI/CD GitHub Actions (domain-tests / integration-tests / deploy) | Sprint 1 | ✅ **Completado** | `.github/workflows/ci.yml` |
 
 ### 2.1 Trazabilidad de Decisión: Sin Celery (ADR-001)
 
@@ -233,7 +285,7 @@ La decisión de **no usar Celery** (ADR-001) liberó aproximadamente **5 SP** de
 | ID | Deuda | Impacto | Sprint para resolver | Referencia |
 | --- | --- | --- | --- | --- |
 | DT-01 | Notificaciones email reales (stub actual con `logger.warning`) | Coordinador no recibe email cuando hay escalamiento real | Sprint 2 | ADR-001, PB-20 |
-| DT-02 | HU-12 PR #11 — 5 problemas arquitecturales (Iván) | Bloquea cierre de Sprint 1 | Sprint 1 (urgente) | PR #11 review comment |
+| DT-02 | ~~HU-12 PR #11 — 5 problemas arquitecturales (Iván)~~ | ~~Bloquea cierre de Sprint 1~~ | ~~Sprint 1 (urgente)~~ | **Resuelto** — PR #11 mergeado a main |
 | DT-03 | Read Replicas Supabase | Dashboards de directivos no optimizados para 10k usuarios | Sprint 3 | PB-21, RNF-04 |
 | DT-04 | Exportar historial 360 a PDF | Funcionalidad Could Have del Historial 360 | Sprint 3 | PB-15 |
 | DT-05 | Frontend HU-10 — indicador visual "escalada por inactividad" | Coordinador ve el escalamiento en log pero no en UI | Sprint 2 | HU-10_resumen §7 |
@@ -243,5 +295,5 @@ La decisión de **no usar Celery** (ADR-001) liberó aproximadamente **5 SP** de
 ---
 
 *Documento preparado por el equipo Alerta Temprana 360.*  
-*Versión 1.1 — Ampliado con evolución de requisitos RF/RNF, pivote SED, deuda técnica — 2026-05-21.*  
+*Versión 2.0 — Actualizado al cierre Sprint 2: ADR-005 (semáforo amarillo), ADR-006 (hand-off 48h), ADR-007 (CI/CD), trazabilidad Sprint 2 completa — 2026-05-21.*  
 *Se actualiza en cada Sprint Review con nuevas decisiones arquitecturales.*
