@@ -39,10 +39,7 @@
 document.addEventListener("DOMContentLoaded", function () {
   window.AT360.historial360.initPage({
     studentId: {{ student_id|default:1 }},
-    studentProfileDataId: "student-profile-data",
-    mockCase: "{{ mock_case|escapejs }}",
-    mockCaseExport: "{{ mock_case_export|escapejs }}",
-    demoRole: "{{ demo_role|escapejs }}"
+    studentProfileDataId: "student-profile-data"
   });
 });
 </script>

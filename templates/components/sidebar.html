@@ -27,6 +27,11 @@
       Dashboard Rector
     </a>
 
+    <a href="{% url 'admin-dashboard' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="5" data-route-prefix="/dashboard/admin/" data-label="Dashboard Admin">
+      <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+      Dashboard Admin
+    </a>
+
     <div class="pt-3 pb-1" data-nivel-min="3">
       <p class="px-3 text-[10px] text-white/40 uppercase tracking-widest font-semibold">Gestión</p>
     </div>
@@ -41,12 +46,12 @@
       Generar OTP
     </a>
 
-    <a href="{% url 'importaciones' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-icon="upload_file" data-label="Importar Datos">
+    <a href="{% url 'admin-carga-delta' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-icon="upload_file" data-label="Importar Datos">
       <span class="material-symbols-outlined text-[18px]">upload_file</span>
       Importar Datos
     </a>
 
-    <a href="{% url 'grupo-confirmacion' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-prefix="/grupo/" data-label="Mis Cursos">
+    <a href="{% url 'confirmacion-grupo' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-contains="/confirmacion/grupo/" data-label="Mis Cursos">
       <span class="material-symbols-outlined text-[18px]">calendar_month</span>
       Mis Cursos
     </a>
@@ -65,7 +70,7 @@
       Registrar Alerta
     </a>
 
-    <a href="{% url 'alert-followup' alerta_id=1 %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-prefix="/alertas/" data-route-contains="/seguimientos/" data-label="Seguimientos">
+    <a href="{% url 'alert-followup' alerta_id=1 %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-contains="/seguimientos/" data-label="Seguimientos">
       <span class="material-symbols-outlined text-[18px]">event_note</span>
       Seguimientos
     </a>
@@ -75,7 +80,7 @@
       Estudiantes
     </a>
 
-    <a href="{% url 'parent-links-management' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-route-prefix="/vinculos/padres/" data-label="Vínculos Padres">
+    <a href="{% url 'admin-vinculos-padres' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-route-prefix="/admin/vinculos-padres/" data-label="Vínculos Padres">
       <span class="material-symbols-outlined text-[18px]">family_restroom</span>
       Vínculos Padres
     </a>
@@ -106,10 +111,10 @@
   </nav>
 
   <div class="p-3 border-t border-white/10">
-    <button id="logoutSidebarBtn" class="flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/50 hover:bg-white/10 hover:text-white/80 transition-colors w-full">
+    <a href="{% url 'logout' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/50 hover:bg-white/10 hover:text-white/80 transition-colors w-full" id="logoutSidebarBtn">
       <span class="material-symbols-outlined text-[18px]">logout</span>
-      Cerrar Sesión
-    </button>
+      Cerrar Sesi&oacute;n
+    </a>
   </div>
 </aside>
 
@@ -131,7 +136,9 @@
 
   var dashboardLink = document.querySelector('#sidebarNav [data-label="Dashboard"]');
   if (dashboardLink) {
-    if (nivelAcceso === 4) {
+    if (nivelAcceso >= 5) {
+      dashboardLink.setAttribute('href', "{% url 'admin-dashboard' %}");
+    } else if (nivelAcceso === 4) {
       dashboardLink.setAttribute('href', "{% url 'rector-dashboard' %}");
     } else if (nivelAcceso >= 3) {
       dashboardLink.setAttribute('href', "{% url 'coordinador-dashboard' %}");
@@ -226,10 +233,15 @@
 
   var logoutBtns = document.querySelectorAll("#logoutSidebarBtn, #logoutBtn");
   logoutBtns.forEach(function(btn) {
-    btn.addEventListener("click", function() {
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("refresh_token");
-      window.location.href = "{% url 'login' %}";
+    btn.addEventListener("click", function(e) {
+      e.preventDefault();
+      if (typeof AT360 !== "undefined" && AT360.auth && AT360.auth.logout) {
+        AT360.auth.logout();
+      } else {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        window.location.href = "{% url 'login' %}";
+      }
     });
   });
 })();

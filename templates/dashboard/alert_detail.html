@@ -30,8 +30,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.AT360.alertaDetallePage.init({
     alertaId: {{ alerta_id|default:1 }},
     alertDataId: "alerta-data",
-    entriesDataId: "seguimientos-data",
-    mockCase: "{{ mock_case|escapejs }}"
+    entriesDataId: "seguimientos-data"
   });
 });
 </script>

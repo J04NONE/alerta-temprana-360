@@ -1,6 +1,10 @@
 from django.urls import path
+from django.views.generic import RedirectView
+from django.http import HttpResponseRedirect
+from django.urls import reverse
 from .views import (
     LoginView,
+    LogoutView,
     NotFoundView,
     TeacherManagementView,
     GenerateOTPView,
@@ -20,13 +24,26 @@ from .views import (
     DocenteDashboardView,
     CoordinadorDashboardView,
     RectorDashboardView,
+    AdminTIDashboardView,
     DashboardRedirectView,
     CentroNotificacionesView,
     AprobarAlertaView,
 )
 
+
+class SeguimientoNuevoRedirect(RedirectView):
+    def get_redirect_url(self, *args, **kwargs):
+        alerta_id = kwargs.get('alerta_id')
+        return reverse('alert-followup', kwargs={'alerta_id': alerta_id})
+
+
+class HandOffRedirect(RedirectView):
+    def get_redirect_url(self, *args, **kwargs):
+        return reverse('traspaso')
+
 urlpatterns = [
     path('', LoginView.as_view(), name='login'),
+    path('auth/logout/', LogoutView.as_view(), name='logout'),
     path('404/', NotFoundView.as_view(), name='not-found'),
     path('admin/usuarios/', TeacherManagementView.as_view(), name='teacher-management'),
     path('admin/generar-otp/', GenerateOTPView.as_view(), name='generate-otp'),
@@ -45,8 +62,17 @@ urlpatterns = [
     path('dashboard/docente/', DocenteDashboardView.as_view(), name='docente-dashboard'),
     path('dashboard/coordinador/', CoordinadorDashboardView.as_view(), name='coordinador-dashboard'),
     path('dashboard/rector/', RectorDashboardView.as_view(), name='rector-dashboard'),
+    path('dashboard/admin/', AdminTIDashboardView.as_view(), name='admin-dashboard'),
     path('admin/datos/importaciones/', ImportacionesAdminView.as_view(), name='importaciones'),
     path('grupo/', GrupoConfirmacionView.as_view(), name='grupo-confirmacion'),
     path('traspaso/', TraspasoView.as_view(), name='traspaso'),
     path('notificaciones/', CentroNotificacionesView.as_view(), name='centro-notificaciones'),
+    # Canonical route aliases
+    path('auth/login/', RedirectView.as_view(pattern_name='login'), name='login-canonical'),
+    path('confirmacion/grupo/', RedirectView.as_view(pattern_name='grupo-confirmacion'), name='confirmacion-grupo'),
+    path('admin/carga-delta/', RedirectView.as_view(pattern_name='importaciones'), name='admin-carga-delta'),
+    path('admin/vinculos-padres/', RedirectView.as_view(pattern_name='parent-links-management'), name='admin-vinculos-padres'),
+    path('estudiantes/<int:student_id>/alertas/nueva/', RedirectView.as_view(pattern_name='alert-registration'), name='estudiante-alerta-nueva'),
+    path('alertas/<int:alerta_id>/seguimiento/nuevo/', SeguimientoNuevoRedirect.as_view(), name='alerta-seguimiento-nuevo'),
+    path('estudiantes/<int:student_id>/hand-off/', HandOffRedirect.as_view(), name='estudiante-hand-off'),
 ]
