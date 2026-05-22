@@ -22,6 +22,11 @@
       Dashboard
     </a>
 
+    <a href="{% url 'rector-dashboard' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="4" data-route-prefix="/dashboard/rector/" data-label="Dashboard Rector">
+      <span class="material-symbols-outlined text-[18px]">account_balance</span>
+      Dashboard Rector
+    </a>
+
     <div class="pt-3 pb-1" data-nivel-min="3">
       <p class="px-3 text-[10px] text-white/40 uppercase tracking-widest font-semibold">Gestión</p>
     </div>
@@ -126,7 +131,9 @@
 
   var dashboardLink = document.querySelector('#sidebarNav [data-label="Dashboard"]');
   if (dashboardLink) {
-    if (nivelAcceso >= 3) {
+    if (nivelAcceso === 4) {
+      dashboardLink.setAttribute('href', "{% url 'rector-dashboard' %}");
+    } else if (nivelAcceso >= 3) {
       dashboardLink.setAttribute('href', "{% url 'coordinador-dashboard' %}");
     } else {
       dashboardLink.setAttribute('href', "{% url 'docente-dashboard' %}");
