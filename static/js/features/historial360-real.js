@@ -126,27 +126,7 @@
       });
     },
     exportPdf: function (params) {
-      var lines = [
-        "Historial 360",
-        "Estudiante: " + params.vm.student.full_name,
-        "ID: " + params.vm.student.masked_id,
-        ""
-      ];
-      params.vm.timeline.forEach(function (a) {
-        lines.push([a.modulo, a.estado, a.nivel_riesgo, formatDate(a.timestamp)].join(" | "));
-        (a.seguimientos || []).forEach(function (s) {
-          lines.push("  - " + s.tipo_intervencion + " | " + formatDate(s.timestamp) + " | " + s.observaciones);
-        });
-      });
-      var blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = "historial-360-" + params.studentId + ".txt";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      window.AT360.ui.flash("historialMessage", "Exportaci\u00f3n PDF institucional pendiente de implementaci\u00f3n en backend.", "warning");
       return Promise.resolve();
     },
     mapError: mapError

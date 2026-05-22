@@ -45,8 +45,17 @@
   };
 
   AT360.auth.logout = AT360.auth.logout || function (redirectUrl) {
-    this.clearTokens();
-    window.location.href = redirectUrl || "/auth/logout/";
+    var self = this;
+    var refresh = localStorage.getItem("refresh_token");
+    if (refresh) {
+      fetch("/auth/logout/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh: refresh }),
+      }).catch(function () {});
+    }
+    self.clearTokens();
+    window.location.href = redirectUrl || "/auth/login/";
   };
 
   AT360.auth.refreshAccessToken = AT360.auth.refreshAccessToken || function () {

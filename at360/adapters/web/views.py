@@ -34,6 +34,12 @@ class LogoutView(TemplateView):
         from django.shortcuts import redirect
         return redirect('login')
 
+    def post(self, request, *args, **kwargs):
+        from django.http import JsonResponse
+        from django.contrib.auth import logout as django_logout
+        django_logout(request)
+        return JsonResponse({'ok': True, 'detail': 'Sesion cerrada.'})
+
 
 class NotFoundView(TemplateView):
     template_name = '404.html'
@@ -60,6 +66,8 @@ class AlertRegistrationView(TemplateView):
             'id', 'first_name', 'last_name', 'email', 'sede_id'
         )
         context['estudiantes'] = list(estudiantes)
+        preselected = self.request.GET.get('estudiante_id')
+        context['estudiante_id'] = int(preselected) if preselected and preselected.isdigit() else None
         return context
 
 

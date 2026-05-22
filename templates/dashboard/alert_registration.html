@@ -242,6 +242,11 @@
     {% endfor %}
   ];
   var ESTUDIANTES = [];
+  {% if estudiante_id %}
+  var PRESELECTED_ID = {{ estudiante_id }};
+  {% else %}
+  var PRESELECTED_ID = null;
+  {% endif %}
 
   function getAuthToken() { return window.AT360.auth.getAccessToken(); }
   function showMessage(text, type) { window.AT360.ui.flash("messageContainer", text, type); }
@@ -557,6 +562,11 @@
         ESTUDIANTES = BOOTSTRAP_ESTUDIANTES.slice();
       }
       initStudentSearch();
+
+      if (PRESELECTED_ID) {
+        var preselected = ESTUDIANTES.find(function (s) { return s.id === PRESELECTED_ID; });
+        if (preselected) selectStudent(preselected);
+      }
     });
   });
 })();
