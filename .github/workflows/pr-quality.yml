@@ -1,0 +1,65 @@
+name: PR Quality Checks
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    name: Validacion de PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 1. Detectar marcadores de merge conflict
+        run: |
+          CONFLICT_FILES=$(grep -rn "^<<<<<<<\|^>>>>>>>" \
+            --include="*.py" --include="*.yml" --include="*.yaml" \
+            --include="*.html" --include="*.js" \
+            at360/ tests/ config/ templates/ static/ 2>/dev/null || true)
+          if [ -n "$CONFLICT_FILES" ]; then
+            echo "ERROR: Se encontraron marcadores de merge conflict:"
+            echo "$CONFLICT_FILES"
+            exit 1
+          fi
+          echo "OK - No hay marcadores de conflicto"
+
+      - name: 2. Verificar sintaxis Python
+        run: |
+          ERROR=0
+          find at360/ tests/ config/ scripts/ -name "*.py" -not -path "*migrations/*" | while read -r f; do
+            if ! python -c "compile(open('$f').read(), '$f', 'exec')" 2>/dev/null; then
+              echo "ERROR de sintaxis en $f"
+              python -c "compile(open('$f').read(), '$f', 'exec')" 2>&1 || true
+              ERROR=1
+            fi
+          done
+          if [ "$ERROR" -eq 1 ]; then exit 1; fi
+          echo "OK - Sintaxis Python valida"
+
+      - name: 3. Verificar CI - sin discover en directorios con tests mixtos
+        run: |
+          DISCOVER_DIRS=$(grep -oP "discover -s tests/hu\d{2}" .github/workflows/ci.yml | grep -oP "tests/hu\d{2}" || true)
+          for dir in $DISCOVER_DIRS; do
+            if grep -qr "from django\|from rest_framework" "$dir/" 2>/dev/null; then
+              echo "ERROR: $dir contiene tests Django pero usa 'discover' en domain-tests"
+              grep -n "$dir" .github/workflows/ci.yml
+              exit 1
+            fi
+          done
+          echo "OK - Sin discover problematico"
+
+      - name: 4. Verificar CI - sin rutas de directorio sin __init__.py propio
+        run: |
+          DIR_ROUTES=$(grep -oP "tests/hu\d{2}(?!/)" .github/workflows/ci.yml | sort -u || true)
+          for dir in $DIR_ROUTES; do
+            if [ ! -f "$dir/__init__.py" ]; then
+              echo "ERROR: $dir se usa como ruta en CI pero no tiene __init__.py"
+              grep -n "$dir" .github/workflows/ci.yml
+              exit 1
+            fi
+          done
+          echo "OK - Todas las rutas de directorio tienen __init__.py"
