@@ -112,7 +112,7 @@ jobs:
         run: python manage.py test tests.hu14 --verbosity=2
 
       - name: HU-16 — API notificaciones
-        run: python manage.py test tests.hu16 --verbosity=2
+        run: python manage.py test tests.hu16.test_notificaciones_api --verbosity=2
 
   # ─────────────────────────────────────────────────────────────────
   # JOB 3: Deploy a Railway — SOLO en main, SOLO si los tests pasan
