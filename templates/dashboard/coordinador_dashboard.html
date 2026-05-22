@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 — Dashboard Coordinador{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+:root {
+  --teal: #0f766e;
+  --teal-light: #14b8a6;
+  --teal-subtle: #f0fdfa;
+  --amber: #d97706;
+  --amber-subtle: #fff7ed;
+  --rose: #e11d48;
+  --rose-subtle: #fff1f2;
+  --green: #16a34a;
+  --green-subtle: #f0fdf4;
+  --slate: #475569;
+  --slate-subtle: #f8fafc;
+}
+
+* { box-sizing: border-box; }
+
+/* Stats bar */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.stat-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  transform: translateY(-1px);
+}
+
+.stat-card .stat-value {
+  font-family: "DM Serif Display", serif;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: #0f172a;
+}
+
+.stat-card .stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.stat-card .stat-sub {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.stat-card.stat-total { border-left: 3px solid var(--teal); }
+.stat-card.stat-activas { border-left: 3px solid var(--amber); }
+.stat-card.stat-criticas { border-left: 3px solid var(--rose); }
+.stat-card.stat-escaladas { border-left: 3px solid #8b5cf6; }
+
+/* Widget grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
+
+.widget-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0;
+  animation: widgetEnter 0.5s ease forwards;
+}
+
+@keyframes widgetEnter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.widget-card:nth-child(1) { animation-delay: 0.05s; }
+.widget-card:nth-child(2) { animation-delay: 0.10s; }
+.widget-card:nth-child(3) { animation-delay: 0.15s; }
+.widget-card:nth-child(4) { animation-delay: 0.20s; }
+.widget-card:nth-child(5) { animation-delay: 0.25s; }
+.widget-card:nth-child(6) { animation-delay: 0.30s; }
+
+.widget-card.full-width { grid-column: 1 / -1; }
+@media (max-width: 1024px) {
+  .widget-card.full-width { grid-column: 1; }
+}
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid #f1f5f9;
+  background: var(--slate-subtle);
+}
+
+.widget-header h3 {
+  font-family: "DM Serif Display", serif;
+  font-size: 1rem;
+  color: #0f172a;
+  margin: 0;
+}
+
+.widget-header .widget-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.widget-body {
+  padding: 6px 0;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.widget-body::-webkit-scrollbar { width: 4px; }
+.widget-body::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+
+/* Widget items */
+.widget-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #f8fafc;
+  transition: background 0.15s;
+  text-decoration: none;
+  color: inherit;
+}
+
+.widget-item:last-child { border-bottom: none; }
+.widget-item:hover { background: var(--teal-subtle); }
+
+.widget-item .wi-indicator {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.wi-indicator.critico { background: var(--rose); box-shadow: 0 0 0 3px rgba(225,29,72,0.12); }
+.wi-indicator.alto { background: var(--amber); box-shadow: 0 0 0 3px rgba(217,119,6,0.12); }
+.wi-indicator.medio { background: var(--teal-light); box-shadow: 0 0 0 3px rgba(20,184,166,0.12); }
+.wi-indicator.info { background: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,0.12); }
+
+.widget-item .wi-body { flex: 1; min-width: 0; }
+.widget-item .wi-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.widget-item .wi-meta {
+  font-size: 0.6875rem;
+  color: #94a3b8;
+  margin-top: 1px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.widget-item .wi-tag {
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+
+.wi-tag.critico { background: var(--rose-subtle); color: var(--rose); }
+.wi-tag.alto { background: var(--amber-subtle); color: var(--amber); }
+.wi-tag.medio { background: #f0f9ff; color: #0284c7; }
+.wi-tag.activa { background: #fef9c3; color: #a16207; }
+.wi-tag.seguimiento { background: #e0f2fe; color: #0369a1; }
+
+.widget-item .wi-time {
+  font-size: 0.625rem;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+/* Module bars */
+.mod-bars { padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+
+.mod-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mod-bar-label {
+  width: 80px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.mod-bar-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.mod-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.mod-bar-fill.critico { background: var(--rose); }
+.mod-bar-fill.alto { background: var(--amber); }
+.mod-bar-fill.medio { background: var(--teal-light); }
+.mod-bar-fill.baja { background: var(--teal); }
+
+.mod-bar-count {
+  width: 24px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: right;
+  font-family: "DM Serif Display", serif;
+}
+
+/* Search bar for historial */
+.historial-search-wrap {
+  padding: 14px 18px;
+}
+
+.historial-search {
+  display: flex;
+  gap: 8px;
+}
+
+.historial-search input {
+  flex: 1;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  color: #1e293b;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.historial-search input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.historial-search button {
+  height: 38px;
+  padding: 0 18px;
+  background: var(--teal);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.historial-search button:hover { opacity: 0.85; }
+
+/* Empty states */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 18px;
+  gap: 6px;
+  color: #94a3b8;
+}
+
+.empty-state .material-symbols-outlined { font-size: 32px; }
+.empty-state p { font-size: 0.75rem; margin: 0; }
+
+/* Revocacion item */
+.wi-reason {
+  font-size: 0.6875rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+@media (max-width: 768px) {
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .dashboard-grid { gap: 12px; }
+  .widget-card { animation-delay: 0s !important; }
+}
+</style>
+{% endblock %}
+
+{% block body_class %}bg-background{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto" id="mainContent">
+    {% include "components/header.html" with page_title="Dashboard" page_subtitle="P-05 · Panel de monitoreo — Coordinador" %}
+
+    <div class="p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <div id="loadingContainer" class="flex flex-col items-center justify-center py-24 gap-4 text-gray-400">
+        <span class="material-symbols-outlined text-[48px] animate-spin">sync</span>
+        <p class="text-sm font-medium">Cargando dashboard...</p>
+      </div>
+
+      <div id="errorContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3 text-risk-high">
+        <span class="material-symbols-outlined text-[48px]">error_outline</span>
+        <p class="text-sm font-medium" id="errorMessage">No se pudo cargar el dashboard.</p>
+        <button id="retryBtn" class="mt-2 px-5 py-2 border border-gray-200 rounded-sm text-sm text-gray-600 hover:bg-gray-50 transition-colors">Reintentar</button>
+      </div>
+
+      <div id="emptyContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
+        <span class="material-symbols-outlined text-[48px]">space_dashboard</span>
+        <p class="text-sm font-medium">No hay datos disponibles para esta sede.</p>
+      </div>
+
+      <div id="contentContainer" class="hidden space-y-6">
+
+        <div class="stats-bar" id="statsBar"></div>
+
+        <div class="dashboard-grid" id="dashboardGrid">
+          <div class="widget-card" id="widgetModulos">
+            <div class="widget-header">
+              <h3>Alertas por m&oacute;dulo</h3>
+              <span class="widget-badge" id="badgeModulos">0</span>
+            </div>
+            <div class="mod-bars" id="modBars"></div>
+          </div>
+
+          <div class="widget-card" id="widgetAlertas">
+            <div class="widget-header">
+              <h3>Alertas recientes</h3>
+              <span class="widget-badge" id="badgeAlertas">0</span>
+            </div>
+            <div class="widget-body" id="alertasList"></div>
+          </div>
+
+          <div class="widget-card" id="widgetEscalados">
+            <div class="widget-header">
+              <h3>Casos escalados</h3>
+              <span class="widget-badge" id="badgeEscalados">0</span>
+            </div>
+            <div class="widget-body" id="escaladosList"></div>
+          </div>
+
+          <div class="widget-card" id="widgetPendientes">
+            <div class="widget-header">
+              <h3>Pendientes de revisión</h3>
+              <span class="widget-badge" id="badgePendientes">0</span>
+            </div>
+            <div class="widget-body" id="pendientesList"></div>
+          </div>
+
+          <div class="widget-card" id="widgetRevocaciones">
+            <div class="widget-header">
+              <h3>Revocaciones recientes</h3>
+              <span class="widget-badge" id="badgeRevocaciones">0</span>
+            </div>
+            <div class="widget-body" id="revocacionesList"></div>
+          </div>
+
+          <div class="widget-card full-width" id="widgetHistorial">
+            <div class="widget-header">
+              <h3>Buscar historial 360</h3>
+            </div>
+            <div class="historial-search-wrap">
+              <div class="historial-search">
+                <input type="text" id="historialSearchInput" placeholder="ID del estudiante (ej. 77) o nombre..." autocomplete="off">
+                <button id="historialSearchBtn"><span class="material-symbols-outlined" style="font-size:18px">search</span> Ir al historial</button>
+              </div>
+              <p style="font-size:0.6875rem;color:#94a3b8;margin-top:8px;">Ingresa el ID numérico o nombre de un estudiante para ver su Historial 360 completo.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/coordinador_dashboard.js' %}"></script>
+{% endblock %}

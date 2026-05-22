@@ -17,7 +17,7 @@
     El JavaScript filtra los items segun el JWT del usuario.
     {% endcomment %}
 
-    <a href="{% url 'not-found' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="1" data-icon="dashboard" data-label="Dashboard">
+    <a href="{% url 'coordinador-dashboard' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-route-prefix="/dashboard/coordinador/" data-label="Dashboard">
       <span class="material-symbols-outlined text-[18px]">dashboard</span>
       Dashboard
     </a>

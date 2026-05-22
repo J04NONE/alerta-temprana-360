@@ -8,6 +8,7 @@ urlpatterns = [
     path('api/v1/alertas/', include('at360.adapters.api.alertas.urls')),
     path('api/v1/alertas/<int:alerta_id>/seguimientos/', include('at360.adapters.api.seguimientos.urls')),
     path('api/v1/auditoria/', include('at360.adapters.api.auditoria.urls')),
+    path('api/v1/dashboard/', include('at360.adapters.api.dashboard.urls')),
     path('api/v1/estudiantes/', include('at360.adapters.api.historial.urls')),
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),

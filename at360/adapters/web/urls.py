@@ -17,6 +17,7 @@ from .views import (
     TraspasoView,
     PerfilEstudianteView,
     EstudiantesListView,
+    CoordinadorDashboardView,
 )
 
 urlpatterns = [
@@ -34,6 +35,7 @@ urlpatterns = [
     path('estudiantes/', EstudiantesListView.as_view(), name='lista-estudiantes'),
     path('estudiantes/<int:student_id>/', PerfilEstudianteView.as_view(), name='perfil-estudiante'),
     path('estudiantes/<int:student_id>/historial/', StudentHistory360View.as_view(), name='student-history-360'),
+    path('dashboard/coordinador/', CoordinadorDashboardView.as_view(), name='coordinador-dashboard'),
     path('admin/datos/importaciones/', ImportacionesAdminView.as_view(), name='importaciones'),
     path('grupo/', GrupoConfirmacionView.as_view(), name='grupo-confirmacion'),
     path('traspaso/', TraspasoView.as_view(), name='traspaso'),
