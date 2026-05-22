@@ -116,6 +116,7 @@ class TestRegistroPadre(TestCase):
             'correo': 'carlos.padre@gmail.com',
             'nombre_completo': 'Carlos Rodríguez',
             'sede_id': 1,
+            'contrasena': 'Padre1234!',
         }, format='json')
 
         self.assertEqual(response.status_code, 201)
@@ -134,6 +135,7 @@ class TestRegistroPadre(TestCase):
             'correo': 'mama@gmail.com',
             'nombre_completo': 'Mamá Rodríguez',
             'sede_id': 1,
+            'contrasena': 'Padre1234!',
         }, format='json')
 
         padre = UsuarioORM.objects.get(email='mama@gmail.com')
@@ -149,6 +151,7 @@ class TestRegistroPadre(TestCase):
             'correo': 'padre.marcado@gmail.com',
             'nombre_completo': 'Padre Marcado',
             'sede_id': 1,
+            'contrasena': 'Padre1234!',
         }, format='json')
 
         hash_ = hashlib.sha256(self.otp_valido.encode()).hexdigest()
@@ -164,6 +167,7 @@ class TestRegistroPadre(TestCase):
             'correo': 'vinculo@gmail.com',
             'nombre_completo': 'Padre Vinculado',
             'sede_id': 1,
+            'contrasena': 'Padre1234!',
         }, format='json')
 
         padre = UsuarioORM.objects.get(email='vinculo@gmail.com')
@@ -181,6 +185,7 @@ class TestRegistroPadre(TestCase):
             'correo': 'audit.padre@gmail.com',
             'nombre_completo': 'Padre Auditado',
             'sede_id': 2,
+            'contrasena': 'Padre1234!',
         }, format='json')
 
         log = LogAuditoriaORM.objects.get(evento='PADRE_VINCULADO')
@@ -199,6 +204,7 @@ class TestRegistroPadre(TestCase):
             'correo': 'tarde@gmail.com',
             'nombre_completo': 'Llegó Tarde',
             'sede_id': 1,
+            'contrasena': 'Padre1234!',
         }, format='json')
 
         self.assertEqual(response.status_code, 400)
@@ -218,6 +224,7 @@ class TestRegistroPadre(TestCase):
             'correo': 'duplicado@gmail.com',
             'nombre_completo': 'Duplicado',
             'sede_id': 1,
+            'contrasena': 'Padre1234!',
         }, format='json')
 
         self.assertEqual(response.status_code, 400)
@@ -233,6 +240,7 @@ class TestRegistroPadre(TestCase):
             'correo': 'fantasma@gmail.com',
             'nombre_completo': 'Token Fantasma',
             'sede_id': 1,
+            'contrasena': 'Padre1234!',
         }, format='json')
 
         self.assertEqual(response.status_code, 400)
@@ -247,6 +255,7 @@ class TestRegistroPadre(TestCase):
             'correo': 'novaccount@gmail.com',
             'nombre_completo': 'Sin Cuenta',
             'sede_id': 1,
+            'contrasena': 'Padre1234!',
         }, format='json')
 
         self.assertFalse(UsuarioORM.objects.filter(email='novaccount@gmail.com').exists())
