@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone, timedelta
 from django.http import Http404, JsonResponse, HttpResponse
 from django.views.generic import TemplateView
 from django.views.decorators.csrf import csrf_exempt
@@ -7,6 +8,8 @@ from at360.adapters.db.usuarios.models import UsuarioORM
 from at360.adapters.db.alertas.models import AlertaORM
 from at360.adapters.db.seguimientos.models import SeguimientoORM
 from at360.adapters.db.vinculos.models import VinculoPadreEstudianteORM
+from at360.adapters.db.grupos.models import GrupoAsignacionORM
+from at360.adapters.db.datos.models import DatoAcademicoORM
 from at360.adapters.db.datos.importacion_log_db import ImportacionLogRepositorioDB
 
 
@@ -224,6 +227,114 @@ class ImportacionesAdminView(TemplateView):
         repo.guardar(tipo=tipo, archivo=archivo, actor_id=actor_id, resultado=resultado, estado=estado)
 
         return JsonResponse({'ok': True})
+
+
+class PerfilEstudianteView(TemplateView):
+    template_name = 'dashboard/perfil_estudiante.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        student_id = kwargs.get('student_id')
+        ahora = datetime.now(tz=timezone.utc)
+
+        estudiante = UsuarioORM.objects.filter(id=student_id).first()
+        if not estudiante:
+            raise Http404('Estudiante no encontrado.')
+
+        context['student_id'] = student_id
+
+        perfil = {
+            'id': estudiante.id,
+            'full_name': (f"{estudiante.first_name or ''} {estudiante.last_name or ''}").strip() or f"Estudiante #{student_id}",
+            'email': estudiante.email or '',
+            'sede_id': estudiante.sede_id,
+            'sede_nombre': f"Sede #{estudiante.sede_id}" if estudiante.sede_id else "Sin sede",
+            'username': estudiante.username or '',
+        }
+        context['perfil'] = perfil
+
+        vinculo = VinculoPadreEstudianteORM.objects.filter(
+            estudiante_id=student_id, activo=True
+        ).order_by('-vinculado_en').first()
+        guardian = None
+        if vinculo:
+            padre = UsuarioORM.objects.filter(id=vinculo.padre_id).first()
+            if padre:
+                guardian = {
+                    'nombre': (f"{padre.first_name or ''} {padre.last_name or ''}").strip() or f"Padre #{padre.id}",
+                    'email': padre.email or '',
+                    'vinculado_en': vinculo.vinculado_en.isoformat() if vinculo.vinculado_en else None,
+                }
+        context['guardian'] = guardian
+
+        asignacion = GrupoAsignacionORM.objects.filter(
+            estudiante_id=student_id, activo=True
+        ).first()
+        docente_actual = None
+        if asignacion:
+            doc = UsuarioORM.objects.filter(id=asignacion.docente_id).first()
+            if doc:
+                vigente = (
+                    asignacion.vigente_hasta
+                    and asignacion.vigente_hasta > ahora
+                )
+                semaforo = 'verde' if vigente else 'rojo'
+                if asignacion.novedad_pendiente:
+                    semaforo = 'amarillo'
+                docente_actual = {
+                    'id': doc.id,
+                    'nombre': (f"{doc.first_name or ''} {doc.last_name or ''}").strip() or f"Docente #{doc.id}",
+                    'email': doc.email or '',
+                    'confirmado_en': asignacion.confirmado_en.isoformat() if asignacion.confirmado_en else None,
+                    'vigente_hasta': asignacion.vigente_hasta.isoformat() if asignacion.vigente_hasta else None,
+                    'semaforo': semaforo,
+                    'novedad_pendiente': asignacion.novedad_pendiente,
+                }
+        context['docente_actual'] = docente_actual
+
+        alertas_qs = AlertaORM.objects.filter(estudiante_id=student_id)
+        total_alertas = alertas_qs.count()
+        activas = alertas_qs.filter(estado__in=['activa', 'en_seguimiento']).count()
+        criticas = alertas_qs.filter(estado__in=['activa', 'en_seguimiento'], nivel_riesgo='critico').count()
+        altas = alertas_qs.filter(estado__in=['activa', 'en_seguimiento'], nivel_riesgo='alto').count()
+        medias = alertas_qs.filter(estado__in=['activa', 'en_seguimiento'], nivel_riesgo='medio').count()
+
+        recientes = list(alertas_qs.order_by('-timestamp').values(
+            'id', 'modulo', 'estado', 'nivel_riesgo', 'descripcion', 'timestamp'
+        )[:5])
+
+        for a in recientes:
+            a['timestamp'] = a['timestamp'].isoformat() if a['timestamp'] else None
+            a['descripcion'] = (a['descripcion'] or '')[:120]
+
+        context['alert_summary'] = {
+            'total': total_alertas,
+            'activas': activas,
+            'criticas': criticas,
+            'altas': altas,
+            'medias': medias,
+            'recientes': recientes,
+        }
+
+        datos_academicos = DatoAcademicoORM.objects.filter(estudiante_id=student_id)
+        academico = None
+        if datos_academicos.exists():
+            notas = list(datos_academicos.values_list('nota', flat=True))
+            promedio = sum(notas) / len(notas) if notas else 0
+            materias = datos_academicos.values('asignatura').distinct().count()
+            riesgo = any(n == 0 for n in notas)
+            academico = {
+                'promedio': round(promedio, 1),
+                'materias': materias,
+                'riesgo': riesgo,
+            }
+        context['academico'] = academico
+
+        return context
+
+
+class EstudiantesListView(TemplateView):
+    template_name = 'dashboard/listado_estudiantes.html'
 
 
 class GrupoConfirmacionView(TemplateView):

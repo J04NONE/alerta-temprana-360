@@ -1,0 +1,398 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 — Estudiantes{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+:root {
+  --teal: #0f766e;
+  --teal-light: #14b8a6;
+  --teal-subtle: #f0fdfa;
+  --amber: #d97706;
+  --amber-subtle: #fff7ed;
+  --rose: #e11d48;
+  --rose-subtle: #fff1f2;
+  --green: #16a34a;
+  --green-subtle: #f0fdf4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.filter-group {
+  position: relative;
+}
+
+.filter-group select,
+.filter-group input {
+  height: 40px;
+  padding: 0 36px 0 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.8125rem;
+  color: #1e293b;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  min-width: 150px;
+}
+
+.filter-group select:focus,
+.filter-group input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.filter-group .material-symbols-outlined {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.filter-group.search input {
+  padding-left: 38px;
+  min-width: 220px;
+}
+
+.filter-group.search .material-symbols-outlined {
+  right: auto;
+  left: 10px;
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: #94a3b8;
+  cursor: pointer;
+  display: none;
+  background: none;
+  border: none;
+  padding: 2px;
+}
+.search-clear:hover { color: #64748b; }
+
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-card .stat-value {
+  font-family: "DM Serif Display", serif;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: #0f172a;
+}
+
+.stat-card .stat-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+
+.stat-card.stat-total { border-left: 3px solid var(--teal); }
+.stat-card.stat-alertas { border-left: 3px solid var(--amber); }
+.stat-card.stat-riesgo { border-left: 3px solid var(--rose); }
+
+.semaforo-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  position: relative;
+}
+.semaforo-dot.verde { background: var(--green); box-shadow: 0 0 0 4px rgba(22,163,74,0.12); }
+.semaforo-dot.amarillo { background: var(--amber); box-shadow: 0 0 0 4px rgba(217,119,6,0.12); }
+.semaforo-dot.rojo { background: var(--rose); box-shadow: 0 0 0 4px rgba(225,29,72,0.12); }
+
+.est-row {
+  opacity: 0;
+  animation: rowEnter 0.45s ease forwards;
+}
+@keyframes rowEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.est-table-wrap {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.est-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.est-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.est-table thead th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.6875rem;
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 2px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.est-table tbody tr {
+  cursor: pointer;
+  transition: background 0.15s;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.est-table tbody tr:last-child { border-bottom: none; }
+.est-table tbody tr:hover { background: var(--teal-subtle); }
+.est-table tbody td { padding: 14px 16px; vertical-align: middle; color: #1e293b; }
+
+.badge-alertas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.badge-alertas.has-alertas {
+  background: var(--amber-subtle);
+  color: var(--amber);
+}
+
+.badge-alertas.many-alertas {
+  background: var(--rose-subtle);
+  color: var(--rose);
+}
+
+.tag-riesgo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tag-riesgo.si { background: var(--rose-subtle); color: var(--rose); }
+.tag-riesgo.no { background: #f1f5f9; color: #94a3b8; }
+
+.est-name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.est-code {
+  color: #94a3b8;
+  font-size: 0.75rem;
+  font-family: "DM Serif Display", serif;
+  font-style: italic;
+}
+
+.est-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+}
+
+.btn-action:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-subtle); }
+.btn-action .material-symbols-outlined { font-size: 18px; }
+
+@media (max-width: 768px) {
+  .est-table thead { display: none; }
+  .est-table,
+  .est-table tbody,
+  .est-table tbody tr,
+  .est-table tbody td { display: block; }
+  .est-table tbody tr {
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 0;
+  }
+  .est-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border: none;
+  }
+  .est-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+  }
+  .filters-bar { flex-direction: column; align-items: stretch; }
+  .filter-group select,
+  .filter-group input { width: 100%; min-width: 0; }
+  .filter-group.search input { min-width: 0; }
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block body_class %}bg-background{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto" id="mainContent">
+    {% include "components/header.html" with page_title="Estudiantes" page_subtitle="P-08 · Listado general de estudiantes" %}
+
+    <div class="p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <div id="loadingContainer" class="flex flex-col items-center justify-center py-24 gap-4 text-gray-400">
+        <span class="material-symbols-outlined text-[48px] animate-spin">sync</span>
+        <p class="text-sm font-medium">Cargando listado de estudiantes...</p>
+      </div>
+
+      <div id="errorContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3 text-risk-high">
+        <span class="material-symbols-outlined text-[48px]">error_outline</span>
+        <p class="text-sm font-medium" id="errorMessage">No se pudo cargar el listado de estudiantes.</p>
+        <button id="retryBtn" class="mt-2 px-5 py-2 border border-gray-200 rounded-sm text-sm text-gray-600 hover:bg-gray-50 transition-colors">Reintentar</button>
+      </div>
+
+      <div id="emptyContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
+        <span class="material-symbols-outlined text-[48px]">group_off</span>
+        <p class="text-sm font-medium">No hay estudiantes disponibles.</p>
+      </div>
+
+      <div id="contentContainer" class="hidden space-y-6">
+
+        <div class="stats-bar" id="statsBar"></div>
+
+        <div class="filters-bar" id="filtersBar">
+          <div class="filter-group search">
+            <span class="material-symbols-outlined">search</span>
+            <input type="text" id="filterSearch" placeholder="Buscar por nombre o código..." autocomplete="off">
+            <button class="search-clear" id="searchClear" aria-label="Limpiar búsqueda">&times;</button>
+          </div>
+          <div class="filter-group">
+            <select id="filterSemaforo">
+              <option value="">Todos los semáforos</option>
+              <option value="verde">Verde</option>
+              <option value="amarillo">Amarillo</option>
+              <option value="rojo">Rojo</option>
+            </select>
+            <span class="material-symbols-outlined">arrow_drop_down</span>
+          </div>
+          <div class="filter-group">
+            <select id="filterRiesgo">
+              <option value="">Todos los riesgos</option>
+              <option value="si">Con riesgo</option>
+              <option value="no">Sin riesgo</option>
+            </select>
+            <span class="material-symbols-outlined">arrow_drop_down</span>
+          </div>
+          <div class="filter-group">
+            <select id="filterAlertas">
+              <option value="">Todas las alertas</option>
+              <option value="con">Con alertas activas</option>
+              <option value="sin">Sin alertas</option>
+            </select>
+            <span class="material-symbols-outlined">arrow_drop_down</span>
+          </div>
+        </div>
+
+        <div class="est-table-wrap">
+          <table class="est-table" id="estTable">
+            <thead>
+              <tr>
+                <th>Estudiante</th>
+                <th>Semáforo</th>
+                <th>Docente actual</th>
+                <th>Alertas</th>
+                <th>Riesgo</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="estTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="noResultsContainer" class="hidden flex flex-col items-center justify-center py-16 gap-3 text-gray-400">
+          <span class="material-symbols-outlined text-[40px]">search_off</span>
+          <p class="text-sm font-medium">Ningún estudiante coincide con los filtros.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/listado_estudiantes.js' %}"></script>
+{% endblock %}
