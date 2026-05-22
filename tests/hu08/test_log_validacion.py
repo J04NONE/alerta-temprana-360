@@ -72,18 +72,18 @@ class TestRegistrarLogValidacion(unittest.TestCase):
         )
 
     def test_validar_alerta_retorna_hash_sha256(self):
-        resultado = self._uc().ejecutar(1, _coordinador())
+        resultado = self._uc().ejecutar(1, _coordinador(), pin='1234')
         self.assertIn('hash_sha256', resultado)
         self.assertEqual(len(resultado['hash_sha256']), 64)
 
     def test_validar_alerta_cambia_estado_a_validada(self):
         uc = self._uc()
-        uc.ejecutar(1, _coordinador())
+        uc.ejecutar(1, _coordinador(), pin='1234')
         self.assertEqual(self.alerta_repo._alertas[1].estado, 'validada')
 
     def test_validar_registra_log_de_auditoria(self):
         uc = self._uc()
-        uc.ejecutar(1, _coordinador())
+        uc.ejecutar(1, _coordinador(), pin='1234')
         self.assertEqual(len(self.auditoria_repo.logs), 1)
         log = self.auditoria_repo.logs[0]
         self.assertEqual(log['evento'], 'ALERTA_VALIDADA')
@@ -91,17 +91,17 @@ class TestRegistrarLogValidacion(unittest.TestCase):
 
     def test_log_incluye_hash_en_detalle(self):
         uc = self._uc()
-        resultado = uc.ejecutar(1, _coordinador())
+        resultado = uc.ejecutar(1, _coordinador(), pin='1234')
         log = self.auditoria_repo.logs[0]
         self.assertEqual(log['detalle']['hash_sha256'], resultado['hash_sha256'])
 
     def test_alerta_inexistente_lanza_value_error(self):
         uc = self._uc(alertas=[])
         with self.assertRaises(ValueError):
-            uc.ejecutar(999, _coordinador())
+            uc.ejecutar(999, _coordinador(), pin='1234')
 
     def test_resultado_incluye_mensaje_y_exito(self):
-        resultado = self._uc().ejecutar(1, _coordinador())
+        resultado = self._uc().ejecutar(1, _coordinador(), pin='1234')
         self.assertTrue(resultado['exito'])
         self.assertIn('mensaje', resultado)
 

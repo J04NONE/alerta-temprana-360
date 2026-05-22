@@ -12,11 +12,12 @@ class AlertaORM(models.Model):
         ('MOD-06', 'Trastornos de Aprendizaje'),
     ]
 
-    ESTADO_CHOICES = [
-        ('activa', 'Activa'),
-        ('en_seguimiento', 'En Seguimiento'),
-        ('remitida', 'Remitida a Orientacion'),
-        ('cerrada', 'Cerrada'),
+   ESTADO_CHOICES = [
+    	('activa', 'Activa'),
+    	('en_seguimiento', 'En Seguimiento'),
+    	('remitida', 'Remitida a Orientacion'),
+    	('validada', 'Validada por Coordinador'),
+    	('cerrada', 'Cerrada'),
     ]
 
     NIVEL_RIESGO_CHOICES = [
