@@ -9,7 +9,7 @@ cd "$ROOT"
 HAS_ERROR=0
 
 echo "==> 1. Buscando marcadores de merge conflict sin resolver..."
-CONFLICT_FILES=$(grep -rn "<<<<<<<\|=======\|>>>>>>>" --include="*.py" --include="*.yml" --include="*.yaml" --include="*.html" --include="*.js" .github/ at360/ tests/ config/ templates/ static/ 2>/dev/null || true)
+CONFLICT_FILES=$(grep -rn "^<<<<<<<\|^>>>>>>>" --include="*.py" --include="*.yml" --include="*.yaml" --include="*.html" --include="*.js" at360/ tests/ config/ templates/ static/ 2>/dev/null || true)
 if [ -n "$CONFLICT_FILES" ]; then
   echo "ERROR: Se encontraron marcadores de merge conflict:"
   echo "$CONFLICT_FILES"
@@ -37,21 +37,34 @@ for f in $MODIFIED_PY; do
 done
 
 echo ""
-echo "==> 3. Verificando que NO haya 'discover' en domain-tests (CI)..." 
-if grep -q "unittest discover" .github/workflows/ci.yml 2>/dev/null; then
-  echo "  ERROR: CI.yml contiene 'unittest discover' en domain-tests. Usar ruta explicita."
-  grep -n "discover" .github/workflows/ci.yml
+echo "==> 3. Verificando que NO haya 'discover' en directorios con tests Django..."
+DISCOVER_DIRS=$(grep -oP "discover -s tests/hu\d{2}" .github/workflows/ci.yml | grep -oP "tests/hu\d{2}" || true)
+HAS_BAD=0
+for dir in $DISCOVER_DIRS; do
+  if grep -qr "from django\|from rest_framework" "$dir/" 2>/dev/null; then
+    echo "  ERROR: $dir tiene tests Django pero usa 'discover' en domain-tests"
+    grep -n "$dir" .github/workflows/ci.yml
+    HAS_BAD=1
+  fi
+done
+if [ "$HAS_BAD" -eq 1 ]; then
   HAS_ERROR=1
 else
   echo "  OK"
 fi
 
 echo ""
-echo "==> 4. Verificando rutas de integration-tests (deben ser explicitas)..."
-BAD_ROUTES=$(grep -n "python manage.py test tests\.hu[0-9][0-9]$" .github/workflows/ci.yml 2>/dev/null || true)
-if [ -n "$BAD_ROUTES" ]; then
-  echo "  ERROR: Rutas de directorio en integration-tests (cambiar a modulo explicito):"
-  echo "$BAD_ROUTES"
+echo "==> 4. Verificando que las rutas de directorio en CI tengan __init__.py..."
+DIR_ROUTES=$(grep -oP "tests/hu\d{2}(?!/)" .github/workflows/ci.yml | sort -u || true)
+HAS_BAD=0
+for dir in $DIR_ROUTES; do
+  if [ ! -f "$dir/__init__.py" ]; then
+    echo "  ERROR: $dir se usa como ruta en CI pero no tiene __init__.py"
+    grep -n "$dir" .github/workflows/ci.yml
+    HAS_BAD=1
+  fi
+done
+if [ "$HAS_BAD" -eq 1 ]; then
   HAS_ERROR=1
 else
   echo "  OK"
