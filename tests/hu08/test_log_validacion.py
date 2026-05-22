@@ -1,0 +1,110 @@
+"""
+Tests de aceptacion HU-08 — Visto Bueno del Coordinador (Log ALERTA_VALIDADA)
+"""
+import unittest
+from datetime import datetime, timezone
+
+from at360.domain.alerta import Alerta
+from at360.domain.usuario import Usuario, NivelAcceso, RolUsuario
+from at360.ports.repositories import IAlertaRepository, IAuditoriaRepository
+from at360.application.use_cases.registrar_log_validacion import RegistrarLogValidacionUseCase
+
+
+class AlertaRepoEnMemoria(IAlertaRepository):
+
+    def __init__(self, alertas=None):
+        self._alertas = {a.id: a for a in (alertas or [])}
+
+    def guardar(self, alerta): return alerta
+    def listar_por_estudiante(self, eid): return []
+    def listar_activas_por_criticidad(self): return []
+
+    def buscar_por_id(self, alerta_id):
+        if alerta_id not in self._alertas:
+            raise ValueError(f'Alerta {alerta_id} no encontrada')
+        return self._alertas[alerta_id]
+
+    def actualizar_estado(self, alerta_id, nuevo_estado):
+        alerta = self._alertas[alerta_id]
+        actualizada = Alerta(
+            id=alerta.id, modulo=alerta.modulo, estado=nuevo_estado,
+            nivel_riesgo=alerta.nivel_riesgo, descripcion=alerta.descripcion,
+            estudiante_id=alerta.estudiante_id, docente_id=alerta.docente_id,
+            timestamp=alerta.timestamp,
+        )
+        self._alertas[alerta_id] = actualizada
+        return actualizada
+
+
+class AuditoriaRepoEnMemoria(IAuditoriaRepository):
+
+    def __init__(self):
+        self.logs = []
+
+    def registrar(self, actor_correo, evento, detalle):
+        self.logs.append({'actor': actor_correo, 'evento': evento, 'detalle': detalle})
+
+
+def _coordinador():
+    return Usuario(
+        id=2, correo='coord@ied.co', nombre_completo='Coordinador',
+        rol=RolUsuario.COORDINADOR, sede_id=1, nivel_acceso=NivelAcceso.COORDINADOR
+    )
+
+
+def _alerta_activa():
+    return Alerta(
+        id=1, modulo='MOD-01', estado='activa', nivel_riesgo='critico',
+        descripcion='Descripcion del incidente',
+        estudiante_id=10, docente_id=5,
+        timestamp=datetime.now(tz=timezone.utc),
+    )
+
+
+class TestRegistrarLogValidacion(unittest.TestCase):
+
+    def _uc(self, alertas=None):
+        self.alerta_repo    = AlertaRepoEnMemoria(alertas or [_alerta_activa()])
+        self.auditoria_repo = AuditoriaRepoEnMemoria()
+        return RegistrarLogValidacionUseCase(
+            alerta_repo    = self.alerta_repo,
+            auditoria_repo = self.auditoria_repo,
+        )
+
+    def test_validar_alerta_retorna_hash_sha256(self):
+        resultado = self._uc().ejecutar(1, _coordinador())
+        self.assertIn('hash_sha256', resultado)
+        self.assertEqual(len(resultado['hash_sha256']), 64)
+
+    def test_validar_alerta_cambia_estado_a_validada(self):
+        uc = self._uc()
+        uc.ejecutar(1, _coordinador())
+        self.assertEqual(self.alerta_repo._alertas[1].estado, 'validada')
+
+    def test_validar_registra_log_de_auditoria(self):
+        uc = self._uc()
+        uc.ejecutar(1, _coordinador())
+        self.assertEqual(len(self.auditoria_repo.logs), 1)
+        log = self.auditoria_repo.logs[0]
+        self.assertEqual(log['evento'], 'ALERTA_VALIDADA')
+        self.assertEqual(log['actor'], 'coord@ied.co')
+
+    def test_log_incluye_hash_en_detalle(self):
+        uc = self._uc()
+        resultado = uc.ejecutar(1, _coordinador())
+        log = self.auditoria_repo.logs[0]
+        self.assertEqual(log['detalle']['hash_sha256'], resultado['hash_sha256'])
+
+    def test_alerta_inexistente_lanza_value_error(self):
+        uc = self._uc(alertas=[])
+        with self.assertRaises(ValueError):
+            uc.ejecutar(999, _coordinador())
+
+    def test_resultado_incluye_mensaje_y_exito(self):
+        resultado = self._uc().ejecutar(1, _coordinador())
+        self.assertTrue(resultado['exito'])
+        self.assertIn('mensaje', resultado)
+
+
+if __name__ == '__main__':
+    unittest.main()
