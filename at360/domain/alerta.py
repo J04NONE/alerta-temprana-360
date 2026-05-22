@@ -21,5 +21,6 @@ class Alerta:
     estado_nna:          str | None = None        # 'estable', 'alterado', 'riesgo_inminente'
     testigos_evidencias: str | None = None
     registro_acciones:   str | None = None
-    timestamp:           datetime | None = None
-    checklist_sed:       dict | None = None
+    timestamp:              datetime | None = None
+    checklist_sed:          dict | None = None
+    ultimo_seguimiento_en:  datetime | None = None

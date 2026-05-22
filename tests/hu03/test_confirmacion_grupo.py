@@ -90,6 +90,7 @@ class AlertaRepoEnMemoria(IAlertaRepository):
     def buscar_por_id(self, alerta_id: int) -> Alerta: raise NotImplementedError
     def actualizar_estado(self, alerta_id: int, nuevo_estado: str) -> Alerta: raise NotImplementedError
     def listar_activas_por_criticidad(self) -> list: return []
+    def actualizar_ultimo_seguimiento(self, alerta_id, timestamp): pass
 
     def listar_por_estudiante(self, estudiante_id: int) -> list[Alerta]:
         return [a for a in self._alertas if a.estudiante_id == estudiante_id]
