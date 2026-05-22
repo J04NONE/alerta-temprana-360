@@ -337,6 +337,10 @@ class EstudiantesListView(TemplateView):
     template_name = 'dashboard/listado_estudiantes.html'
 
 
+class CoordinadorDashboardView(TemplateView):
+    template_name = 'dashboard/coordinador_dashboard.html'
+
+
 class GrupoConfirmacionView(TemplateView):
     template_name = 'dashboard/grupo_confirmacion.html'
 
