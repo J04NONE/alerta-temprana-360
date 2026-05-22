@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     'at360.adapters.db.seguimientos',
     'at360.adapters.db.datos',
     'at360.adapters.db.grupos',
+    'at360.adapters.db.notificaciones',
     'at360.adapters.db.traspasos',
 ]
 

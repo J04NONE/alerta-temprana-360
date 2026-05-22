@@ -348,6 +348,10 @@ class CoordinadorDashboardView(TemplateView):
     template_name = 'dashboard/coordinador_dashboard.html'
 
 
+class CentroNotificacionesView(TemplateView):
+    template_name = 'dashboard/centro_notificaciones.html'
+
+
 class DashboardRedirectView(TemplateView):
     def get(self, request, *args, **kwargs):
         from at360.adapters.api.auth.resolvers import resolve_domain_user

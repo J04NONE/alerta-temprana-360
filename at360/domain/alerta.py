@@ -3,7 +3,7 @@ from datetime import datetime
 
 
 MODULOS_VALIDOS = {'MOD-01', 'MOD-02', 'MOD-03', 'MOD-04', 'MOD-05', 'MOD-06'}
-ESTADOS_VALIDOS = {'activa', 'en_seguimiento', 'remitida', 'cerrada'}
+ESTADOS_VALIDOS  = {'activa', 'en_seguimiento', 'remitida', 'cerrada', 'validada'}
 NIVELES_RIESGO  = {'critico', 'alto', 'medio'}
 ESTADOS_NNA_VALIDOS = {'estable', 'alterado', 'riesgo_inminente'}
 
