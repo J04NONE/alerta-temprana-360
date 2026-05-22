@@ -360,6 +360,10 @@ class CoordinadorDashboardView(TemplateView):
     template_name = 'dashboard/coordinador_dashboard.html'
 
 
+class RectorDashboardView(TemplateView):
+    template_name = 'dashboard/rector_dashboard.html'
+
+
 class AprobarAlertaView(TemplateView):
     template_name = 'dashboard/aprobar_alerta.html'
 
@@ -465,7 +469,10 @@ class DashboardRedirectView(TemplateView):
         if actor.rol == RolUsuario.DOCENTE:
             from django.shortcuts import redirect
             return redirect('docente-dashboard')
-        if actor.rol in (RolUsuario.COORDINADOR, RolUsuario.RECTOR, RolUsuario.ADMIN_TI):
+        if actor.rol == RolUsuario.RECTOR:
+            from django.shortcuts import redirect
+            return redirect('rector-dashboard')
+        if actor.rol in (RolUsuario.COORDINADOR, RolUsuario.ADMIN_TI):
             from django.shortcuts import redirect
             return redirect('coordinador-dashboard')
         from django.shortcuts import redirect

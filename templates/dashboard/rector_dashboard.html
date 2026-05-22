@@ -1,0 +1,470 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 — Dashboard Rector{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+:root {
+  --navy: #0f172a;
+  --navy-medium: #1e293b;
+  --navy-light: #334155;
+  --gold: #b45309;
+  --gold-bright: #f59e0b;
+  --gold-subtle: #fef3c7;
+  --gold-light: #fffbeb;
+  --teal: #0d9488;
+  --teal-subtle: #f0fdfa;
+  --rose: #e11d48;
+  --rose-subtle: #fff1f2;
+  --slate: #475569;
+  --slate-light: #94a3b8;
+  --slate-subtle: #f1f5f9;
+  --warm-bg: #fafaf9;
+  --card-border: #e7e5e4;
+}
+
+* { box-sizing: border-box; }
+
+body { background: var(--warm-bg); }
+
+/* Stats bar */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: box-shadow 0.2s, transform 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.stat-card:hover {
+  box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+  transform: translateY(-2px);
+}
+
+.stat-card.stat-total::before { background: var(--navy); }
+.stat-card.stat-activas::before { background: var(--gold-bright); }
+.stat-card.stat-cerradas::before { background: var(--teal); }
+.stat-card.stat-tasa::before { background: var(--navy-light); }
+
+.stat-card .stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+}
+
+.stat-card .stat-label {
+  font-family: 'Source Sans Pro', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate-light);
+}
+
+.stat-card .stat-sub {
+  font-size: 0.7rem;
+  color: var(--slate-light);
+  margin-top: 2px;
+}
+
+/* Widget grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
+
+.widget-card {
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  overflow: hidden;
+  opacity: 0;
+  animation: widgetEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes widgetEnter {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.widget-card:nth-child(1) { animation-delay: 0.04s; }
+.widget-card:nth-child(2) { animation-delay: 0.08s; }
+.widget-card:nth-child(3) { animation-delay: 0.12s; }
+.widget-card:nth-child(4) { animation-delay: 0.16s; }
+.widget-card:nth-child(5) { animation-delay: 0.20s; }
+
+.widget-card.full-width { grid-column: 1 / -1; }
+@media (max-width: 1100px) {
+  .widget-card.full-width { grid-column: 1; }
+}
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #f5f5f4;
+  background: #fff;
+}
+
+.widget-header h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--navy);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.widget-header .widget-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-family: 'Source Sans Pro', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--slate-subtle);
+  color: var(--slate);
+}
+
+.widget-body {
+  padding: 4px 0;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.widget-body::-webkit-scrollbar { width: 5px; }
+.widget-body::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+
+/* Widget items */
+.widget-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border-bottom: 1px solid #fafaf9;
+  transition: background 0.15s;
+  text-decoration: none;
+  color: inherit;
+}
+.widget-item:hover { background: var(--gold-light); }
+.widget-item:last-child { border-bottom: none; }
+
+.widget-item .wi-indicator {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.wi-indicator.critico { background: var(--rose); }
+.wi-indicator.alto { background: var(--gold); }
+.wi-indicator.medio { background: var(--teal); }
+
+.widget-item .wi-body { flex: 1; min-width: 0; }
+.widget-item .wi-title {
+  font-family: 'Source Sans Pro', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.widget-item .wi-meta {
+  font-size: 0.6875rem;
+  color: var(--slate-light);
+  margin-top: 1px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.widget-item .wi-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 7px;
+  border-radius: 3px;
+}
+
+.wi-tag.critico { background: var(--rose-subtle); color: var(--rose); }
+.wi-tag.alto { background: var(--gold-subtle); color: var(--gold); }
+.wi-tag.medio { background: #f0f9ff; color: #0284c7; }
+
+.widget-item .wi-time {
+  font-size: 0.625rem;
+  color: #d6d3d1;
+  white-space: nowrap;
+}
+
+/* Riesgo academico table */
+.ra-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Source Sans Pro', sans-serif;
+  font-size: 0.8125rem;
+}
+
+.ra-table th {
+  text-align: left;
+  padding: 10px 20px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate-light);
+  border-bottom: 1px solid #f5f5f4;
+  background: var(--warm-bg);
+}
+
+.ra-table td {
+  padding: 10px 20px;
+  border-bottom: 1px solid #fafaf9;
+  color: var(--navy);
+}
+
+.ra-table tr:last-child td { border-bottom: none; }
+
+.ra-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.ra-indicator.nota-cero { background: var(--rose-subtle); color: var(--rose); }
+.ra-indicator.matriculas { background: var(--gold-subtle); color: var(--gold); }
+
+/* Modulo detalle table */
+.mod-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Source Sans Pro', sans-serif;
+  font-size: 0.8125rem;
+}
+
+.mod-table th {
+  text-align: left;
+  padding: 10px 20px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate-light);
+  border-bottom: 1px solid #f5f5f4;
+  background: var(--warm-bg);
+}
+
+.mod-table td {
+  padding: 10px 20px;
+  border-bottom: 1px solid #fafaf9;
+  color: var(--navy);
+}
+
+.mod-table tr:last-child td { border-bottom: none; }
+
+.mod-table .mod-cell {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.mod-table .count-cell {
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.mod-table .count-cell.critico { color: var(--rose); }
+.mod-table .count-cell.alto { color: var(--gold); }
+.mod-table .count-cell.medio { color: var(--teal); }
+
+/* Load CSV button */
+.btn-carga {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-family: 'Source Sans Pro', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  text-decoration: none;
+}
+
+.btn-carga:hover {
+  background: var(--navy-medium);
+  transform: translateY(-1px);
+}
+
+.carga-info {
+  font-family: 'Source Sans Pro', sans-serif;
+  font-size: 0.75rem;
+  color: var(--slate-light);
+  margin-top: 10px;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.carga-info span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.carga-info strong {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Empty states */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  gap: 6px;
+  color: var(--slate-light);
+}
+
+.empty-state .material-symbols-outlined { font-size: 32px; }
+.empty-state p { font-size: 0.75rem; margin: 0; }
+
+@media (max-width: 768px) {
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .dashboard-grid { gap: 14px; }
+  .widget-card { animation-delay: 0s !important; }
+}
+</style>
+{% endblock %}
+
+{% block body_class %}bg-background{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto" id="mainContent">
+    {% include "components/header.html" with page_title="Dashboard Rector" page_subtitle="P-06 · Visi&oacute;n institucional — Rector" %}
+
+    <div class="p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <div id="loadingContainer" class="flex flex-col items-center justify-center py-24 gap-4 text-gray-400">
+        <span class="material-symbols-outlined text-[48px] animate-spin">sync</span>
+        <p class="text-sm font-medium">Cargando dashboard...</p>
+      </div>
+
+      <div id="errorContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3 text-risk-high">
+        <span class="material-symbols-outlined text-[48px]">error_outline</span>
+        <p class="text-sm font-medium" id="errorMessage">No se pudo cargar el dashboard.</p>
+        <button id="retryBtn" class="mt-2 px-5 py-2 border border-gray-200 rounded-sm text-sm text-gray-600 hover:bg-gray-50 transition-colors">Reintentar</button>
+      </div>
+
+      <div id="emptyContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
+        <span class="material-symbols-outlined text-[48px]">space_dashboard</span>
+        <p class="text-sm font-medium">No hay datos disponibles para esta sede.</p>
+      </div>
+
+      <div id="contentContainer" class="hidden space-y-6">
+
+        <div class="stats-bar" id="statsBar"></div>
+
+        <div class="dashboard-grid" id="dashboardGrid">
+
+          <div class="widget-card" id="widgetRiesgo">
+            <div class="widget-header">
+              <h3>Riesgo acad&eacute;mico</h3>
+              <span class="widget-badge" id="badgeRiesgo">0</span>
+            </div>
+            <div class="widget-body" id="riesgoBody"></div>
+          </div>
+
+          <div class="widget-card" id="widgetEscaladas">
+            <div class="widget-header">
+              <h3>Alertas escaladas</h3>
+              <span class="widget-badge" id="badgeEscaladas">0</span>
+            </div>
+            <div class="widget-body" id="escaladasList"></div>
+          </div>
+
+          <div class="widget-card" id="widgetCarga">
+            <div class="widget-header">
+              <h3>Carga masiva</h3>
+            </div>
+            <div class="widget-body" style="padding:16px 20px" id="cargaBody"></div>
+          </div>
+
+          <div class="widget-card" id="widgetModulos">
+            <div class="widget-header">
+              <h3>Alertas por m&oacute;dulo</h3>
+            </div>
+            <div class="widget-body" id="modulosBody"></div>
+          </div>
+
+          <div class="widget-card full-width" id="widgetEscaladasFull">
+            <div class="widget-header">
+              <h3>Alertas escaladas &mdash; detalle</h3>
+              <span class="widget-badge" id="badgeEscaladasFull">0</span>
+            </div>
+            <div class="widget-body" id="escaladasFullList"></div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/rector_dashboard.js' %}"></script>
+{% endblock %}
