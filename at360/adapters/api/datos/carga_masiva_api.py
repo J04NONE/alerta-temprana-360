@@ -18,10 +18,7 @@ class CargaMasivaView(APIView):
     def post(self, request):
 
         usuario_dominio = resolve_domain_user(request.user)
-        if usuario_dominio.nivel_acceso not in (
-            NivelAcceso.RECTOR,
-            NivelAcceso.COORDINADOR,
-        ):
+        if usuario_dominio.nivel_acceso != NivelAcceso.ADMIN_TI:
             return Response(
                 {'detalle': 'No tienes permiso para realizar cargas masivas.'},
                 status=status.HTTP_403_FORBIDDEN

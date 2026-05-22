@@ -73,7 +73,7 @@
                   <tr class="hover:bg-surface-container-low transition-colors">
                     <td class="px-4 py-3 text-gray-700 font-medium">{{ log.archivo }}</td>
                     <td class="px-4 py-3">{% if log.estado == 'exitoso' %}<span class="text-xs px-2 py-0.5 rounded-sm bg-risk-low/10 text-risk-low font-medium">Exitoso</span>{% else %}<span class="text-xs px-2 py-0.5 rounded-sm bg-risk-high/10 text-risk-high font-medium">Fallido</span>{% endif %}</td>
-                    <td class="px-4 py-3 text-gray-500 text-xs max-w-[200px] truncate">{{ log.resultado.mensaje|default:log.resultado.detalle|default:"—" }}</td>
+                    <td class="px-4 py-3 text-gray-500 text-xs max-w-[200px] truncate">{% if log.resultado.mensaje %}{{ log.resultado.mensaje }}{% elif log.resultado.detalle %}{{ log.resultado.detalle }}{% else %}&mdash;{% endif %}</td>
                     <td class="px-4 py-3 text-gray-400 text-xs">{{ log.creado_en|date:"d/m/Y H:i" }}</td>
                   </tr>
                   {% empty %}
@@ -133,7 +133,7 @@
                   <tr class="hover:bg-surface-container-low transition-colors">
                     <td class="px-4 py-3 text-gray-700 font-medium">{{ log.archivo }}</td>
                     <td class="px-4 py-3">{% if log.estado == 'exitoso' %}<span class="text-xs px-2 py-0.5 rounded-sm bg-risk-low/10 text-risk-low font-medium">Exitoso</span>{% else %}<span class="text-xs px-2 py-0.5 rounded-sm bg-risk-high/10 text-risk-high font-medium">Fallido</span>{% endif %}</td>
-                    <td class="px-4 py-3 text-gray-500 text-xs max-w-[200px] truncate">{{ log.resultado.mensaje|default:log.resultado.detalle|default:"—" }}</td>
+                    <td class="px-4 py-3 text-gray-500 text-xs max-w-[200px] truncate">{% if log.resultado.mensaje %}{{ log.resultado.mensaje }}{% elif log.resultado.detalle %}{{ log.resultado.detalle }}{% else %}&mdash;{% endif %}</td>
                     <td class="px-4 py-3 text-gray-400 text-xs">{{ log.creado_en|date:"d/m/Y H:i" }}</td>
                   </tr>
                   {% empty %}

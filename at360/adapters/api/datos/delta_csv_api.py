@@ -19,7 +19,7 @@ class DeltaCSVView(APIView):
 
     def post(self, request):
         usuario = resolve_domain_user(request.user)
-        if usuario.nivel_acceso not in (NivelAcceso.RECTOR, NivelAcceso.COORDINADOR):
+        if usuario.nivel_acceso != NivelAcceso.ADMIN_TI:
             return Response(
                 {'detalle': 'No tienes permiso para cargar novedades de matrícula.'},
                 status=status.HTTP_403_FORBIDDEN,

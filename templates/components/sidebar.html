@@ -49,7 +49,7 @@
       <a href="{% url 'confirmacion-grupo' %}" class="sidebar-item" data-nivel-min="2" data-label="confirmacion-grupo" data-group="principal" data-step="2" data-icon="calendar_month" data-route-contains="/confirmacion/grupo/">Mis Cursos</a>
       <a href="{% url 'alert-followup' alerta_id=1 %}" class="sidebar-item" data-nivel-min="2" data-label="alert-followup" data-group="principal" data-step="4" data-icon="event_note" data-route-contains="/seguimientos/">Seguimientos</a>
       <a href="{% url 'traspaso' %}" class="sidebar-item" data-nivel-min="2" data-label="traspaso" data-group="principal" data-step="5" data-icon="swap_horiz" data-route-prefix="/traspaso/">Traspaso</a>
-      <a href="{% url 'admin-carga-delta' %}" class="sidebar-item" data-nivel-min="3" data-label="importar-datos" data-group="complementario" data-icon="upload_file" data-route-prefix="/admin/carga-delta/">Importar Datos</a>
+      <a href="{% url 'admin-carga-delta' %}" class="sidebar-item" data-nivel-min="5" data-label="importar-datos" data-group="complementario" data-icon="upload_file" data-route-prefix="/admin/carga-delta/">Importar Datos</a>
       <a href="{% url 'centro-notificaciones' %}" class="sidebar-item" data-nivel-min="1" data-label="notificaciones" data-group="complementario" data-icon="notifications" data-route-prefix="/notificaciones/" id="sidebarNotifLink">Notificaciones</a>
     </div>
   </nav>
@@ -82,7 +82,7 @@
 
   var FLUJO_PRINCIPAL = {
     5: ['admin-dashboard', 'teacher-management', 'generate-otp', 'importar-datos'],
-    4: ['rector-dashboard', 'lista-estudiantes', 'student-history-360', 'importar-datos'],
+    4: ['rector-dashboard', 'lista-estudiantes', 'student-history-360'],
     3: ['coordinador-dashboard', 'lista-estudiantes', 'alert-registration', 'vinculos-padres'],
     2: ['docente-dashboard', 'confirmacion-grupo', 'alert-registration', 'alert-followup', 'traspaso'],
     1: ['notificaciones']
