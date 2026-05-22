@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 — {{ perfil.full_name }}{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+:root {
+  --profile-teal: #0f766e;
+  --profile-teal-light: #ccfbf1;
+  --profile-teal-dark: #134e4a;
+  --profile-amber: #d97706;
+  --profile-amber-light: #fef3c7;
+  --profile-rose: #e11d48;
+  --profile-rose-light: #ffe4e6;
+  --profile-slate: #475569;
+  --profile-slate-light: #f1f5f9;
+}
+
+.profile-heading {
+  font-family: "DM Serif Display", serif;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+.profile-card {
+  opacity: 0;
+  animation: profileFade 0.6s ease forwards;
+}
+@keyframes profileFade {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stat-card {
+  opacity: 0;
+  animation: statFade 0.5s ease forwards;
+}
+@keyframes statFade {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.stat-card:nth-child(1) { animation-delay: 0.10s; }
+.stat-card:nth-child(2) { animation-delay: 0.18s; }
+.stat-card:nth-child(3) { animation-delay: 0.26s; }
+.stat-card:nth-child(4) { animation-delay: 0.34s; }
+
+.info-card {
+  opacity: 0;
+  animation: statFade 0.5s ease forwards;
+}
+.info-card:nth-child(1) { animation-delay: 0.15s; }
+.info-card:nth-child(2) { animation-delay: 0.25s; }
+
+.alert-row {
+  opacity: 0;
+  animation: statFade 0.4s ease forwards;
+}
+.alert-row:nth-child(1) { animation-delay: 0.10s; }
+.alert-row:nth-child(2) { animation-delay: 0.16s; }
+.alert-row:nth-child(3) { animation-delay: 0.22s; }
+.alert-row:nth-child(4) { animation-delay: 0.28s; }
+.alert-row:nth-child(5) { animation-delay: 0.34s; }
+
+.avatar-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "DM Serif Display", serif;
+  font-style: italic;
+  font-size: 32px;
+  font-weight: 700;
+  color: white;
+  background: linear-gradient(135deg, var(--profile-teal), #14b8a6);
+  box-shadow: 0 4px 16px rgba(15,118,110,0.25);
+  flex-shrink: 0;
+}
+
+.stat-value {
+  font-family: "DM Serif Display", serif;
+  font-style: italic;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.riesgo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.riesgo-badge.critico { background: var(--profile-rose-light); color: #9f1239; }
+.riesgo-badge.alto { background: #ffedd5; color: #9a3412; }
+.riesgo-badge.medio { background: var(--profile-amber-light); color: #92400e; }
+.riesgo-badge.bajo { background: var(--profile-teal-light); color: #065f46; }
+
+.estado-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.estado-dot.activa { background: var(--profile-rose); }
+.estado-dot.en_seguimiento { background: var(--profile-amber); }
+.estado-dot.cerrada { background: #9ca3af; }
+
+.semaforo-indicator {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.semaforo-indicator.verde { background: #16a34a; }
+.semaforo-indicator.amarillo { background: var(--profile-amber); }
+.semaforo-indicator.rojo { background: var(--profile-rose); }
+
+.action-btn {
+  transition: all 0.2s ease;
+}
+.action-btn:hover {
+  transform: translateY(-1px);
+}
+
+.no-alertas {
+  opacity: 0;
+  animation: statFade 0.5s ease forwards;
+  animation-delay: 0.15s;
+}
+</style>
+{% endblock %}
+
+{% block body_class %}bg-[#f8fafc]{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto">
+    {% include "components/header.html" with page_title=perfil.full_name page_subtitle="P-09 · Perfil del Estudiante" %}
+
+    <div class="p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-6">
+
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <div class="profile-card bg-white rounded-sm shadow-sm border border-gray-200 overflow-hidden">
+        <div class="h-2" style="background:linear-gradient(90deg,var(--profile-teal),#14b8a6,var(--profile-amber))"></div>
+        <div class="p-6 lg:p-8">
+          <div class="flex items-start gap-5">
+            <div class="avatar-circle">
+              {{ perfil.full_name|first|upper }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h1 class="profile-heading text-3xl text-[var(--profile-teal-dark)] leading-tight">{{ perfil.full_name }}</h1>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-sm text-gray-500">
+                <span class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px] text-gray-400">badge</span>
+                  ID #{{ perfil.id }}
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px] text-gray-400">location_on</span>
+                  {{ perfil.sede_nombre }}
+                </span>
+                {% if perfil.email %}
+                <span class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-[16px] text-gray-400">mail</span>
+                  {{ perfil.email }}
+                </span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% if docente_actual or guardian or academico %}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% if docente_actual %}
+        <div class="info-card bg-white rounded-sm shadow-sm border border-gray-200 p-5">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[22px] text-[var(--profile-teal)]">school</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Docente Responsable</p>
+              <p class="font-semibold text-gray-900 mt-0.5 text-sm truncate">{{ docente_actual.nombre }}</p>
+              <p class="text-xs text-gray-400 truncate">{{ docente_actual.email }}</p>
+              <div class="flex items-center gap-3 mt-2 text-xs">
+                <span class="flex items-center gap-1.5">
+                  <span class="semaforo-indicator {{ docente_actual.semaforo }}"></span>
+                  Semáforo {{ docente_actual.semaforo|capfirst }}
+                </span>
+                {% if docente_actual.vigente_hasta %}
+                <span class="text-gray-400">Vence: {{ docente_actual.vigente_hasta|date:"d/m/Y" }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if guardian %}
+        <div class="info-card bg-white rounded-sm shadow-sm border border-gray-200 p-5">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[22px] text-[var(--profile-teal)]">family_restroom</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Acudiente</p>
+              <p class="font-semibold text-gray-900 mt-0.5 text-sm truncate">{{ guardian.nombre }}</p>
+              <p class="text-xs text-gray-400 truncate">{{ guardian.email }}</p>
+              {% if guardian.vinculado_en %}
+              <p class="text-xs text-gray-400 mt-1">Vinculado desde {{ guardian.vinculado_en|date:"d/m/Y" }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if academico %}
+        <div class="info-card bg-white rounded-sm shadow-sm border border-gray-200 p-5">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[22px] text-[var(--profile-teal)]">bar_chart</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Rendimiento Académico</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span class="stat-value text-2xl" style="color:{% if academico.riesgo %}var(--profile-rose){% else %}#16a34a{% endif %}">{{ academico.promedio }}</span>
+                <span class="text-xs text-gray-400">promedio · {{ academico.materias }} materia{{ academico.materias|pluralize:"s" }}</span>
+              </div>
+              {% if academico.riesgo %}
+              <span class="riesgo-badge critico mt-1">Riesgo académico detectado</span>
+              {% else %}
+              <span class="riesgo-badge bajo mt-1">Sin riesgo académico</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if alert_summary %}
+      <div class="bg-white rounded-sm shadow-sm border border-gray-200 overflow-hidden">
+        <div class="p-6 lg:p-8">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 class="profile-heading text-xl text-[var(--profile-teal-dark)]">Alertas registradas</h2>
+              <p class="text-sm text-gray-500 mt-0.5">{{ alert_summary.total }} en total · {{ alert_summary.activas }} activas</p>
+            </div>
+            <div class="hidden sm:flex items-center gap-2">
+              <a href="{% url 'student-history-360' student_id=perfil.id %}"
+                 class="action-btn px-4 py-2 bg-white border border-gray-200 rounded-sm text-xs font-semibold text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]">history</span>
+                Ver Historial 360
+              </a>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 mb-6">
+            <div class="stat-card flex-1 min-w-[100px] bg-[var(--profile-rose-light)] rounded-sm p-4 text-center">
+              <div class="stat-value text-[var(--profile-rose)]">{{ alert_summary.criticas }}</div>
+              <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mt-1">Críticas</p>
+            </div>
+            <div class="stat-card flex-1 min-w-[100px] bg-[#ffedd5] rounded-sm p-4 text-center">
+              <div class="stat-value text-[#c2410c]">{{ alert_summary.altas }}</div>
+              <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mt-1">Altas</p>
+            </div>
+            <div class="stat-card flex-1 min-w-[100px] bg-[var(--profile-amber-light)] rounded-sm p-4 text-center">
+              <div class="stat-value text-[var(--profile-amber-dark)]">{{ alert_summary.medias }}</div>
+              <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mt-1">Medias</p>
+            </div>
+            <div class="stat-card flex-1 min-w-[100px] bg-[var(--profile-teal-light)] rounded-sm p-4 text-center">
+              <div class="stat-value text-[var(--profile-teal-dark)]">{{ alert_summary.activas }}</div>
+              <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mt-1">Activas</p>
+            </div>
+          </div>
+
+          {% if alert_summary.recientes %}
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left text-xs uppercase tracking-wider text-gray-500">
+                  <th class="pb-3 pr-4 font-semibold">Módulo</th>
+                  <th class="pb-3 pr-4 font-semibold">Estado</th>
+                  <th class="pb-3 pr-4 font-semibold hidden sm:table-cell">Riesgo</th>
+                  <th class="pb-3 pr-4 font-semibold hidden md:table-cell">Descripción</th>
+                  <th class="pb-3 font-semibold text-right">Fecha</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                {% for a in alert_summary.recientes %}
+                <tr class="alert-row hover:bg-gray-50 transition-colors">
+                  <td class="py-3 pr-4">
+                    <a href="{% url 'alert-detail' alerta_id=a.id %}" class="font-medium text-[var(--profile-teal)] hover:underline">{{ a.modulo }}</a>
+                  </td>
+                  <td class="py-3 pr-4">
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class="estado-dot {{ a.estado }}"></span>
+                      <span class="text-xs text-gray-600">{{ a.estado|title }}</span>
+                    </span>
+                  </td>
+                  <td class="py-3 pr-4 hidden sm:table-cell">
+                    <span class="riesgo-badge {{ a.nivel_riesgo }}">{{ a.nivel_riesgo }}</span>
+                  </td>
+                  <td class="py-3 pr-4 hidden md:table-cell text-xs text-gray-500 max-w-[200px] truncate">{{ a.descripcion|default:"—" }}</td>
+                  <td class="py-3 text-right text-xs text-gray-400 whitespace-nowrap">{{ a.timestamp|date:"d/m/Y H:i"|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-4 text-center sm:hidden">
+            <a href="{% url 'student-history-360' student_id=perfil.id %}"
+               class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--profile-teal)] hover:underline">
+              Ver todas las alertas
+              <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+            </a>
+          </div>
+          {% else %}
+          <div class="no-alertas text-center py-8 text-gray-400">
+            <span class="material-symbols-outlined text-[36px]">check_circle</span>
+            <p class="text-sm mt-1 font-medium">No hay alertas registradas para este estudiante.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <a href="{% url 'alert-registration' %}"
+           class="action-btn px-5 py-2.5 bg-[var(--profile-teal)] text-white rounded-sm text-sm font-semibold hover:opacity-90 transition-all flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">notification_important</span>
+          Registrar Alerta
+        </a>
+        <a href="{% url 'traspaso' %}"
+           class="action-btn px-5 py-2.5 border border-gray-200 rounded-sm text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+          Iniciar Traspaso
+        </a>
+        <a href="{% url 'student-history-360' student_id=perfil.id %}"
+           class="action-btn px-5 py-2.5 border border-gray-200 rounded-sm text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">history</span>
+          Historial 360
+        </a>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/perfil_estudiante.js' %}"></script>
+{% endblock %}
