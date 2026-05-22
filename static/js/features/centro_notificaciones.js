@@ -205,15 +205,9 @@
     });
 
     document.getElementById("markAllBtn").addEventListener("click", function () {
-      var token = getToken();
-      if (!token) return;
-      fetch("/api/v1/notificaciones/marcar-todas-leidas/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (d.ok) {
+      api(API.notificaciones + "marcar-todas-leidas/", { method: "POST", authRequired: true })
+        .then(function (res) {
+          if (res.ok) {
             AT360.notificaciones.actualizarBadge();
             cargarNotificaciones();
           }

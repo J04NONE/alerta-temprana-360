@@ -42,6 +42,9 @@ class AlertaRepositorioDB(IAlertaRepository):
         AlertaORM.objects.filter(pk=alerta_id).update(estado=nuevo_estado)
         return self._to_domain(AlertaORM.objects.get(pk=alerta_id))
 
+    def actualizar_ultimo_seguimiento(self, alerta_id: int, timestamp) -> None:
+        AlertaORM.objects.filter(pk=alerta_id).update(ultimo_seguimiento_en=timestamp)
+
     def listar_activas_por_criticidad(self) -> list[Alerta]:
         qs = (
             AlertaORM.objects
@@ -67,4 +70,5 @@ class AlertaRepositorioDB(IAlertaRepository):
             registro_acciones=orm.registro_acciones,
             timestamp=orm.timestamp,
             checklist_sed=orm.checklist_sed,
+            ultimo_seguimiento_en=orm.ultimo_seguimiento_en,
         )

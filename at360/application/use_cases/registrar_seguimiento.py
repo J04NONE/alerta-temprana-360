@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from at360.domain.seguimiento import Seguimiento, TIPOS_INTERVENCION
 from at360.application.dtos.seguimiento_dto import SeguimientoDTO
 from at360.ports.repositories import ISeguimientoRepository, IAlertaRepository
@@ -39,6 +41,7 @@ class RegistrarSeguimientoUseCase:
             timestamp=None,
         )
         resultado = self._seguimiento_repo.guardar(seguimiento)
+        self._alerta_repo.actualizar_ultimo_seguimiento(dto.alerta_id, datetime.now(tz=timezone.utc))
 
         if alerta.estado == 'activa':
             self._alerta_repo.actualizar_estado(dto.alerta_id, 'en_seguimiento')

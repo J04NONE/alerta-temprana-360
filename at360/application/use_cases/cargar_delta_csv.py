@@ -130,6 +130,20 @@ class CargarDeltaCSVUseCase:
                             'num_alertas':     len(alertas_activas),
                         },
                     )
+                    self._auditoria_repo.registrar(
+                        actor_correo = ACTOR_SISTEMA,
+                        evento       = 'NOTIFICACION_COORDINADOR_RETIRO_BLOQUEADO',
+                        detalle      = {
+                            'estudiante_id': estudiante_id,
+                            'nombre':        nombre,
+                            'docente_id':    origen_id,
+                            'num_alertas':   len(alertas_activas),
+                            'mensaje': (
+                                f'El estudiante {nombre} (id={estudiante_id}) no pudo ser retirado '
+                                f'porque tiene {len(alertas_activas)} alerta(s) activa(s) sin resolver.'
+                            ),
+                        },
+                    )
                 else:
                     try:
                         self._grupo_repo.remover_estudiante(origen_id, estudiante_id)

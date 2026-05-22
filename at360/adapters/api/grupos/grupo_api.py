@@ -7,6 +7,7 @@ from at360.adapters.api.auth.resolvers import resolve_domain_user
 from at360.domain.usuario import NivelAcceso
 from at360.adapters.db.grupos.grupo_db import GrupoRepositorioDB
 from at360.adapters.db.alertas.alerta_db import AlertaRepositorioDB
+from at360.adapters.db.traspasos.traspaso_db import TraspasoRepositorioDB
 from at360.application.use_cases.confirmar_grupo import (
     ListarGrupoUseCase,
     ConfirmarGrupoUseCase,
@@ -70,6 +71,7 @@ class RemoverEstudianteView(APIView):
             asignacion = RemoverEstudianteUseCase(
                 grupo_repo=GrupoRepositorioDB(),
                 alerta_repo=AlertaRepositorioDB(),
+                traspaso_repo=TraspasoRepositorioDB(),
             ).ejecutar(docente, estudiante_id)
         except PermisoDenegadoError as e:
             return Response({'detail': str(e)}, status=status.HTTP_403_FORBIDDEN)
