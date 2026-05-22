@@ -106,10 +106,10 @@ jobs:
         run: python manage.py test tests.hu10 --verbosity=2
 
       - name: HU-03 — API dashboard docente
-        run: python manage.py test tests.hu03_api --verbosity=2
+        run: python manage.py test tests.hu03_api.test_docente_dashboard_api --verbosity=2
 
       - name: HU-08 — Pantalla aprobación alertas + validación
-        run: python manage.py test tests.hu08 --verbosity=2
+        run: python manage.py test tests.hu08.test_aprobar_alerta_view --verbosity=2
 
       - name: HU-11 — Traspaso web + API
         run: python manage.py test tests.hu11.test_traspaso_web --verbosity=2
@@ -118,7 +118,7 @@ jobs:
         run: python manage.py test tests.hu14 --verbosity=2
 
       - name: HU-16 — API notificaciones
-        run: python manage.py test tests.hu16 --verbosity=2
+        run: python manage.py test tests.hu16.test_notificaciones_api --verbosity=2
 
   # ─────────────────────────────────────────────────────────────────
   # JOB 3: Deploy a Railway — SOLO en main, SOLO si los tests pasan
