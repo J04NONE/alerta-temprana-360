@@ -20,7 +20,7 @@ class RegistrarLogValidacionUseCase:
         self._alerta_repo = alerta_repo
         self._auditoria_repo = auditoria_repo
 
-    def ejecutar(self, alerta_id: int, coordinador: Usuario, pin: str) -> dict:
+    def ejecutar(self, alerta_id: int, coordinador: Usuario, pin_hash: str) -> dict:
 
         try:
             alerta = self._alerta_repo.buscar_por_id(alerta_id)
@@ -43,6 +43,7 @@ class RegistrarLogValidacionUseCase:
             'timestamp': str(alerta.timestamp),
             'aprobado_por': coordinador.correo,
             'aprobado_en': str(datetime.now(tz=timezone.utc)),
+            'pin_hash': pin_hash,
         }
 
         contenido_str = json.dumps(contenido_aprobado, ensure_ascii=False, sort_keys=True)

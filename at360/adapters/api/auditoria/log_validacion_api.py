@@ -1,3 +1,6 @@
+import hashlib
+
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -14,8 +17,6 @@ class LogValidacionView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, alerta_id: int):
-
-        # Bug 1 fix: verificar que el usuario se resolvió correctamente
         usuario_dominio = resolve_domain_user(request.user)
         if usuario_dominio is None or usuario_dominio.nivel_acceso < NivelAcceso.COORDINADOR:
             return Response(
@@ -23,7 +24,6 @@ class LogValidacionView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        # Bug 2 fix: el PIN se pasa al use case para verificación real
         pin = request.data.get('pin')
         if not pin:
             return Response(
@@ -31,21 +31,23 @@ class LogValidacionView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if not request.user.check_password(pin):
+            return Response(
+                {'detail': 'PIN incorrecto.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        pin_hash = hashlib.sha256(pin.encode('utf-8')).hexdigest()
+
         try:
             uc = RegistrarLogValidacionUseCase(
                 alerta_repo    = AlertaRepositorioDB(),
                 auditoria_repo = DjangoAuditoriaRepository(),
             )
-            # Bug 2 fix: pasar pin al use case
-            resultado = uc.ejecutar(alerta_id, coordinador=usuario_dominio, pin=pin)
-
-        # Bug 3 fix: capturar DoesNotExist además de ValueError
-        except (ValueError, Exception) as e:
-            if 'DoesNotExist' in type(e).__name__:
-                return Response(
-                    {'detail': 'Alerta no encontrada.'},
-                    status=status.HTTP_404_NOT_FOUND,
-                )
+            resultado = uc.ejecutar(alerta_id, coordinador=usuario_dominio, pin_hash=pin_hash)
+        except ObjectDoesNotExist:
+            return Response({'detail': 'Alerta no encontrada.'}, status=status.HTTP_404_NOT_FOUND)
+        except ValueError as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(resultado, status=status.HTTP_200_OK)
