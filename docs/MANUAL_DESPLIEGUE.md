@@ -1,7 +1,7 @@
 # Manual de Despliegue — Alerta Temprana 360
 
-**Stack:** Django 5.x + PostgreSQL (Neon) + Railway  
-**Versión:** 1.0  
+**Stack:** Django 6.0 + PostgreSQL (Neon) + Railway + GitHub Actions  
+**Versión:** 2.0  
 **Fecha:** 2026-05-21  
 **Audiencia:** Administradores de TI, DevOps
 
@@ -156,16 +156,37 @@ El repositorio incluye los siguientes archivos que Railway lee automáticamente:
 
 ---
 
-## 5. Flujo CI/CD
+## 5. Pipeline CI/CD
 
-### 5.1 Despliegue Automático
+### 5.1 GitHub Actions — Integración Continua
 
-Railway detecta automáticamente los pushes a la rama `main` y despliega una nueva versión:
+El repositorio incluye el archivo `.github/workflows/ci.yml` con tres jobs que se ejecutan en cada push a ramas `feature/*` y `main`:
+
+| Job | Qué ejecuta | Cuándo corre |
+|-----|-------------|:------------:|
+| `domain-tests` | Tests puros de dominio con `python -m unittest` — sin Django, sin BD | Siempre |
+| `integration-tests` | Tests de API con `python manage.py test` sobre SQLite en memoria | Siempre |
+| `deploy` | Dispara el despliegue en Railway | Solo en `main` |
+
+El job `deploy` depende de que `domain-tests` e `integration-tests` pasen. Si cualquiera falla, el despliegue no ocurre.
 
 ```
-Developer: git push origin main
-    → GitHub recibe el push
-    → Railway detecta el cambio
+Developer: git push origin feature/HU-XX
+    → GitHub Actions dispara ci.yml
+    → job domain-tests: python -m unittest discover tests/
+    → job integration-tests: python manage.py test
+    → (si push es a main) job deploy: Railway redeploy
+```
+
+Para revisar el estado del pipeline: GitHub → pestaña **Actions** del repositorio.
+
+### 5.2 Despliegue Automático en Railway
+
+Railway detecta automáticamente los pushes a la rama `main` (disparado por el job `deploy` de GitHub Actions) y despliega una nueva versión:
+
+```
+job deploy (GitHub Actions)
+    → Railway recibe el trigger
     → Railway clona el repositorio
     → Railway ejecuta el Build Command (collectstatic + migrate)
     → Railway inicia Gunicorn con el Start Command
@@ -173,16 +194,19 @@ Developer: git push origin main
     → Nuevo despliegue activo (≈ 60-90 segundos)
 ```
 
-### 5.2 Despliegue desde ramas
+### 5.3 Despliegue desde ramas
 
-Cualquier rama puede desplegarse en Railway manualmente:
+Para desplegar una rama específica manualmente:
 
 ```bash
-# Railway despliega automáticamente PRs preview
-# O manualmente en el dashboard seleccionando la rama
+# En el dashboard de Railway: Settings → Source → cambiar rama temporalmente
+# O usando la CLI de Railway:
+railway up --detach
 ```
 
-### 5.3 Rollback
+El flag `--detach` permite lanzar el despliegue sin bloquear la terminal mientras Railway construye la imagen.
+
+### 5.4 Rollback
 
 En el dashboard de Railway, cada despliegue tiene un botón **Deploy Previous Version** para revertir cambios.
 
@@ -247,5 +271,5 @@ Revisa los logs del Cron Job en el dashboard de Railway:
 
 ---
 
-*Documento generado para el despliegue del Sprint 1.*  
+*Documento actualizado al cierre del Sprint 2 — 2026-05-21.*  
 *Para actualizar la configuración de producción, contactar al Administrador de TI.*

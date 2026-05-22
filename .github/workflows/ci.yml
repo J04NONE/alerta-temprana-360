@@ -1,0 +1,138 @@
+name: CI/CD — Alerta Temprana 360
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB 1: Tests de dominio — puro Python, sin base de datos
+  # Verifica lógica de negocio en <10 segundos.
+  # ─────────────────────────────────────────────────────────────────
+  domain-tests:
+    name: Tests de dominio (sin BD)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: HU-02 — Dominio vinculación OTP (sin BD)
+        run: python -m unittest tests.hu02.test_domain_vinculo -v
+
+      - name: HU-03 — Confirmación vigencia de grupo
+        run: python -m unittest discover -s tests/hu03 -v
+
+      - name: HU-04 — Dominio revocar acceso
+        run: python -m unittest tests.hu04.test_domain_revocar -v
+
+      - name: HU-05 — Dominio alertas SED
+        run: python -m unittest tests.hu05.test_domain_alerta -v
+
+      - name: HU-09 — Dominio seguimiento
+        run: python -m unittest tests.hu09.test_domain_seguimiento -v
+
+      - name: HU-11 — Traspaso de responsabilidad
+        run: python -m unittest discover -s tests/hu11 -v
+
+      - name: HU-12 — Carga masiva CSV (dominio)
+        run: python -m unittest discover -s tests/hu12 -v
+
+      - name: HU-13 — Delta CSV + semáforo amarillo
+        run: python -m unittest discover -s tests/hu13 -v
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB 2: Tests de integración — Django TestCase con SQLite
+  # No usa Neon. Verifica vistas, serializers y flujos completos.
+  # ─────────────────────────────────────────────────────────────────
+  integration-tests:
+    name: Tests de integración (SQLite)
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: sqlite:///ci-test.db
+      SECRET_KEY: ci-test-key-no-usar-en-produccion
+      DEBUG: "True"
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+      CORS_ALLOW_ALL_ORIGINS: "True"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Aplicar migraciones (SQLite)
+        run: python manage.py migrate --run-syncdb
+
+      - name: HU-01 — Registro de docente + listado + auditoría
+        run: python manage.py test tests.hu01 --verbosity=2
+
+      - name: HU-02 — API vinculación OTP (generar + registro padre)
+        run: python manage.py test tests.hu02.test_vinculos_api --verbosity=2
+
+      - name: HU-04 — API revocar acceso
+        run: python manage.py test tests.hu04.test_revocar_api --verbosity=2
+
+      - name: HU-05 — API alertas SED
+        run: python manage.py test tests.hu05.test_alerta_api --verbosity=2
+
+      - name: HU-06 — Checklist SED
+        run: python manage.py test tests.hu06 --verbosity=2
+
+      - name: HU-07 — Triage de criticidad
+        run: python manage.py test tests.hu07 --verbosity=2
+
+      - name: HU-09 — API seguimiento
+        run: python manage.py test tests.hu09.test_seguimiento_api --verbosity=2
+
+      - name: HU-10 — Escalamiento automático
+        run: python manage.py test tests.hu10 --verbosity=2
+
+      - name: HU-14 — Historial 360 + semáforo T-03.2
+        run: python manage.py test tests.hu14 --verbosity=2
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB 3: Deploy a Railway — SOLO en main, SOLO si los tests pasan
+  # needs garantiza que nunca se despliega con tests en rojo.
+  # Prerequisito: agregar RAILWAY_TOKEN en:
+  #   GitHub → Settings → Secrets and variables → Actions
+  # Obtener token: railway login → dashboard → Account Settings → Tokens
+  # ─────────────────────────────────────────────────────────────────
+  deploy:
+    name: Deploy a Railway (producción)
+    runs-on: ubuntu-latest
+    needs: [domain-tests, integration-tests]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    environment:
+      name: production
+      url: https://alerta-temprana-360.railway.app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar Railway CLI
+        run: npm install -g @railway/cli
+
+      - name: Deploy a Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: railway up --detach
