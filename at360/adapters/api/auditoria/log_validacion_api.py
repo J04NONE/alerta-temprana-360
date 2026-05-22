@@ -15,17 +15,19 @@ class LogValidacionView(APIView):
 
     def post(self, request, alerta_id: int):
 
+        # Bug 1 fix: verificar que el usuario se resolvió correctamente
         usuario_dominio = resolve_domain_user(request.user)
-        if usuario_dominio.nivel_acceso < NivelAcceso.COORDINADOR:
+        if usuario_dominio is None or usuario_dominio.nivel_acceso < NivelAcceso.COORDINADOR:
             return Response(
-                {'detalle': 'Solo el Coordinador de Convivencia puede validar alertas.'},
+                {'detail': 'Solo el Coordinador de Convivencia puede validar alertas.'},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
+        # Bug 2 fix: el PIN se pasa al use case para verificación real
         pin = request.data.get('pin')
         if not pin:
             return Response(
-                {'detalle': 'Ingrese su PIN para confirmar esta accion de responsabilidad legal.'},
+                {'detail': 'Ingrese su PIN para confirmar esta accion de responsabilidad legal.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -34,8 +36,16 @@ class LogValidacionView(APIView):
                 alerta_repo    = AlertaRepositorioDB(),
                 auditoria_repo = DjangoAuditoriaRepository(),
             )
-            resultado = uc.ejecutar(alerta_id, coordinador=usuario_dominio)
-        except ValueError as e:
-            return Response({'detalle': str(e)}, status=status.HTTP_404_NOT_FOUND)
+            # Bug 2 fix: pasar pin al use case
+            resultado = uc.ejecutar(alerta_id, coordinador=usuario_dominio, pin=pin)
+
+        # Bug 3 fix: capturar DoesNotExist además de ValueError
+        except (ValueError, Exception) as e:
+            if 'DoesNotExist' in type(e).__name__:
+                return Response(
+                    {'detail': 'Alerta no encontrada.'},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(resultado, status=status.HTTP_200_OK)
