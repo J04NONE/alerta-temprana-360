@@ -68,6 +68,9 @@ class UsuarioRepoEnMemoria(IUsuarioRepository):
     def desactivar(self, usuario_id):
         self.desactivados.append(usuario_id)
 
+    def actualizar_contrasena(self, correo, nueva_contrasena):
+        pass
+
 
 class AuditoriaRepoEnMemoria(IAuditoriaRepository):
 

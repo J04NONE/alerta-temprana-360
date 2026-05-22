@@ -90,7 +90,10 @@ class InMemoryUsuarioRepository(IUsuarioRepository):
 
     def desactivar(self, usuario_id: int) -> None:
         # HU-02 no requiere desactivacion; se implementa para cumplir el contrato del puerto.
-        return None
+        pass
+
+    def actualizar_contrasena(self, correo: str, nueva_contrasena: str) -> None:
+        pass
 
 
 class InMemoryVinculoRepository(IVinculoRepository):

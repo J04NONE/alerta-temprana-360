@@ -6,6 +6,7 @@ from at360.domain.alerta import Alerta
 from at360.domain.seguimiento import Seguimiento
 from at360.domain.grupo import GrupoAsignacion
 from at360.domain.handoff import TraspasoResponsabilidad
+from at360.domain.recuperar_contrasena import TokenReset
 
 
 class IUsuarioRepository(ABC):
@@ -18,6 +19,9 @@ class IUsuarioRepository(ABC):
 
     @abstractmethod
     def desactivar(self, usuario_id: int) -> None: ...
+
+    @abstractmethod
+    def actualizar_contrasena(self, correo: str, nueva_contrasena: str) -> None: ...
 
 
 class IAuditoriaRepository(ABC):
@@ -79,6 +83,15 @@ class ISeguimientoRepository(ABC):
     @abstractmethod
     def listar_por_alerta(self, alerta_id: int) -> list[Seguimiento]: ...
 
+class IImportacionLogRepository(ABC):
+
+    @abstractmethod
+    def guardar(self, tipo: str, archivo: str, actor_id: int, resultado: dict, estado: str) -> None: ...
+
+    @abstractmethod
+    def listar(self, tipo: str | None = None, limite: int = 50) -> list[dict]: ...
+
+
 class IDatoAcademicoRepository(ABC):
 
     @abstractmethod
@@ -107,6 +120,24 @@ class IGrupoRepository(ABC):
         nombre_estudiante: str,
         novedad_pendiente: bool = False,
     ) -> GrupoAsignacion: ...
+
+
+class IOpcTokenResetRepository(ABC):
+
+    @abstractmethod
+    def guardar(self, token: TokenReset) -> TokenReset: ...
+
+    @abstractmethod
+    def buscar_por_hash(self, token_hash: str) -> TokenReset | None: ...
+
+    @abstractmethod
+    def buscar_activo_por_correo(self, correo: str) -> list[TokenReset]: ...
+
+    @abstractmethod
+    def marcar_usado(self, token_id: int) -> TokenReset: ...
+
+    @abstractmethod
+    def invalidar_tokens_anteriores(self, correo: str) -> None: ...
 
 
 class ITraspasoRepository(ABC):

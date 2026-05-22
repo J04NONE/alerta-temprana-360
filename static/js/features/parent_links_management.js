@@ -154,12 +154,18 @@
         return;
       }
 
-      confirmBtn.disabled = true;
-      confirmBtn.textContent = "Revocando...";
+      setConfirmBusy(true);
+      var releaseGuardId = window.setTimeout(function () {
+        setConfirmBusy(false);
+        window.AT360.ui.flash(
+          "messageContainer",
+          "La revocacion esta tardando demasiado. Verifique la conexion e intente de nuevo.",
+          "warning"
+        );
+      }, 20000);
 
       postRevokeWithRetry(selected.padre_id, reason).then(function (res) {
-        confirmBtn.disabled = false;
-        confirmBtn.textContent = "Revocar acceso ahora";
+        resetConfirmAfterTimeout(releaseGuardId);
 
         if (res.ok && res.status === 200) {
           selected.activo = false;
@@ -195,6 +201,9 @@
           return;
         }
         window.AT360.ui.flash("messageContainer", "Error al revocar. Codigo: " + res.status, "error");
+      }).catch(function () {
+        resetConfirmAfterTimeout(releaseGuardId);
+        window.AT360.ui.flash("messageContainer", "No se pudo completar la revocacion. Intente nuevamente.", "error");
       });
     });
 
@@ -217,6 +226,16 @@
         });
         renderRows(filteredRows);
       });
+    }
+
+    function setConfirmBusy(isBusy) {
+      confirmBtn.disabled = isBusy;
+      confirmBtn.textContent = isBusy ? "Revocando..." : "Revocar acceso ahora";
+    }
+
+    function resetConfirmAfterTimeout(timeoutId) {
+      if (timeoutId) window.clearTimeout(timeoutId);
+      setConfirmBusy(false);
     }
   }
 

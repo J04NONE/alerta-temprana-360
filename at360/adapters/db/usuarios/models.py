@@ -24,3 +24,18 @@ class LogAuditoriaORM(models.Model):
     class Meta:
         app_label = 'usuarios'
         ordering  = ['-timestamp']
+
+
+class OpcTokenResetORM(models.Model):
+    correo     = models.EmailField()
+    token_hash = models.CharField(max_length=64)  # SHA-256 → 64 hex chars
+    creado_en  = models.DateTimeField(auto_now_add=True)
+    expira_en  = models.DateTimeField()
+    usado      = models.BooleanField(default=False)
+
+    class Meta:
+        app_label = 'usuarios'
+        indexes = [
+            models.Index(fields=['token_hash']),
+            models.Index(fields=['correo', 'usado']),
+        ]

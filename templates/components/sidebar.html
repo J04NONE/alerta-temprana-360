@@ -36,12 +36,12 @@
       Generar OTP
     </a>
 
-    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-icon="school" data-label="Gestión Académica">
-      <span class="material-symbols-outlined text-[18px]">school</span>
-      Gestión Académica
+    <a href="{% url 'importaciones' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="3" data-icon="upload_file" data-label="Importar Datos">
+      <span class="material-symbols-outlined text-[18px]">upload_file</span>
+      Importar Datos
     </a>
 
-    <a href="#" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-icon="calendar_month" data-label=" mis cursos">
+    <a href="{% url 'grupo-confirmacion' %}" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-sm text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-nivel-min="2" data-route-prefix="/grupo/" data-label="Mis Cursos">
       <span class="material-symbols-outlined text-[18px]">calendar_month</span>
       Mis Cursos
     </a>

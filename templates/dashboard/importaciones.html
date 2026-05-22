@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 - Importar Datos{% endblock %}
+
+{% block body_class %}bg-background{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto">
+    {% include "components/header.html" with page_title="Importar Datos" page_subtitle="HU-12 · Carga masiva CSV  |  HU-13 · Delta CSV" %}
+
+    <div class="p-8 max-w-7xl mx-auto space-y-8">
+
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <div class="bg-white rounded-sm shadow-sm border border-gray-200">
+        <div class="border-b border-gray-100">
+          <div class="flex" role="tablist">
+            <button id="tabCargaMasiva" class="tab-btn px-8 py-4 text-sm font-semibold border-b-2 border-primary text-primary transition-colors" data-tab="carga-masiva" role="tab" aria-selected="true">
+              Carga Masiva
+            </button>
+            <button id="tabDeltaCSV" class="tab-btn px-8 py-4 text-sm font-semibold border-b-2 border-transparent text-gray-400 hover:text-gray-600 transition-colors" data-tab="delta-csv" role="tab" aria-selected="false">
+              Delta CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="tabContentCargaMasiva" class="tab-content p-6 space-y-6" role="tabpanel">
+          <div>
+            <h3 class="text-headline-sm font-bold text-primary mb-1">Carga Masiva de Datos Académicos</h3>
+            <p class="text-sm text-gray-500 mb-4">Sube un archivo CSV con los datos académicos de los estudiantes. El sistema validará, importará y activará el motor de riesgo automáticamente.</p>
+            <div class="text-xs text-gray-400 mb-4 space-y-1">
+              <p><strong>Columnas requeridas:</strong> <code>estudiante_id, nombre, asignatura, nota, num_matriculas, docente_id</code></p>
+              <p><strong>Codificación:</strong> UTF-8 &middot; <strong>Extensión:</strong> .csv</p>
+            </div>
+          </div>
+
+          <div id="dropZoneCarga"
+               class="border-2 border-dashed border-gray-200 rounded-sm p-10 text-center cursor-pointer transition-colors hover:border-primary hover:bg-primary/5">
+            <span class="material-symbols-outlined text-[40px] text-gray-300">cloud_upload</span>
+            <p class="text-sm text-gray-500 mt-2">Arrastra el archivo CSV aquí o <span class="text-primary font-semibold underline cursor-pointer">selecciónalo</span></p>
+            <p id="fileNameCarga" class="text-xs text-gray-400 mt-1 hidden"></p>
+            <input type="file" id="fileInputCarga" accept=".csv" class="hidden">
+          </div>
+
+          <div id="resultCarga" class="hidden"></div>
+
+          <div class="flex justify-end">
+            <button id="btnImportarCarga" disabled
+                    class="h-11 px-8 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-[18px]">upload</span>
+              Importar
+            </button>
+          </div>
+
+          <div class="pt-4 border-t border-gray-100">
+            <h4 class="text-sm font-bold text-primary mb-3">Historial de Cargas Masivas</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="bg-surface-container text-left text-xs uppercase tracking-wider text-gray-500">
+                    <th class="px-4 py-3 font-medium">Archivo</th>
+                    <th class="px-4 py-3 font-medium">Estado</th>
+                    <th class="px-4 py-3 font-medium">Resultado</th>
+                    <th class="px-4 py-3 font-medium">Fecha</th>
+                  </tr>
+                </thead>
+                <tbody id="historyCarga" class="divide-y divide-gray-100">
+                  {% for log in carga_masiva_logs %}
+                  <tr class="hover:bg-surface-container-low transition-colors">
+                    <td class="px-4 py-3 text-gray-700 font-medium">{{ log.archivo }}</td>
+                    <td class="px-4 py-3">{% if log.estado == 'exitoso' %}<span class="text-xs px-2 py-0.5 rounded-sm bg-risk-low/10 text-risk-low font-medium">Exitoso</span>{% else %}<span class="text-xs px-2 py-0.5 rounded-sm bg-risk-high/10 text-risk-high font-medium">Fallido</span>{% endif %}</td>
+                    <td class="px-4 py-3 text-gray-500 text-xs max-w-[200px] truncate">{{ log.resultado.mensaje|default:log.resultado.detalle|default:"—" }}</td>
+                    <td class="px-4 py-3 text-gray-400 text-xs">{{ log.creado_en|date:"d/m/Y H:i" }}</td>
+                  </tr>
+                  {% empty %}
+                  <tr id="emptyHistoryCarga">
+                    <td colspan="4" class="px-4 py-8 text-center text-gray-400 text-sm">No hay importaciones registradas.</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tabContentDeltaCSV" class="tab-content p-6 space-y-6 hidden" role="tabpanel">
+          <div>
+            <h3 class="text-headline-sm font-bold text-primary mb-1">Delta CSV — Novedades de Grupo</h3>
+            <p class="text-sm text-gray-500 mb-4">Sube un archivo CSV con novedades (traslados, retiros, nuevas asignaciones) para actualizar los grupos de estudiantes.</p>
+            <div class="text-xs text-gray-400 mb-4 space-y-1">
+              <p><strong>Columnas requeridas:</strong> <code>tipo_novedad, estudiante_id, nombre, docente_nuevo_id, docente_origen_id</code></p>
+              <p><strong>Tipos de novedad:</strong> <code>traslado</code>, <code>retiro</code>, <code>nueva_asignacion</code></p>
+              <p><strong>Codificación:</strong> UTF-8 &middot; <strong>Extensión:</strong> .csv</p>
+            </div>
+          </div>
+
+          <div id="dropZoneDelta"
+               class="border-2 border-dashed border-gray-200 rounded-sm p-10 text-center cursor-pointer transition-colors hover:border-primary hover:bg-primary/5">
+            <span class="material-symbols-outlined text-[40px] text-gray-300">cloud_upload</span>
+            <p class="text-sm text-gray-500 mt-2">Arrastra el archivo CSV aquí o <span class="text-primary font-semibold underline cursor-pointer">selecciónalo</span></p>
+            <p id="fileNameDelta" class="text-xs text-gray-400 mt-1 hidden"></p>
+            <input type="file" id="fileInputDelta" accept=".csv" class="hidden">
+          </div>
+
+          <div id="resultDelta" class="hidden"></div>
+
+          <div class="flex justify-end">
+            <button id="btnImportarDelta" disabled
+                    class="h-11 px-8 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-[18px]">upload</span>
+              Procesar
+            </button>
+          </div>
+
+          <div class="pt-4 border-t border-gray-100">
+            <h4 class="text-sm font-bold text-primary mb-3">Historial de Deltas CSV</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="bg-surface-container text-left text-xs uppercase tracking-wider text-gray-500">
+                    <th class="px-4 py-3 font-medium">Archivo</th>
+                    <th class="px-4 py-3 font-medium">Estado</th>
+                    <th class="px-4 py-3 font-medium">Resultado</th>
+                    <th class="px-4 py-3 font-medium">Fecha</th>
+                  </tr>
+                </thead>
+                <tbody id="historyDelta" class="divide-y divide-gray-100">
+                  {% for log in delta_csv_logs %}
+                  <tr class="hover:bg-surface-container-low transition-colors">
+                    <td class="px-4 py-3 text-gray-700 font-medium">{{ log.archivo }}</td>
+                    <td class="px-4 py-3">{% if log.estado == 'exitoso' %}<span class="text-xs px-2 py-0.5 rounded-sm bg-risk-low/10 text-risk-low font-medium">Exitoso</span>{% else %}<span class="text-xs px-2 py-0.5 rounded-sm bg-risk-high/10 text-risk-high font-medium">Fallido</span>{% endif %}</td>
+                    <td class="px-4 py-3 text-gray-500 text-xs max-w-[200px] truncate">{{ log.resultado.mensaje|default:log.resultado.detalle|default:"—" }}</td>
+                    <td class="px-4 py-3 text-gray-400 text-xs">{{ log.creado_en|date:"d/m/Y H:i" }}</td>
+                  </tr>
+                  {% empty %}
+                  <tr id="emptyHistoryDelta">
+                    <td colspan="4" class="px-4 py-8 text-center text-gray-400 text-sm">No hay importaciones registradas.</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/importaciones.js' %}"></script>
+{% endblock %}

@@ -1,9 +1,13 @@
-from django.http import Http404
+import json
+from django.http import Http404, JsonResponse, HttpResponse
 from django.views.generic import TemplateView
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
 from at360.adapters.db.usuarios.models import UsuarioORM
 from at360.adapters.db.alertas.models import AlertaORM
 from at360.adapters.db.seguimientos.models import SeguimientoORM
 from at360.adapters.db.vinculos.models import VinculoPadreEstudianteORM
+from at360.adapters.db.datos.importacion_log_db import ImportacionLogRepositorioDB
 
 
 class LoginView(TemplateView):
@@ -182,6 +186,49 @@ class AlertDetailView(TemplateView):
         }
         context['seguimientos'] = entries
         return context
+
+class PasswordResetRequestView(TemplateView):
+    template_name = 'auth/password_reset_request.html'
+
+
+class PasswordResetConfirmView(TemplateView):
+    template_name = 'auth/password_reset_confirm.html'
+
+
+class ImportacionesAdminView(TemplateView):
+    template_name = 'dashboard/importaciones.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        repo = ImportacionLogRepositorioDB()
+        context['carga_masiva_logs'] = repo.listar(tipo='carga_masiva', limite=20)
+        context['delta_csv_logs'] = repo.listar(tipo='delta_csv', limite=20)
+        return context
+
+    def post(self, request, *args, **kwargs):
+        try:
+            data = json.loads(request.body)
+        except (json.JSONDecodeError, TypeError):
+            return JsonResponse({'ok': False, 'error': 'JSON invalido'}, status=400)
+
+        tipo = data.get('tipo')
+        if tipo not in ('carga_masiva', 'delta_csv'):
+            return JsonResponse({'ok': False, 'error': 'Tipo invalido'}, status=400)
+
+        archivo = data.get('archivo', 'desconocido.csv')
+        actor_id = data.get('actor_id', 0)
+        resultado = data.get('resultado', {})
+        estado = 'exitoso' if resultado.get('exito') else 'fallido'
+
+        repo = ImportacionLogRepositorioDB()
+        repo.guardar(tipo=tipo, archivo=archivo, actor_id=actor_id, resultado=resultado, estado=estado)
+
+        return JsonResponse({'ok': True})
+
+
+class GrupoConfirmacionView(TemplateView):
+    template_name = 'dashboard/grupo_confirmacion.html'
+
 
 class ParentLinksManagementView(TemplateView):
     template_name = 'dashboard/parent_links_management.html'
