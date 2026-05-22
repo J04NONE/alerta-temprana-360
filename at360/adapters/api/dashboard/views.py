@@ -14,6 +14,8 @@ from at360.adapters.db.grupos.models import GrupoAsignacionORM
 from at360.adapters.db.usuarios.models import UsuarioORM, LogAuditoriaORM
 from at360.adapters.db.vinculos.models import VinculoPadreEstudianteORM
 from at360.adapters.db.traspasos.models import TraspasoResponsabilidadORM
+from at360.adapters.db.datos.models import DatoAcademicoORM, ImportacionLogORM
+from django.db.models import Count, Q
 
 
 MODULO_LABELS = OrderedDict([
@@ -306,4 +308,151 @@ class CoordinadorDashboardApiView(APIView):
             'casos_escalados': casos_escalados,
             'pendientes_revision': pendientes,
             'revocaciones_recientes': revocaciones_recientes,
+        })
+
+
+MODULO_ORDER = ['MOD-01', 'MOD-02', 'MOD-03', 'MOD-04', 'MOD-05', 'MOD-06']
+
+
+class RectorDashboardApiView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        actor = resolve_domain_user(request.user)
+        if actor is None:
+            return Response({'detail': 'No autenticado.'}, status=status.HTTP_401_UNAUTHORIZED)
+
+        if actor.rol != RolUsuario.RECTOR:
+            return Response(
+                {'detail': 'Solo rectores pueden acceder a este dashboard.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        sede_id = actor.sede_id
+        estudiante_ids = list(UsuarioORM.objects.filter(
+            rol='Estudiante', sede_id=sede_id
+        ).values_list('id', flat=True))
+
+        if not estudiante_ids:
+            return Response({
+                'estadisticas_globales': {'total_alertas': 0, 'activas': 0, 'en_seguimiento': 0, 'remitidas': 0, 'validadas': 0, 'cerradas': 0, 'tasa_cierre': 0.0},
+                'riesgo_academico': {'total_estudiantes_con_indicador': 0, 'por_indicador': {'nota_cero': 0, 'tres_o_mas_matriculas': 0}},
+                'alertas_escaladas': [],
+                'carga_masiva_reciente': {'total_importaciones': 0, 'ultima_importacion': None, 'ultimo_registros': 0, 'ultimo_alertas_generadas': 0},
+                'alertas_por_modulo': {},
+            })
+
+        # --- Estadisticas globales ---
+        alertas_qs = AlertaORM.objects.filter(estudiante_id__in=estudiante_ids)
+        total_alertas = alertas_qs.count()
+        activas = alertas_qs.filter(estado='activa').count()
+        en_seguimiento = alertas_qs.filter(estado='en_seguimiento').count()
+        remitidas = alertas_qs.filter(estado='remitida').count()
+        validadas = alertas_qs.filter(estado='validada').count()
+        cerradas = alertas_qs.filter(estado='cerrada').count()
+        tasa_cierre = round((cerradas / total_alertas * 100), 1) if total_alertas > 0 else 0.0
+
+        # --- Riesgo academico (RF-03) ---
+        nota_cero_ids = set(DatoAcademicoORM.objects.filter(
+            estudiante_id__in=estudiante_ids, nota=0.0
+        ).values_list('estudiante_id', flat=True))
+
+        tres_matriculas_ids = set(DatoAcademicoORM.objects.filter(
+            estudiante_id__in=estudiante_ids, num_matriculas__gte=3
+        ).values_list('estudiante_id', flat=True))
+
+        total_con_indicador = len(nota_cero_ids | tres_matriculas_ids)
+
+        # --- Alertas escaladas (HU-10) ---
+        hace_7d = datetime.now(tz=timezone.utc) - timedelta(days=7)
+        escalados_logs = LogAuditoriaORM.objects.filter(
+            evento='ALERTA_ESCALADA',
+            timestamp__gte=hace_7d,
+        ).order_by('-timestamp')[:50]
+
+        escalados_alerta_ids = [
+            e.detalle.get('alerta_id') for e in escalados_logs
+            if e.detalle.get('alerta_id')
+        ]
+        alertas_map = {
+            a.id: {
+                'estudiante_id': a.estudiante_id,
+                'nivel_riesgo': a.nivel_riesgo,
+                'docente_id': a.docente_id,
+                'modulo': a.modulo,
+            }
+            for a in AlertaORM.objects.filter(
+                id__in=escalados_alerta_ids, estudiante_id__in=estudiante_ids
+            )
+        }
+
+        alertas_escaladas = []
+        vistos = set()
+        for log in escalados_logs:
+            aid = log.detalle.get('alerta_id')
+            if not aid or aid in vistos or aid not in alertas_map:
+                continue
+            vistos.add(aid)
+            info = alertas_map[aid]
+            horas = (datetime.now(tz=timezone.utc) - log.timestamp).total_seconds() / 3600
+            alertas_escaladas.append({
+                'alerta_id': aid,
+                'nivel_riesgo': info['nivel_riesgo'],
+                'modulo': info['modulo'],
+                'estudiante_id': info['estudiante_id'],
+                'docente_id': info['docente_id'],
+                'escalada_en': log.timestamp,
+                'horas_sin_atencion': round(horas, 1),
+            })
+        alertas_escaladas.sort(key=lambda x: RIESGO_ORDER.get(x.get('nivel_riesgo', ''), 99))
+
+        # --- Carga masiva reciente ---
+        total_importaciones = ImportacionLogORM.objects.filter(tipo='carga_masiva').count()
+        ultima = ImportacionLogORM.objects.filter(tipo='carga_masiva').order_by('-creado_en').first()
+        carga_masiva_reciente = {
+            'total_importaciones': total_importaciones,
+            'ultima_importacion': ultima.creado_en.isoformat() if ultima else None,
+            'ultimo_registros': ultima.resultado.get('registros', 0) if ultima and ultima.resultado else 0,
+            'ultimo_alertas_generadas': ultima.resultado.get('alertas_generadas', 0) if ultima and ultima.resultado else 0,
+        }
+
+        # --- Alertas por modulo + nivel de riesgo ---
+        alertas_activas_qs = alertas_qs.filter(
+            estado__in=['activa', 'en_seguimiento']
+        )
+        modulos_raw = alertas_activas_qs.values('modulo', 'nivel_riesgo').annotate(
+            count=Count('id')
+        )
+
+        alertas_por_modulo = {}
+        for m in MODULO_ORDER:
+            alertas_por_modulo[m] = {'critico': 0, 'alto': 0, 'medio': 0, 'total': 0}
+        for entry in modulos_raw:
+            m = entry['modulo']
+            nr = entry['nivel_riesgo']
+            c = entry['count']
+            if m in alertas_por_modulo:
+                alertas_por_modulo[m][nr] = c
+                alertas_por_modulo[m]['total'] += c
+
+        return Response({
+            'estadisticas_globales': {
+                'total_alertas': total_alertas,
+                'activas': activas,
+                'en_seguimiento': en_seguimiento,
+                'remitidas': remitidas,
+                'validadas': validadas,
+                'cerradas': cerradas,
+                'tasa_cierre': tasa_cierre,
+            },
+            'riesgo_academico': {
+                'total_estudiantes_con_indicador': total_con_indicador,
+                'por_indicador': {
+                    'nota_cero': len(nota_cero_ids),
+                    'tres_o_mas_matriculas': len(tres_matriculas_ids),
+                },
+            },
+            'alertas_escaladas': alertas_escaladas,
+            'carga_masiva_reciente': carga_masiva_reciente,
+            'alertas_por_modulo': alertas_por_modulo,
         })

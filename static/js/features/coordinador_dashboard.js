@@ -118,11 +118,14 @@
       var et = estadoTag(item.estado);
       var nombre = item.nombre_estudiante ? escapeHtml(item.nombre_estudiante) : "#" + item.estudiante_id;
       var href = "/estudiantes/" + item.estudiante_id + "/";
+      var alertaId = item.id || item.alerta_id;
       var moduloLabel = item.modulo_label || item.modulo;
       var time = formatFecha(item.timestamp || item.creado_en || item.escalado_en);
+      var puedeAprobar = (item.estado === "activa" || item.estado === "en_seguimiento" || item.estado === "remitida") && alertaId;
 
       html +=
-        '<a href="' + href + '" class="widget-item">' +
+        '<div class="widget-item">' +
+        '<a href="' + href + '" class="wi-main-link">' +
         '<span class="wi-indicator ' + rc + '"></span>' +
         '<div class="wi-body">' +
         '<div class="wi-title">' + nombre + '</div>' +
@@ -136,8 +139,16 @@
       }
       html +=
         '</div></div>' +
-        '<span class="wi-time">' + time + '</span>' +
         '</a>';
+      if (puedeAprobar) {
+        html +=
+          '<a href="/alertas/' + alertaId + '/aprobar/" class="wi-approve-btn" title="Aprobar alerta">' +
+          '<span class="material-symbols-outlined">verified</span>' +
+          '</a>';
+      }
+      html +=
+        '<span class="wi-time">' + time + '</span>' +
+        '</div>';
     });
     container.innerHTML = html;
   }
