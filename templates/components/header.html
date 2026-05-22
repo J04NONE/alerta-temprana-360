@@ -10,6 +10,27 @@
   </div>
   <div class="flex items-center gap-3">
     <span class="text-sm text-gray-500 hidden sm:inline" id="userEmailDisplay">—</span>
+    <div class="relative" id="notifBellContainer">
+      <button id="notifBellBtn" class="relative w-9 h-9 flex items-center justify-center rounded-sm text-gray-500 hover:bg-gray-100 transition-colors" type="button">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span id="notifBadge" class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-risk-high text-white text-[9px] font-bold leading-none hidden">0</span>
+      </button>
+      <div id="notifDropdown" class="absolute right-0 top-full mt-1 w-80 bg-white rounded-sm shadow-lg border border-gray-200 py-1 hidden z-50 max-h-96 flex flex-col">
+        <div class="px-4 py-2 border-b border-gray-100 flex items-center justify-between">
+          <p class="text-sm font-semibold text-on-surface">Notificaciones</p>
+          <button id="notifMarkAllRead" class="text-[11px] text-primary hover:underline">Marcar todas leídas</button>
+        </div>
+        <div class="overflow-y-auto flex-1" id="notifDropdownList">
+          <div class="flex items-center justify-center py-8 text-gray-400 text-sm">
+            <span class="material-symbols-outlined text-[24px] mr-2">hourglass_empty</span>
+            Cargando...
+          </div>
+        </div>
+        <a href="{% url 'centro-notificaciones' %}" class="block text-center text-sm text-primary font-medium py-2.5 border-t border-gray-100 hover:bg-gray-50 transition-colors">
+          Ver todas
+        </a>
+      </div>
+    </div>
     <div class="relative">
       <button id="userMenuBtn" class="flex items-center gap-2 px-2 py-1 rounded-sm hover:bg-gray-100 transition-colors" type="button">
         <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold" id="userAvatar">A</div>

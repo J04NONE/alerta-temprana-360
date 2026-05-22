@@ -121,5 +121,141 @@
       });
   };
 
+  // --- Notificaciones (badge + dropdown) ---
+  AT360.notificaciones = AT360.notificaciones || {};
+
+  AT360.notificaciones.renderDropdownList = function (notificaciones) {
+    var list = document.getElementById("notifDropdownList");
+    if (!list) return;
+    if (!notificaciones || notificaciones.length === 0) {
+      list.innerHTML = '<div class="flex flex-col items-center justify-center py-8 text-gray-400"><span class="material-symbols-outlined text-[28px] mb-1">notifications_off</span><p class="text-xs">No hay notificaciones</p></div>';
+      return;
+    }
+    var html = "";
+    var max = Math.min(notificaciones.length, 5);
+    for (var i = 0; i < max; i++) {
+      var n = notificaciones[i];
+      var tipoLabel = n.tipo.replace(/_/g, " ");
+      html +=
+        '<a href="' + (n.link || "#") + '" class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-50 no-underline text-on-surface notif-item" data-id="' + n.id + '">' +
+        '<div class="w-2 h-2 mt-1.5 rounded-full flex-shrink-0 ' + (n.leida ? "bg-transparent" : "bg-risk-high") + '"></div>' +
+        '<div class="min-w-0 flex-1">' +
+        '<p class="text-sm font-medium truncate">' + AT360.util.escapeHtml(n.titulo) + '</p>' +
+        (n.mensaje ? '<p class="text-xs text-gray-500 truncate mt-0.5">' + AT360.util.escapeHtml(n.mensaje) + '</p>' : "") +
+        '<p class="text-[10px] text-gray-400 mt-1 capitalize">' + AT360.util.escapeHtml(tipoLabel) + ' · ' + AT360.util.timeAgo(n.timestamp) + '</p>' +
+        '</div>' +
+        '</a>';
+    }
+    list.innerHTML = html;
+
+    list.querySelectorAll(".notif-item").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        var id = this.getAttribute("data-id");
+        if (id) {
+          AT360.api.request("/api/v1/notificaciones/" + id + "/leer/", { method: "POST", authRequired: true });
+        }
+      });
+    });
+  };
+
+  AT360.notificaciones.actualizarBadge = function () {
+    AT360.api.request("/api/v1/notificaciones/?solo_no_leidas=true", { method: "GET", authRequired: true })
+      .then(function (res) {
+        if (!res.ok || !res.data) return;
+        var count = res.data.no_leidas || 0;
+        var badge = document.getElementById("notifBadge");
+        if (!badge) return;
+        if (count > 0) {
+          badge.textContent = count > 99 ? "99+" : count;
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+      })
+      .catch(function () {});
+  };
+
+  AT360.notificaciones.initBadgePolling = function (intervalMs) {
+    intervalMs = intervalMs || 30000;
+    if (typeof window._notifPollingInterval !== "undefined") return;
+    AT360.notificaciones.actualizarBadge();
+    window._notifPollingInterval = setInterval(AT360.notificaciones.actualizarBadge, intervalMs);
+
+    var bell = document.getElementById("notifBellBtn");
+    var dropdown = document.getElementById("notifDropdown");
+    if (bell && dropdown) {
+      bell.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var isHidden = dropdown.classList.contains("hidden");
+        dropdown.classList.toggle("hidden");
+        if (isHidden) {
+          AT360.api.request("/api/v1/notificaciones/", { method: "GET", authRequired: true })
+            .then(function (res) {
+              if (res.ok && res.data) {
+                AT360.notificaciones.renderDropdownList(res.data.notificaciones);
+                var count = res.data.no_leidas || 0;
+                var badge = document.getElementById("notifBadge");
+                if (badge) {
+                  if (count > 0) { badge.textContent = count > 99 ? "99+" : count; badge.classList.remove("hidden"); }
+                  else { badge.classList.add("hidden"); }
+                }
+              }
+            })
+            .catch(function () {});
+        }
+      });
+      document.addEventListener("click", function () {
+        dropdown.classList.add("hidden");
+      });
+      dropdown.addEventListener("click", function (e) {
+        e.stopPropagation();
+      });
+    }
+
+    var markAllBtn = document.getElementById("notifMarkAllRead");
+    if (markAllBtn) {
+      markAllBtn.addEventListener("click", function () {
+        var token = AT360.auth.getAccessToken();
+        if (!token) return;
+        fetch("/api/v1/notificaciones/marcar-todas-leidas/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.ok) {
+              AT360.notificaciones.actualizarBadge();
+              AT360.notificaciones.renderDropdownList([]);
+            }
+          })
+          .catch(function () {});
+      });
+    }
+  };
+
+  // --- Utilidades ---
+  AT360.util = AT360.util || {};
+  AT360.util.escapeHtml = AT360.util.escapeHtml || function (str) {
+    if (!str) return "";
+    var d = document.createElement("div");
+    d.appendChild(document.createTextNode(str));
+    return d.innerHTML;
+  };
+  AT360.util.timeAgo = AT360.util.timeAgo || function (iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    var ahora = new Date();
+    var diffMs = ahora - d;
+    var diffMin = Math.floor(diffMs / 60000);
+    if (diffMin < 1) return "ahora";
+    if (diffMin < 60) return "hace " + diffMin + "m";
+    var diffH = Math.floor(diffMin / 60);
+    if (diffH < 24) return "hace " + diffH + "h";
+    var diffD = Math.floor(diffH / 24);
+    if (diffD === 1) return "ayer";
+    if (diffD < 7) return "hace " + diffD + " d\u00edas";
+    return d.toLocaleDateString("es-CO", { day: "2-digit", month: "short" });
+  };
+
   global.AT360 = AT360;
 })(window);

@@ -16,6 +16,7 @@ urlpatterns = [
     path('api/v1/grupo/', include('at360.adapters.api.grupos.urls')),
     path('api/v1/password-reset/', include('at360.adapters.api.password_reset.urls')),
     path('api/v1/traspasos/', include('at360.adapters.api.traspasos.urls')),
+    path('api/v1/notificaciones/', include('at360.adapters.api.notificaciones.urls')),
     path('favicon.ico', lambda request: HttpResponse(status=204)),
     path('', include('at360.adapters.web.urls')),
 ]

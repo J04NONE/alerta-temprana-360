@@ -31,6 +31,7 @@
     if (status === "activa") return "bg-amber-100 text-amber-700";
     if (status === "en_seguimiento") return "bg-blue-100 text-blue-700";
     if (status === "cerrada") return "bg-emerald-100 text-emerald-700";
+    if (status === "validada") return "bg-teal-100 text-teal-700";
     if (status === "remitida") return "bg-purple-100 text-purple-700";
     return "bg-gray-100 text-gray-700";
   }
@@ -111,10 +112,16 @@
         throw { code: res.status, detail: res.data };
       });
     },
-    aprobarDespacho: function () {
-      return Promise.resolve({
-        estado: "remitida",
-        updated_at: new Date().toISOString()
+    aprobarDespacho: function (alertaId) {
+      var pin = window.prompt("Ingrese su PIN institucional para confirmar esta accion de responsabilidad legal:");
+      if (!pin) return Promise.reject({ code: "no_pin" });
+      return window.AT360.api.request("/api/v1/alertas/" + alertaId + "/validar/", {
+        method: "POST",
+        authRequired: true,
+        body: JSON.stringify({ pin: pin })
+      }).then(function (res) {
+        if (res.ok && res.status === 200) return res.data;
+        throw { code: res.status, detail: res.data };
       });
     },
     mapError: mapError
@@ -162,7 +169,7 @@
     var approveBlock = vm.permissions.canAprobarDespacho ? (
       '<section class="bg-white border border-gray-200 rounded-sm p-5">' +
         '<div class="flex items-center justify-between gap-3 flex-wrap">' +
-          '<div><h3 class="text-headline-sm font-semibold text-primary">Visto Bueno de Coordinador</h3><p class="text-sm text-gray-600 mt-1">Esta accion queda simulada hasta endpoint real.</p></div>' +
+          '<div><h3 class="text-headline-sm font-semibold text-primary">Visto Bueno de Coordinador</h3><p class="text-sm text-gray-600 mt-1">Firme digitalmente la validacion para despacho externo.</p></div>' +
           '<button id="aprobarBtn" type="button" class="h-11 px-6 bg-black text-white rounded-sm text-sm font-semibold hover:opacity-90">Aprobar para despacho</button>' +
         '</div>' +
       '</section>'
@@ -252,13 +259,15 @@
     var aprobarBtn = byId("aprobarBtn");
     if (aprobarBtn) {
       aprobarBtn.addEventListener("click", function () {
-        var ok = window.confirm("Seguro que deseas aprobar la alerta para despacho?");
-        if (!ok) return;
-        provider.aprobarDespacho().then(function (result) {
-          ctx.vm.alerta.estado = result.estado;
+        provider.aprobarDespacho(ctx.alertaId).then(function (result) {
+          ctx.vm.alerta.estado = "validada";
           render(ctx.vm);
           bindEvents(ctx);
-          window.AT360.ui.flash("messageContainer", "Alerta aprobada para despacho (simulado).", "success");
+          window.AT360.ui.flash("messageContainer", "Alerta validada correctamente. Hash: " + result.hash_sha256, "success");
+        }).catch(function (err) {
+          if (err.code === "no_pin") return;
+          var msg = err.detail ? (err.detail.detalle || "Error al validar") : "Error al validar";
+          window.AT360.ui.flash("messageContainer", msg, "error");
         });
       });
     }

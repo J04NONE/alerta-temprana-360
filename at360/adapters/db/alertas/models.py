@@ -16,6 +16,7 @@ class AlertaORM(models.Model):
         ('activa', 'Activa'),
         ('en_seguimiento', 'En Seguimiento'),
         ('remitida', 'Remitida a Orientacion'),
+        ('validada', 'Validada'),
         ('validada', 'Validada por Coordinador'),
         ('cerrada', 'Cerrada'),
     ]

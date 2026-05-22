@@ -140,6 +140,30 @@ class IOpcTokenResetRepository(ABC):
     def invalidar_tokens_anteriores(self, correo: str) -> None: ...
 
 
+class INotificacionRepository(ABC):
+
+    @abstractmethod
+    def listar_por_actor(
+        self,
+        actor_id: int,
+        solo_no_leidas: bool = False,
+        tipo: str | None = None,
+        limite: int = 50,
+    ) -> list: ...
+
+    @abstractmethod
+    def marcar_como_leida(self, notificacion_id: int) -> None: ...
+
+    @abstractmethod
+    def marcar_todas_como_leidas(self, actor_id: int) -> int: ...
+
+    @abstractmethod
+    def contar_no_leidas(self, actor_id: int) -> int: ...
+
+    @abstractmethod
+    def guardar(self, notificacion) -> None: ...
+
+
 class ITraspasoRepository(ABC):
 
     @abstractmethod

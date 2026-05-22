@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 — Centro de Notificaciones{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+:root {
+  --teal: #0f766e;
+  --teal-light: #14b8a6;
+  --teal-subtle: #f0fdfa;
+  --amber: #d97706;
+  --amber-subtle: #fff7ed;
+  --rose: #e11d48;
+  --rose-subtle: #fff1f2;
+  --green: #16a34a;
+  --green-subtle: #f0fdf4;
+  --slate: #475569;
+  --slate-subtle: #f8fafc;
+  --blue: #2563eb;
+  --blue-subtle: #eff6ff;
+  --purple: #9333ea;
+  --purple-subtle: #faf5ff;
+}
+
+* { box-sizing: border-box; }
+
+/* Stats bar */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.stat-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  transform: translateY(-1px);
+}
+
+.stat-card .stat-value {
+  font-family: "DM Serif Display", serif;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: #0f172a;
+}
+
+.stat-card .stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.stat-card.stat-total { border-left: 3px solid var(--teal); }
+.stat-card.stat-no-leidas { border-left: 3px solid var(--rose); }
+.stat-card.stat-hoy { border-left: 3px solid var(--blue); }
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-tab {
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #64748b;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.filter-tab:hover {
+  border-color: var(--teal-light);
+  color: var(--teal);
+}
+
+.filter-tab.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+
+.filter-tab .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  background: rgba(255,255,255,0.2);
+  color: inherit;
+  margin-left: 5px;
+}
+
+.filter-tab:not(.active) .badge {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+/* Tipo chips */
+.tipo-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tipo-chip {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tipo-chip.active {
+  border-color: currentColor;
+}
+
+.tipo-chip.all {
+  color: var(--slate);
+  background: var(--slate-subtle);
+}
+.tipo-chip.all.active { border-color: var(--slate); }
+
+.tipo-chip.nueva_alerta { color: var(--teal); background: var(--teal-subtle); }
+.tipo-chip.caso_escalado { color: var(--rose); background: var(--rose-subtle); }
+.tipo-chip.confirmacion_requerida { color: var(--amber); background: var(--amber-subtle); }
+.tipo-chip.handoff_pendiente { color: var(--purple); background: var(--purple-subtle); }
+.tipo-chip.revocacion_acceso { color: var(--blue); background: var(--blue-subtle); }
+
+/* Notification list */
+.notif-list { }
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.15s;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.notif-item:last-child { border-bottom: none; }
+.notif-item:hover { background: var(--slate-subtle); }
+.notif-item.unread { background: #f8fafc; }
+.notif-item.unread:hover { background: #f1f5f9; }
+
+.notif-item .ni-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+  background: var(--rose);
+  box-shadow: 0 0 0 3px rgba(225,29,72,0.12);
+}
+
+.notif-item.read .ni-dot {
+  background: transparent;
+  box-shadow: none;
+  border: 2px solid #cbd5e1;
+}
+
+.notif-item .ni-type-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.ni-type-icon.alert { background: var(--teal-subtle); color: var(--teal); }
+.ni-type-icon.escalation { background: var(--rose-subtle); color: var(--rose); }
+.ni-type-icon.confirm { background: var(--amber-subtle); color: var(--amber); }
+.ni-type-icon.handoff { background: var(--purple-subtle); color: var(--purple); }
+.ni-type-icon.revoke { background: var(--blue-subtle); color: var(--blue); }
+
+.notif-item .ni-body { flex: 1; min-width: 0; }
+
+.notif-item .ni-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.notif-item .ni-message {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notif-item .ni-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.notif-item .ni-tipo-tag {
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.ni-tipo-tag.nueva_alerta { background: var(--teal-subtle); color: var(--teal); }
+.ni-tipo-tag.caso_escalado { background: var(--rose-subtle); color: var(--rose); }
+.ni-tipo-tag.confirmacion_requerida { background: var(--amber-subtle); color: var(--amber); }
+.ni-tipo-tag.handoff_pendiente { background: var(--purple-subtle); color: var(--purple); }
+.ni-tipo-tag.revocacion_acceso { background: var(--blue-subtle); color: var(--blue); }
+
+.notif-item .ni-time {
+  font-size: 0.65rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+/* Action bar */
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.action-bar .btn-mark-all {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--teal);
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  transition: all 0.2s;
+}
+
+.action-bar .btn-mark-all:hover {
+  background: var(--teal-subtle);
+  border-color: var(--teal-light);
+}
+
+.action-bar .notif-count-label {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+/* Empty, loading, error */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 18px;
+  gap: 8px;
+  color: #94a3b8;
+}
+
+.empty-state .material-symbols-outlined { font-size: 48px; }
+.empty-state p { font-size: 0.8125rem; margin: 0; }
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 18px;
+  gap: 12px;
+  color: #94a3b8;
+}
+
+.loading-state .material-symbols-outlined { font-size: 36px; }
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 18px;
+  gap: 8px;
+  color: var(--rose);
+}
+
+.error-state .material-symbols-outlined { font-size: 36px; }
+.error-state p { font-size: 0.8125rem; margin: 0; }
+
+/* Widget card */
+.widget-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0;
+  animation: widgetEnter 0.5s ease forwards;
+}
+
+@keyframes widgetEnter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.widget-card:nth-child(1) { animation-delay: 0.05s; }
+
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #f1f5f9;
+  background: var(--slate-subtle);
+}
+
+.widget-header h3 {
+  font-family: "DM Serif Display", serif;
+  font-size: 1rem;
+  color: #0f172a;
+  margin: 0;
+}
+
+.widget-body {
+  padding: 0;
+}
+
+@media (max-width: 768px) {
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .filter-bar { gap: 6px; }
+  .notif-item { padding: 12px 14px; }
+  .ni-type-icon { display: none; }
+}
+</style>
+{% endblock %}
+
+{% block body_class %}bg-background{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex">
+  {% include "components/sidebar.html" %}
+
+  <main class="flex-1 flex flex-col overflow-y-auto" id="mainContent">
+    {% include "components/header.html" with page_title="Centro de Notificaciones" page_subtitle="P-19 · Bandeja de notificaciones del sistema" %}
+
+    <div class="p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-6">
+
+      <div id="messageContainer" class="hidden" role="alert"></div>
+
+      <div id="loadingContainer" class="flex flex-col items-center justify-center py-24 gap-4 text-gray-400">
+        <span class="material-symbols-outlined text-[48px] animate-spin">sync</span>
+        <p class="text-sm font-medium">Cargando notificaciones...</p>
+      </div>
+
+      <div id="errorContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3 text-risk-high">
+        <span class="material-symbols-outlined text-[48px]">error_outline</span>
+        <p class="text-sm font-medium" id="errorMessage">No se pudieron cargar las notificaciones.</p>
+        <button id="retryBtn" class="mt-2 px-5 py-2 border border-gray-200 rounded-sm text-sm text-gray-600 hover:bg-gray-50 transition-colors">Reintentar</button>
+      </div>
+
+      <div id="emptyContainer" class="hidden flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
+        <span class="material-symbols-outlined text-[48px]">notifications_off</span>
+        <p class="text-sm font-medium">No hay notificaciones.</p>
+        <p class="text-xs text-gray-400">Las notificaciones aparecerán aquí cuando ocurran eventos en el sistema.</p>
+      </div>
+
+      <div id="contentContainer" class="hidden space-y-5">
+
+        <div class="stats-bar" id="statsBar"></div>
+
+        <div class="widget-card">
+          <div class="widget-header">
+            <h3>Notificaciones</h3>
+            <button id="markAllBtn" class="text-xs font-semibold text-primary hover:underline cursor-pointer bg-transparent border-none">Marcar todas como leídas</button>
+          </div>
+          <div class="widget-body">
+            <div class="px-5 pt-4 pb-3 space-y-3 border-b border-gray-100">
+              <div class="filter-bar" id="filterTabs">
+                <span class="filter-tab active" data-filter="todas">Todas <span class="badge" id="badgeTotal">0</span></span>
+                <span class="filter-tab" data-filter="no_leidas">No leídas <span class="badge" id="badgeNoLeidas">0</span></span>
+              </div>
+              <div class="tipo-chips" id="tipoChips">
+                <span class="tipo-chip all active" data-tipo="">Todas</span>
+                <span class="tipo-chip nueva_alerta" data-tipo="nueva_alerta">Alerta</span>
+                <span class="tipo-chip caso_escalado" data-tipo="caso_escalado">Escalado</span>
+                <span class="tipo-chip confirmacion_requerida" data-tipo="confirmacion_requerida">Confirmación</span>
+                <span class="tipo-chip handoff_pendiente" data-tipo="handoff_pendiente">Hand-off</span>
+                <span class="tipo-chip revocacion_acceso" data-tipo="revocacion_acceso">Revocación</span>
+              </div>
+            </div>
+            <div id="notifList" class="notif-list">
+              <div class="loading-state">
+                <span class="material-symbols-outlined animate-spin">sync</span>
+                <p class="text-sm">Cargando...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/core/at360-core.js' %}"></script>
+<script src="{% static 'js/features/centro_notificaciones.js' %}"></script>
+{% endblock %}

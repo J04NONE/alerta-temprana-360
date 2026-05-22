@@ -20,6 +20,7 @@ from .views import (
     DocenteDashboardView,
     CoordinadorDashboardView,
     DashboardRedirectView,
+    CentroNotificacionesView,
 )
 
 urlpatterns = [
@@ -43,4 +44,5 @@ urlpatterns = [
     path('admin/datos/importaciones/', ImportacionesAdminView.as_view(), name='importaciones'),
     path('grupo/', GrupoConfirmacionView.as_view(), name='grupo-confirmacion'),
     path('traspaso/', TraspasoView.as_view(), name='traspaso'),
+    path('notificaciones/', CentroNotificacionesView.as_view(), name='centro-notificaciones'),
 ]

@@ -14,10 +14,17 @@ class AlertaRepoEnMemoria(IAlertaRepository):
 
     def __init__(self, alertas=None):
         self._alertas = {a.id: a for a in (alertas or [])}
+        self._log_estados = {}
 
     def guardar(self, alerta): return alerta
     def listar_por_estudiante(self, eid): return []
     def listar_activas_por_criticidad(self): return []
+
+    def buscar_por_id(self, alerta_id):
+        alerta = self._alertas.get(alerta_id)
+        if alerta is None:
+            raise ValueError(f'Alerta {alerta_id} no encontrada')
+        return alerta
     def actualizar_ultimo_seguimiento(self, alerta_id, timestamp): pass
 
     def buscar_por_id(self, alerta_id):
@@ -34,6 +41,7 @@ class AlertaRepoEnMemoria(IAlertaRepository):
             timestamp=alerta.timestamp,
         )
         self._alertas[alerta_id] = actualizada
+        self._log_estados[alerta_id] = nuevo_estado
         return actualizada
 
 
@@ -47,6 +55,8 @@ class AuditoriaRepoEnMemoria(IAuditoriaRepository):
 
 
 def _coordinador():
+    return Usuario(id=2, correo='coord@ied.co', nombre_completo='Coordinador',
+                   rol=RolUsuario.COORDINADOR, sede_id=1, nivel_acceso=NivelAcceso.COORDINADOR)
     return Usuario(
         id=2, correo='coord@ied.co', nombre_completo='Coordinador',
         rol=RolUsuario.COORDINADOR, sede_id=1, nivel_acceso=NivelAcceso.COORDINADOR
@@ -65,6 +75,15 @@ def _alerta_activa():
 class TestRegistrarLogValidacion(unittest.TestCase):
 
     def _uc(self, alertas=None):
+        self.alerta_repo = AlertaRepoEnMemoria(alertas or [_alerta_activa()])
+        self.auditoria_repo = AuditoriaRepoEnMemoria()
+        return RegistrarLogValidacionUseCase(
+            alerta_repo=self.alerta_repo,
+            auditoria_repo=self.auditoria_repo,
+        )
+
+    def test_validar_alerta_retorna_hash_sha256(self):
+        resultado = self._uc().ejecutar(1, _coordinador())
         self.alerta_repo    = AlertaRepoEnMemoria(alertas or [_alerta_activa()])
         self.auditoria_repo = AuditoriaRepoEnMemoria()
         return RegistrarLogValidacionUseCase(
@@ -79,11 +98,13 @@ class TestRegistrarLogValidacion(unittest.TestCase):
 
     def test_validar_alerta_cambia_estado_a_validada(self):
         uc = self._uc()
+        uc.ejecutar(1, _coordinador())
         uc.ejecutar(1, _coordinador(), pin_hash='a'*64)
         self.assertEqual(self.alerta_repo._alertas[1].estado, 'validada')
 
     def test_validar_registra_log_de_auditoria(self):
         uc = self._uc()
+        uc.ejecutar(1, _coordinador())
         uc.ejecutar(1, _coordinador(), pin_hash='a'*64)
         self.assertEqual(len(self.auditoria_repo.logs), 1)
         log = self.auditoria_repo.logs[0]
@@ -92,6 +113,7 @@ class TestRegistrarLogValidacion(unittest.TestCase):
 
     def test_log_incluye_hash_en_detalle(self):
         uc = self._uc()
+        resultado = uc.ejecutar(1, _coordinador())
         resultado = uc.ejecutar(1, _coordinador(), pin_hash='a'*64)
         log = self.auditoria_repo.logs[0]
         self.assertEqual(log['detalle']['hash_sha256'], resultado['hash_sha256'])
@@ -99,6 +121,16 @@ class TestRegistrarLogValidacion(unittest.TestCase):
     def test_alerta_inexistente_lanza_value_error(self):
         uc = self._uc(alertas=[])
         with self.assertRaises(ValueError):
+            uc.ejecutar(999, _coordinador())
+
+    def test_resultado_incluye_mensaje_y_exito(self):
+        resultado = self._uc().ejecutar(1, _coordinador())
+        self.assertTrue(resultado['exito'])
+        self.assertIn('mensaje', resultado)
+
+
+if __name__ == '__main__':
+    unittest.main()
             uc.ejecutar(999, _coordinador(), pin_hash='a'*64)
 
     def test_resultado_incluye_mensaje_y_exito(self):
