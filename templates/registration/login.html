@@ -31,6 +31,12 @@
     </div>
     {% endif %}
 
+    {% if js_required_error %}
+    <div class="bg-error-container text-on-error-container text-sm p-3 rounded-sm">
+      {{ js_required_error }}
+    </div>
+    {% endif %}
+
     <div id="loginError" class="bg-error-container text-on-error-container text-sm p-3 rounded-sm hidden"></div>
 
     <div class="space-y-1.5 text-left">
@@ -83,6 +89,25 @@
 <script src="{% static 'js/core/at360-core.js' %}"></script>
 <script nonce="{{csp_nonce}}">
 (function() {
+  var form = document.getElementById('loginForm');
+  var btn = document.getElementById('loginBtn');
+  var btnText = document.getElementById('loginBtnText');
+  var spinner = document.getElementById('loginSpinner');
+  var errorDiv = document.getElementById('loginError');
+
+  // Guarda contra at360-core.js no cargado: si AT360 no esta definido,
+  // el resto del flujo no puede funcionar (depende de localStorage + fetch
+  // a /api/token/). Mostramos un error claro en vez de dejar que el form
+  // se envie nativo y el server responda 405.
+  if (typeof AT360 === 'undefined') {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      errorDiv.textContent = 'No se pudo cargar el script de autenticacion. Recarga la pagina o desactiva las extensiones que bloqueen scripts.';
+      errorDiv.classList.remove('hidden');
+    });
+    return;
+  }
+
   var token = AT360.auth.getAccessToken();
   if (token) {
     var payload = AT360.auth.parseJwtPayload(token);
@@ -92,23 +117,23 @@
     }
   }
 
-  var form = document.getElementById('loginForm');
-  var btn = document.getElementById('loginBtn');
-  var btnText = document.getElementById('loginBtnText');
-  var spinner = document.getElementById('loginSpinner');
-  var errorDiv = document.getElementById('loginError');
-
   function showError(msg) {
     errorDiv.textContent = msg;
     errorDiv.classList.remove('hidden');
   }
 
   form.addEventListener('submit', function(e) {
+    // preventDefault PRIMERO — bajo ninguna circunstancia el form debe
+    // submit nativamente a "/", que responde 405 (LoginView no acepta POST).
+    e.preventDefault();
+
     var email = document.getElementById('id_username').value.trim();
     var password = document.getElementById('id_password').value;
-    if (!email || !password) return;
+    if (!email || !password) {
+      showError('Ingresa tu correo y contrasena.');
+      return;
+    }
 
-    e.preventDefault();
     btn.disabled = true;
     btnText.textContent = 'Ingresando...';
     spinner.classList.remove('hidden');
