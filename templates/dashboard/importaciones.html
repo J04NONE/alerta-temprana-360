@@ -57,6 +57,22 @@
           </div>
 
           <div class="pt-4 border-t border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-sm font-bold text-primary">Estudiantes Importados</h4>
+              <button id="btnRefreshEstudiantes" class="text-xs text-primary hover:opacity-80 transition-opacity flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px]">refresh</span>
+                Recargar
+              </button>
+            </div>
+            <div id="estudiantesImportadosContainer" class="overflow-x-auto">
+              <div class="flex flex-col items-center justify-center py-10 gap-3 text-gray-400">
+                <span class="material-symbols-outlined text-[36px]">database</span>
+                <p class="text-sm">No hay datos de estudiantes importados. Sube un CSV para verlos aquí.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-gray-100">
             <h4 class="text-sm font-bold text-primary mb-3">Historial de Cargas Masivas</h4>
             <div class="overflow-x-auto">
               <table class="w-full text-sm">
