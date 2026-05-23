@@ -11,6 +11,7 @@ from at360.domain.usuario import NivelAcceso
 from at360.adapters.db.alertas.alerta_db import AlertaRepositorioDB
 from at360.adapters.db.datos.dato_academico_db import DatoAcademicoRepositorioDB
 from at360.adapters.db.datos.models import DatoAcademicoORM
+from at360.adapters.db.grupos.grupo_db import GrupoRepositorioDB
 from at360.adapters.db.grupos.models import GrupoAsignacionORM
 from at360.adapters.db.usuarios.models import UsuarioORM
 from at360.application.use_cases.cargar_datos_masivos import CargarDatosMasivosUseCase
@@ -133,6 +134,7 @@ class CargaMasivaView(APIView):
         uc = CargarDatosMasivosUseCase(
             alerta_repo = AlertaRepositorioDB(),
             dato_repo   = DatoAcademicoRepositorioDB(),
+            grupo_repo  = GrupoRepositorioDB(),
         )
         resultado = uc.ejecutar(contenido, actor_id=request.user.id)
 
