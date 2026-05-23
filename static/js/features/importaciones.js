@@ -224,6 +224,132 @@
     return div.innerHTML;
   }
 
+  function loadEstudiantesImportados() {
+    var container = document.getElementById("estudiantesImportadosContainer");
+    container.innerHTML =
+      '<div class="flex flex-col items-center justify-center py-10 gap-3 text-gray-400">' +
+      '<span class="material-symbols-outlined text-[36px] animate-spin">sync</span>' +
+      '<p class="text-sm">Cargando estudiantes importados...</p></div>';
+
+    fetch("/api/v1/datos/estudiantes-importados/", {
+      headers: { Authorization: "Bearer " + (getToken() || "") },
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.data || res.data.length === 0) {
+          container.innerHTML =
+            '<div class="flex flex-col items-center justify-center py-10 gap-3 text-gray-400">' +
+            '<span class="material-symbols-outlined text-[36px]">database</span>' +
+            '<p class="text-sm">No hay datos de estudiantes importados. Sube un CSV para verlos aquí.</p></div>';
+          return;
+        }
+        renderEstudiantesTable(container, res.data);
+      })
+      .catch(function () {
+        container.innerHTML =
+          '<div class="flex flex-col items-center justify-center py-10 gap-3 text-risk-high">' +
+          '<span class="material-symbols-outlined text-[36px]">error_outline</span>' +
+          '<p class="text-sm">Error al cargar datos. Verifica que el backend esté activo.</p></div>';
+      });
+  }
+
+  function renderEstudiantesTable(container, estudiantes) {
+    var html =
+      '<table class="w-full text-sm"><thead>' +
+      '<tr class="bg-surface-container text-left text-xs uppercase tracking-wider text-gray-500">' +
+      '<th class="px-4 py-3 font-medium">ID</th>' +
+      '<th class="px-4 py-3 font-medium">Nombre</th>' +
+      '<th class="px-4 py-3 font-medium">Materias</th>' +
+      '<th class="px-4 py-3 font-medium">Promedio</th>' +
+      '<th class="px-4 py-3 font-medium">Riesgo</th>' +
+      '<th class="px-4 py-3 font-medium">Docente</th>' +
+      '<th class="px-4 py-3 font-medium">Última Carga</th>' +
+      "</tr></thead><tbody class='divide-y divide-gray-100'>";
+
+    estudiantes.forEach(function (e) {
+      var riesgoBadge = "";
+      var riesgos = [];
+      if (e.tiene_riesgo) riesgos.push("Nota 0.0");
+      if (e.matriculas_repetidas) riesgos.push("3+ matrículas");
+      if (riesgos.length > 0) {
+        riesgoBadge =
+          '<span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-sm bg-risk-high/10 text-risk-high font-medium" title="' +
+          escapeHtml(riesgos.join(", ")) +
+          '">⚠ ' +
+          escapeHtml(riesgos.join(", ")) +
+          "</span>";
+      } else {
+        riesgoBadge =
+          '<span class="text-xs px-2 py-0.5 rounded-sm bg-risk-low/10 text-risk-low font-medium">Sin riesgo</span>';
+      }
+
+      var promedioClass =
+        e.promedio < 2.0
+          ? "text-risk-high font-bold"
+          : e.promedio < 3.5
+          ? "text-risk-medium font-bold"
+          : "text-risk-low font-bold";
+
+      var fecha = e.ultima_carga_fmt
+        ? new Date(e.ultima_carga_fmt).toLocaleDateString("es-CO", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "—";
+
+      html += "<tr class='hover:bg-surface-container-low transition-colors'>";
+      html +=
+        '<td class="px-4 py-3 text-gray-500 font-mono text-xs">#' +
+        e.estudiante_id +
+        "</td>";
+      html +=
+        '<td class="px-4 py-3 font-medium text-on-surface">' +
+        escapeHtml(e.nombre) +
+        "</td>";
+      html +=
+        '<td class="px-4 py-3 text-gray-500">' +
+        e.total_materias +
+        " materias</td>";
+      html +=
+        '<td class="px-4 py-3"><span class="' +
+        promedioClass +
+        '">' +
+        e.promedio +
+        "</span></td>";
+      html += '<td class="px-4 py-3">' + riesgoBadge + "</td>";
+      html +=
+        '<td class="px-4 py-3 text-gray-500 text-xs">' +
+        escapeHtml(e.docente_nombre || "Sin asignar") +
+        "</td>";
+      html += '<td class="px-4 py-3 text-gray-400 text-xs">' + fecha + "</td>";
+      html += "</tr>";
+    });
+
+    html += "</tbody></table>";
+
+    var stats =
+      '<div class="flex gap-4 px-4 py-2 border-b border-gray-100 bg-gray-50/50">' +
+      '<span class="text-xs text-gray-500">Total estudiantes: <strong>' +
+      estudiantes.length +
+      "</strong></span>" +
+      '<span class="text-xs text-gray-500">Con riesgo: <strong class="text-risk-high">' +
+      estudiantes.filter(function (e) {
+        return e.tiene_riesgo || e.matriculas_repetidas;
+      }).length +
+      "</strong></span>" +
+      '<span class="text-xs text-gray-500">Materias totales: <strong>' +
+      estudiantes.reduce(function (s, e) {
+        return s + e.total_materias;
+      }, 0) +
+      "</strong></span>" +
+      "</div>";
+
+    container.innerHTML = stats + html;
+  }
+
   function initTabs() {
     var tabBtns = document.querySelectorAll(".tab-btn");
     tabBtns.forEach(function (btn) {
@@ -265,6 +391,16 @@
     setupDropZone("dropZoneDelta", "fileInputDelta", "fileNameDelta");
     enableButtonOnFile("btnImportarCarga", "fileInputCarga");
     enableButtonOnFile("btnImportarDelta", "fileInputDelta");
+
+    // Cargar estudiantes importados al iniciar
+    loadEstudiantesImportados();
+
+    var btnRefresh = document.getElementById("btnRefreshEstudiantes");
+    if (btnRefresh) {
+      btnRefresh.addEventListener("click", function () {
+        loadEstudiantesImportados();
+      });
+    }
 
     document.getElementById("btnImportarCarga").addEventListener("click", function () {
       uploadFile("fileInputCarga", API.cargaMasiva, "resultCarga", "carga_masiva");

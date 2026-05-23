@@ -1,0 +1,23 @@
+estudiante_id,nombre,asignatura,nota,num_matriculas,docente_id
+101,Pelé (O Rei),Educación Física,5.0,1,17
+101,Pelé (O Rei),Matemáticas,4.5,1,17
+102,Diego Armando Maradona,Educación Física,0.0,2,17
+102,Diego Armando Maradona,Sociales,1.5,2,17
+103,Lionel Andrés Messi,Educación Física,5.0,1,17
+103,Lionel Andrés Messi,Inglés,4.8,1,17
+103,Lionel Andrés Messi,Matemáticas,4.9,1,17
+104,Cristiano Ronaldo dos Santos,Educación Física,5.0,1,17
+104,Cristiano Ronaldo dos Santos,Biología,4.7,1,17
+105,Johan Cruyff,Educación Física,0.0,1,17
+105,Johan Cruyff,Ética y Valores,5.0,1,17
+106,Ronaldo de Assis Moreira (Ronaldinho),Educación Física,3.0,3,17
+106,Ronaldo de Assis Moreira (Ronaldinho),Matemáticas,2.0,3,17
+107,Zinedine Zidane,Educación Física,5.0,1,17
+107,Zinedine Zidane,Filosofía,4.5,1,17
+108,Ronaldo Nazário (Fenômeno),Educación Física,5.0,1,17
+108,Ronaldo Nazário (Fenômeno),Ciencias Naturales,3.0,1,17
+108,Ronaldo Nazário (Fenômeno),Geografía,2.5,1,17
+109,Paolo Maldini,Educación Física,4.8,1,17
+109,Paolo Maldini,Ética y Valores,5.0,1,17
+110,Thierry Henry,Educación Física,5.0,1,17
+110,Thierry Henry,Francés,4.5,1,17

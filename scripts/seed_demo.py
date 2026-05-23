@@ -33,6 +33,11 @@ docente = UsuarioORM.objects.create_user(
     password=pwd, rol='Docente', nivel_acceso=2, sede_id=1,
     first_name='Docente', last_name='Principal'
 )
+carlito = UsuarioORM.objects.create_user(
+    username='carlito@ied.co', email='carlito@ied.co',
+    password=pwd, rol='Docente', nivel_acceso=2, sede_id=1,
+    first_name='Carlo', last_name='Ancelotti'
+)
 estudiante = UsuarioORM.objects.create_user(
     username='est@ied.co', email='est@ied.co',
     password=pwd, rol='Estudiante', nivel_acceso=1, sede_id=1,
@@ -140,6 +145,7 @@ ImportacionLogORM.objects.create(
 print('=== USUARIOS CREADOS ===')
 for u in UsuarioORM.objects.all():
     print(f'  {u.rol:15s} | {u.email:25s} | password: {pwd}')
-print(f'\nAlertas: {AlertaORM.objects.count()}')
+print(f'\nCarlo Ancelotti ID: {carlito.pk}  (asignalo en el CSV con docente_id={carlito.pk})')
+print(f'Alertas: {AlertaORM.objects.count()}')
 print(f'Estudiantes: {UsuarioORM.objects.filter(rol="Estudiante").count()}')
 print(f'Grupos: {GrupoAsignacionORM.objects.count()}')

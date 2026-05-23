@@ -74,6 +74,7 @@
           <table class="w-full text-sm">
             <thead>
               <tr class="bg-surface-container text-left text-xs uppercase tracking-wider text-gray-500">
+                <th class="px-6 py-3 font-medium">ID</th>
                 <th class="px-6 py-3 font-medium">Nombre</th>
                 <th class="px-6 py-3 font-medium">Correo</th>
                 <th class="px-6 py-3 font-medium">Sede</th>
@@ -83,7 +84,7 @@
             </thead>
             <tbody id="teachersTableBody" class="divide-y divide-gray-100">
               <tr id="emptyTeachersRow">
-                <td colspan="5" class="px-6 py-12 text-center">
+                <td colspan="6" class="px-6 py-12 text-center">
                   <div class="flex flex-col items-center gap-2 text-gray-400">
                     <span class="material-symbols-outlined text-[32px]">group_off</span>
                     <p class="text-sm">No hay docentes registrados aún.</p>
@@ -91,7 +92,7 @@
                 </td>
               </tr>
               <tr id="loadingTeachersRow" class="hidden">
-                <td colspan="5" class="px-6 py-12 text-center">
+                <td colspan="6" class="px-6 py-12 text-center">
                   <div class="flex flex-col items-center gap-2 text-gray-400">
                     <span class="material-symbols-outlined text-[32px] animate-spin">sync</span>
                     <p class="text-sm">Cargando docentes...</p>
@@ -99,7 +100,7 @@
                 </td>
               </tr>
               <tr id="errorTeachersRow" class="hidden">
-                <td colspan="5" class="px-6 py-12 text-center">
+                <td colspan="6" class="px-6 py-12 text-center">
                   <div class="flex flex-col items-center gap-2 text-risk-high">
                     <span class="material-symbols-outlined text-[32px]">error_outline</span>
                     <p class="text-sm">Error al cargar docentes.</p>
@@ -248,7 +249,8 @@ function renderTeachersTable(teachers) {
                    : t.nivel_acceso === 3 ? "bg-risk-medium/10 text-risk-medium"
                    : "bg-risk-low/10 text-risk-low";
     tr.innerHTML =
-      '<td class="px-6 py-3 font-medium text-on-surface">' + escapeHtml(t.first_name || t.nombre_completo || t.email) + '</td>'
+      '<td class="px-6 py-3 text-gray-500 font-mono text-xs">#' + (t.id || '') + '</td>'
+      + '<td class="px-6 py-3 font-medium text-on-surface">' + escapeHtml(t.first_name || t.nombre_completo || t.email) + '</td>'
       + '<td class="px-6 py-3 text-gray-500">' + escapeHtml(t.email) + '</td>'
       + '<td class="px-6 py-3 text-gray-500">' + escapeHtml(SEDES_INVERSE[t.sede_id] || t.sede_id || "—") + '</td>'
       + '<td class="px-6 py-3"><span class="text-xs px-2 py-0.5 rounded-sm font-medium ' + badgeColor + '">' + (NIVEL_LABEL[t.nivel_acceso] || "N" + t.nivel_acceso) + '</span></td>'
