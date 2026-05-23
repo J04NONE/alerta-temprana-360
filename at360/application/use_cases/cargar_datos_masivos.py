@@ -3,7 +3,7 @@ import io
 
 from at360.domain.dato_academico import DatoAcademico
 from at360.domain.alerta import Alerta
-from at360.ports.repositories import IAlertaRepository, IDatoAcademicoRepository
+from at360.ports.repositories import IAlertaRepository, IDatoAcademicoRepository, IGrupoRepository
 
 
 COLUMNAS_REQUERIDAS = {
@@ -18,9 +18,11 @@ class CargarDatosMasivosUseCase:
         self,
         alerta_repo: IAlertaRepository,
         dato_repo: IDatoAcademicoRepository,
+        grupo_repo: IGrupoRepository,
     ):
         self._alerta_repo = alerta_repo
         self._dato_repo   = dato_repo
+        self._grupo_repo  = grupo_repo
 
     def ejecutar(self, archivo_csv: str, actor_id: int) -> dict:
         errores = []
@@ -55,14 +57,17 @@ class CargarDatosMasivosUseCase:
 
         total             = self._dato_repo.guardar_lote(datos)
         alertas_generadas = self._activar_motor_riesgo(datos)
+        asignaciones      = self._crear_asignaciones_grupo(datos)
 
         return {
             'exito': True,
             'total_importados': total,
             'alertas_generadas': alertas_generadas,
+            'asignaciones_grupo': asignaciones,
             'mensaje': (
-                f'{total} estudiantes importados. '
-                f'Triage automático activado: {alertas_generadas} alertas MOD-06 generadas.'
+                f'{total} registros importados. '
+                f'Triage automático activado: {alertas_generadas} alertas MOD-06 generadas. '
+                f'{asignaciones} estudiantes asignados al docente.'
             ),
         }
 
@@ -82,6 +87,20 @@ class CargarDatosMasivosUseCase:
             return f'Fila {numero_fila}: el campo asignatura está vacío'
 
         return None
+
+    def _crear_asignaciones_grupo(self, datos: list[DatoAcademico]) -> int:
+        """Crea GrupoAsignacionORM para cada estudiante-docente del CSV."""
+        pares = {(d.estudiante_id, d.docente_id, d.nombre) for d in datos}
+        count = 0
+        for eid, did, nombre in pares:
+            self._grupo_repo.crear_asignacion(
+                docente_id=did,
+                estudiante_id=eid,
+                nombre_estudiante=nombre,
+                novedad_pendiente=False,
+            )
+            count += 1
+        return count
 
     def _activar_motor_riesgo(self, datos: list[DatoAcademico]) -> int:
         alertas = 0
