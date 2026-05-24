@@ -8,7 +8,8 @@ from datetime import datetime, timezone
 from at360.domain.dato_academico import DatoAcademico
 from at360.domain.alerta import Alerta
 from at360.application.use_cases.cargar_datos_masivos import CargarDatosMasivosUseCase
-from at360.ports.repositories import IAlertaRepository, IDatoAcademicoRepository
+from at360.domain.grupo import GrupoAsignacion
+from at360.ports.repositories import IAlertaRepository, IDatoAcademicoRepository, IGrupoRepository
 
 
 # ---------------------------------------------------------------------------
@@ -61,6 +62,50 @@ class DatoAcademicoRepoEnMemoria(IDatoAcademicoRepository):
         return len(datos)
 
 
+class GrupoRepoEnMemoria(IGrupoRepository):
+
+    def __init__(self):
+        self._asignaciones = []
+        self._next_id = 1
+
+    def crear_asignacion(
+        self,
+        docente_id: int,
+        estudiante_id: int,
+        nombre_estudiante: str,
+        novedad_pendiente: bool = False,
+    ) -> GrupoAsignacion:
+        asignacion = GrupoAsignacion(
+            id=self._next_id,
+            docente_id=docente_id,
+            estudiante_id=estudiante_id,
+            nombre_estudiante=nombre_estudiante,
+            confirmado_en=None,
+            vigente_hasta=None,
+            activo=True,
+            novedad_pendiente=novedad_pendiente,
+        )
+        self._asignaciones.append(asignacion)
+        self._next_id += 1
+        return asignacion
+
+    def listar_por_docente(self, docente_id: int) -> list[GrupoAsignacion]:
+        return [a for a in self._asignaciones if a.docente_id == docente_id]
+
+    def confirmar_grupo(self, docente_id: int) -> list[GrupoAsignacion]:
+        return self.listar_por_docente(docente_id)
+
+    def remover_estudiante(self, docente_id: int, estudiante_id: int) -> GrupoAsignacion:
+        for a in self._asignaciones:
+            if a.docente_id == docente_id and a.estudiante_id == estudiante_id:
+                self._asignaciones.remove(a)
+                return a
+        raise ValueError("Asignacion no encontrada")
+
+    def tiene_confirmacion_vigente(self, docente_id: int) -> bool:
+        return any(a.activo for a in self._asignaciones if a.docente_id == docente_id)
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -90,6 +135,7 @@ def _use_case():
     return CargarDatosMasivosUseCase(
         alerta_repo = AlertaRepoEnMemoria(),
         dato_repo   = DatoAcademicoRepoEnMemoria(),
+        grupo_repo  = GrupoRepoEnMemoria(),
     )
 
 
