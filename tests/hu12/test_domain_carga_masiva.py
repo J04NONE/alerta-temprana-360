@@ -69,6 +69,26 @@ class GrupoRepoEnMemoria(IGrupoRepository):
         self._asignaciones = []
         self._next_id = 1
 
+    def listar_por_docente(self, docente_id: int) -> list[GrupoAsignacion]:
+        return [a for a in self._asignaciones if a.docente_id == docente_id]
+
+    def confirmar_grupo(self, docente_id: int) -> list[GrupoAsignacion]:
+        return self.listar_por_docente(docente_id)
+
+    def remover_estudiante(self, docente_id: int, estudiante_id: int) -> GrupoAsignacion:
+        asignacion = next(
+            a for a in self._asignaciones
+            if a.docente_id == docente_id and a.estudiante_id == estudiante_id
+        )
+        self._asignaciones = [
+            a for a in self._asignaciones
+            if not (a.docente_id == docente_id and a.estudiante_id == estudiante_id)
+        ]
+        return asignacion
+
+    def tiene_confirmacion_vigente(self, docente_id: int) -> bool:
+        return any(a.activo and not a.confirmacion_vencida() for a in self._asignaciones if a.docente_id == docente_id)
+
     def crear_asignacion(
         self,
         docente_id: int,
@@ -89,22 +109,6 @@ class GrupoRepoEnMemoria(IGrupoRepository):
         self._asignaciones.append(asignacion)
         self._next_id += 1
         return asignacion
-
-    def listar_por_docente(self, docente_id: int) -> list[GrupoAsignacion]:
-        return [a for a in self._asignaciones if a.docente_id == docente_id]
-
-    def confirmar_grupo(self, docente_id: int) -> list[GrupoAsignacion]:
-        return self.listar_por_docente(docente_id)
-
-    def remover_estudiante(self, docente_id: int, estudiante_id: int) -> GrupoAsignacion:
-        for a in self._asignaciones:
-            if a.docente_id == docente_id and a.estudiante_id == estudiante_id:
-                self._asignaciones.remove(a)
-                return a
-        raise ValueError("Asignacion no encontrada")
-
-    def tiene_confirmacion_vigente(self, docente_id: int) -> bool:
-        return any(a.activo for a in self._asignaciones if a.docente_id == docente_id)
 
 
 # ---------------------------------------------------------------------------

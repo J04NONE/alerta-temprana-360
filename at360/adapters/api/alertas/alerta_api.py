@@ -1,3 +1,5 @@
+import logging
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -10,6 +12,8 @@ from at360.adapters.db.alertas.models import AlertaORM
 from at360.adapters.db.seguimientos.models import SeguimientoORM
 from at360.adapters.api.auth.resolvers import resolve_domain_user
 from at360.domain.usuario import RolUsuario, NivelAcceso
+
+logger = logging.getLogger(__name__)
 
 
 class AlertaCreateView(APIView):
@@ -25,6 +29,7 @@ class AlertaCreateView(APIView):
 
         serializer = RegistrarAlertaSerializer(data=request.data)
         if not serializer.is_valid():
+            logger.warning("RegistrarAlerta 400 | keys=%s errors=%s", list(request.data.keys()), serializer.errors)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         dto = serializer.to_dto()

@@ -488,10 +488,29 @@
       descripcion
     ].join("\n");
 
+    var estadoMapping = {
+      "Estable": "estable",
+      "Alterado": "alterado",
+      "En Riesgo": "riesgo_inminente"
+    };
+    var fechaISO = null;
+    if (fecha) {
+      try {
+        var d = new Date(fecha.length === 16 ? fecha + ":00" : fecha);
+        if (!isNaN(d.getTime())) { fechaISO = d.toISOString(); }
+      } catch (e) { fechaISO = null; }
+    }
+    if (!fechaISO) return showMessage("La fecha del incidente no es válida.", "warning");
+
+    var estadoNNA = estadoMapping[emocion] || null;
+    if (!estadoNNA) return showMessage("Estado emocional no reconocido. Seleccione una opción válida.", "warning");
+
     var payload = {
       estudiante_id: parseInt(studentId, 10),
       modulo: modulo,
-      descripcion: descripcionFinal
+      descripcion: descripcionFinal,
+      fecha_incidente: fechaISO,
+      estado_nna: estadoNNA
     };
 
     var btn = document.getElementById("saveBtn");
@@ -520,7 +539,21 @@
         return;
       }
       if (res.status === 400) {
-        var msg = (res.data && (res.data.detail || res.data.error)) ? (res.data.detail || res.data.error) : "Datos inválidos. Verifique la información.";
+        var msg;
+        if (res.data) {
+          if (res.data.detail || res.data.error) {
+            msg = res.data.detail || res.data.error;
+          } else {
+            var parts = [];
+            Object.keys(res.data).forEach(function (k) {
+              var errs = Array.isArray(res.data[k]) ? res.data[k] : [res.data[k]];
+              parts.push(k + ": " + errs.join(", "));
+            });
+            msg = parts.length ? parts.join(" | ") : "Datos inválidos. Verifique la información.";
+          }
+        } else {
+          msg = "Datos inválidos. Verifique la información.";
+        }
         return showMessage(msg, "error");
       }
       if (res.status === 404) {
