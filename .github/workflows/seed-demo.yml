@@ -2,7 +2,6 @@ name: Sembrar Demo en Produccion
 
 on:
   workflow_dispatch:
-    description: "Limpia y siembra datos demo en Railway (120 estudiantes, 10 docentes, 3 rectores, etc.)"
 
 jobs:
   seed:
@@ -12,9 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
 
       - name: Instalar Railway CLI
         run: npm install -g @railway/cli
