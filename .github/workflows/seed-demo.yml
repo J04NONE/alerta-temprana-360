@@ -29,4 +29,6 @@ jobs:
       - name: Sembrar demo en produccion
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          DJANGO_SETTINGS_MODULE: config.settings
+          PYTHONPATH: ${{ github.workspace }}
         run: railway run --service web python scripts/generar_demo_completo.py --seed-db
