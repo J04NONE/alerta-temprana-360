@@ -16,17 +16,38 @@ from at360.adapters.db.datos.importacion_log_db import ImportacionLogRepositorio
 class LoginView(TemplateView):
     template_name = 'registration/login.html'
 
-    # Si el POST llega aqui es porque el handler JS no intercepto el submit
-    # (JS roto, CSP bloqueando inline script, autofill antes de cargar JS, etc.).
-    # En vez de 405, re-renderizamos el login con un mensaje accionable.
     def post(self, request, *args, **kwargs):
+        from django.contrib.auth import authenticate, login as auth_login
+        from django.shortcuts import render, redirect
+        from rest_framework_simplejwt.tokens import RefreshToken
+
+        username = request.POST.get('username') or request.POST.get('email')
+        password = request.POST.get('password')
+
+        if username and password:
+            user = authenticate(request, email=username, password=password)
+            if user is not None:
+                auth_login(request, user)
+                refresh = RefreshToken.for_user(user)
+                nivel = user.nivel_acceso or 0
+                rol = user.rol or ''
+                if rol == 'AdminTI' or nivel >= 5:
+                    dashboard_url = '/dashboard/admin/'
+                elif rol == 'Rector' or nivel >= 4:
+                    dashboard_url = '/dashboard/rector/'
+                elif rol == 'Coordinador' or nivel >= 3:
+                    dashboard_url = '/dashboard/coordinador/'
+                else:
+                    dashboard_url = '/dashboard/docente/'
+                return render(request, 'registration/login_redirect.html', {
+                    'access_token': str(refresh.access_token),
+                    'refresh_token': str(refresh),
+                    'dashboard_url': dashboard_url,
+                })
+
         context = self.get_context_data(**kwargs)
-        context['js_required_error'] = (
-            'No se pudo procesar el inicio de sesion. '
-            'Habilita JavaScript y recarga la pagina (o desactiva las extensiones '
-            'que puedan estar bloqueando scripts).'
-        )
-        return self.render_to_response(context, status=400)
+        context['error'] = 'Credenciales inválidas. Verifique su correo y contraseña.'
+        return self.render_to_response(context)
 
 
 class LogoutView(TemplateView):
