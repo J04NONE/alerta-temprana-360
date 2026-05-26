@@ -218,6 +218,10 @@
       bell.addEventListener("click", function (e) {
         e.stopPropagation();
         var isHidden = dropdown.classList.contains("hidden");
+        if (isHidden) {
+          var userDrop = document.getElementById("userDropdown");
+          if (userDrop) userDrop.classList.add("hidden");
+        }
         dropdown.classList.toggle("hidden");
         if (isHidden) {
           AT360.api.request("/api/v1/notificaciones/", { method: "GET", authRequired: true })
@@ -287,6 +291,13 @@
     if (diffD < 7) return "hace " + diffD + " d\u00edas";
     return d.toLocaleDateString("es-CO", { day: "2-digit", month: "short" });
   };
+
+  /* Auto-init: inicializar campana en cualquier página que cargue este script */
+  document.addEventListener("DOMContentLoaded", function () {
+    if (document.getElementById("notifBellBtn")) {
+      AT360.notificaciones.initBadgePolling();
+    }
+  });
 
   global.AT360 = AT360;
 })(window);

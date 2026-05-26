@@ -9,7 +9,7 @@
   {% include "components/sidebar.html" %}
 
   <main class="flex-1 flex flex-col overflow-y-auto">
-    {% include "components/header.html" with page_title="Registrar Nueva Alerta" page_subtitle="Reporte de incidentes · Módulos SED" %}
+    {% include "components/header.html" with page_title="Registrar Nueva Alerta" page_subtitle="Reporte de incidentes · Módulos SED" back_url="javascript:history.back()" %}
 
     <div class="p-6 max-w-3xl mx-auto w-full space-y-6">
       <div id="messageContainer" class="hidden" role="alert"></div>

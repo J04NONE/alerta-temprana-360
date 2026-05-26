@@ -1,9 +1,16 @@
 ﻿<aside id="appSidebar" class="w-64 bg-primary text-white flex flex-col shrink-0 transition-all duration-300 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:-translate-x-full max-lg:shadow-2xl">
   <div class="p-5 border-b border-white/10 flex items-center gap-3">
-    <div class="w-9 h-9 rounded-sm bg-white/15 flex items-center justify-center text-sm font-bold tracking-tight">AT</div>
+    <!-- Logo AT360: escudo con icono de alerta -->
+    <div class="w-9 h-9 shrink-0 flex items-center justify-center">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M18 3L5 8.5V18c0 7.5 5.5 13.5 13 16 7.5-2.5 13-8.5 13-16V8.5L18 3Z" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linejoin="round"/>
+        <line x1="18" y1="13" x2="18" y2="21" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="18" cy="25" r="1.5" fill="white"/>
+      </svg>
+    </div>
     <div>
       <h1 class="text-base font-bold tracking-tight leading-tight">Alerta<br>Temprana</h1>
-      <p class="text-[10px] text-white/50 uppercase tracking-widest mt-0.5">Sistema Seguro</p>
+      <p class="text-[10px] text-white/50 uppercase tracking-widest mt-0.5">Sistema Seguro · 360</p>
     </div>
   </div>
 
@@ -70,6 +77,9 @@
 (function() {
   function byId(id) { return document.getElementById(id); }
 
+  // --- Part A: runs immediately (sidebar elements exist at parse time) ---
+
+  var token = localStorage.getItem("access_token");
   var token = (window.localStorage && window.localStorage.getItem) ? window.localStorage.getItem("access_token") : null;
   var payload = null;
   var nivelAcceso = 1;
@@ -217,33 +227,37 @@
   }
   updateUserUI();
 
-  var userMenuBtn = byId("userMenuBtn");
-  var userDropdown = byId("userDropdown");
-  if (userMenuBtn && userDropdown) {
-    userMenuBtn.addEventListener("click", function(e) {
-      e.stopPropagation();
-      userDropdown.classList.toggle("hidden");
-    });
-    document.addEventListener("click", function() {
-      userDropdown.classList.add("hidden");
-    });
-  }
+  // --- Part B: deferred until DOMContentLoaded (header.html elements not yet parsed) ---
 
-  var toggle = byId("sidebarToggle");
-  var sidebar = byId("appSidebar");
-  var overlay = byId("sidebarOverlay");
-  if (toggle && sidebar) {
-    function closeSidebar() {
-      sidebar.classList.remove("max-lg:translate-x-0");
-      if (overlay) overlay.classList.add("hidden");
+  document.addEventListener("DOMContentLoaded", function() {
+    if (window.__at360SidebarInit) return;
+    window.__at360SidebarInit = true;
+    // User menu dropdown (elements live in header.html)
+    var userMenuBtn = byId("userMenuBtn");
+    var userDropdown = byId("userDropdown");
+    if (userMenuBtn && userDropdown) {
+      userMenuBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        userDropdown.classList.toggle("hidden");
+        var notifDropdown = byId("notifDropdown");
+        if (notifDropdown) notifDropdown.classList.add("hidden");
+      });
+      userDropdown.addEventListener("click", function(e) {
+        e.stopPropagation();
+      });
+      document.addEventListener("click", function() {
+        userDropdown.classList.add("hidden");
+      });
     }
-    toggle.addEventListener("click", function() {
-      sidebar.classList.toggle("max-lg:translate-x-0");
-      if (overlay) overlay.classList.toggle("hidden");
-    });
-    if (overlay) overlay.addEventListener("click", closeSidebar);
-  }
 
+    // Mobile sidebar toggle (sidebarToggle lives in header.html)
+    var toggle = byId("sidebarToggle");
+    var sidebar = byId("appSidebar");
+    var overlay = byId("sidebarOverlay");
+    if (toggle && sidebar) {
+      function closeSidebar() {
+        sidebar.classList.remove("max-lg:translate-x-0");
+        if (overlay) overlay.classList.add("hidden");
   var logoutBtns = document.querySelectorAll("#logoutSidebarBtn, #logoutBtn");
   logoutBtns.forEach(function(btn) {
     btn.addEventListener("click", function(e) {
@@ -255,6 +269,34 @@
         if (window.localStorage && window.localStorage.removeItem) window.localStorage.removeItem("refresh_token");
         window.location.href = "/auth/login/";
       }
+      toggle.addEventListener("click", function() {
+        sidebar.classList.toggle("max-lg:translate-x-0");
+        if (overlay) overlay.classList.toggle("hidden");
+      });
+      if (overlay) overlay.addEventListener("click", closeSidebar);
+    }
+
+    // Desktop sidebar toggle (added in Task 5)
+    var desktopToggle = byId("sidebarDesktopToggle");
+    if (desktopToggle && sidebar) {
+      desktopToggle.addEventListener("click", function() {
+        sidebar.classList.toggle("lg:hidden");
+      });
+    }
+
+    // Logout buttons
+    var logoutBtns = document.querySelectorAll("#logoutSidebarBtn, #logoutBtn");
+    logoutBtns.forEach(function(btn) {
+      btn.addEventListener("click", function(e) {
+        e.preventDefault();
+        if (typeof AT360 !== "undefined" && AT360.auth && AT360.auth.logout) {
+          AT360.auth.logout();
+        } else {
+          localStorage.removeItem("access_token");
+          localStorage.removeItem("refresh_token");
+          window.location.href = "/auth/login/";
+        }
+      });
     });
   });
 })();
