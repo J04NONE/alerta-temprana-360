@@ -24,11 +24,11 @@ Sistema de Soporte a Decisiones (DSS) para la detección proactiva de riesgo est
 | Ref | HU | Historia | Responsable | Estado Taiga | Backend | Frontend |
 |---|---|---|---|---|---|---|
 | HU-03 | T-03.x | Confirmación Activa de Vigencia de Grupo | Andrés + Michael | ✅ Done | ✅ | ✅ |
-| HU-06 | T-06.x | Checklist SED Obligatorio (tiempo/modo/lugar) | Michael + Iván + Andrés | ✅ Done | ✅ | ⏳ Andrés (T#40) |
-| HU-07 | T-07.x | Triage Automático de Criticidad por el Sistema | Michael + Andrés | ✅ Done | ✅ | ⏳ Andrés (T#42) |
-| HU-08 | T-08.x | Visto Bueno del Coordinador para Despacho Externo | Michael + Iván + Andrés | ✅ Done | ✅ mergeado | ⏳ Andrés (T#46) |
-| HU-10 | T-10.x | Escalamiento Automático de Alerta No Atendida _(ADR-001)_ | Michael + Iván + Andrés | ✅ Done | ✅ | ⏳ Andrés (T#51) |
-| HU-11 | T-11.x | Traspaso de Responsabilidad (Hand-off) de un Caso | Michael + Iván + Andrés | ✅ Done | ✅ | 🔄 PR #33 Andrés |
+| HU-06 | T-06.x | Checklist SED Obligatorio (tiempo/modo/lugar) | Michael + Iván + Andrés | ✅ Done | ✅ | ✅ Andrés (T#40) |
+| HU-07 | T-07.x | Triage Automático de Criticidad por el Sistema | Michael + Andrés | ✅ Done | ✅ | ✅ Andrés (T#42) |
+| HU-08 | T-08.x | Visto Bueno del Coordinador para Despacho Externo | Michael + Iván + Andrés | ✅ Done | ✅ mergeado | ⏳\✅ Andrés (T#46) |
+| HU-10 | T-10.x | Escalamiento Automático de Alerta No Atendida _(ADR-001)_ | Michael + Iván + Andrés | ✅ Done | ✅ | ✅ Andrés (T#51) |
+| HU-11 | T-11.x | Traspaso de Responsabilidad (Hand-off) de un Caso | Michael + Iván + Andrés | ✅ Done | ✅ | ✅ PR #33 Andrés |
 | HU-12 | — | Carga Masiva de Datos Académicos (CSV Completo) | Iván + Michael | ✅ Done | ✅ | — |
 | HU-13 | T-13.x | Carga Incremental de Novedades de Matrícula (Delta-CSV) | Michael + Iván + Andrés | ✅ Done | ✅ | ⏳ Andrés (T#60) |
 | HU-15 | — | Recuperación de Contraseña (OPC Token SHA-256) | Iván | ✅ Done | ✅ | ✅ |
@@ -40,7 +40,7 @@ Sistema de Soporte a Decisiones (DSS) para la detección proactiva de riesgo est
 | PR | Autor | Descripción | Estado |
 |---|---|---|---|
 | [#21](https://github.com/J04NONE/alerta-temprana-360/pull/21) | Iván | HU-08: Log ALERTA_VALIDADA + hash SHA-256 no-repudiación | ✅ Aprobado y mergeado |
-| [#33](https://github.com/J04NONE/alerta-temprana-360/pull/33) | Andrés | HU-11: Pantalla Traspaso de Responsabilidad + API | 🔄 En revisión |
+| [#33](https://github.com/J04NONE/alerta-temprana-360/pull/33) | Andrés | HU-11: Pantalla Traspaso de Responsabilidad + API | ✅ En revisión |
 
 ---
 
