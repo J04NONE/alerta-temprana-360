@@ -3,22 +3,32 @@
   "use strict";
 
   var AT360 = global.AT360 || {};
+  var storage = (function () {
+    try {
+      if (global && global.localStorage && typeof global.localStorage.getItem === "function") {
+        return global.localStorage;
+      }
+    } catch (e) {}
+    return null;
+  })();
 
   // --- Auth API ---
   AT360.auth = AT360.auth || {};
 
   AT360.auth.getAccessToken = AT360.auth.getAccessToken || function () {
-    return localStorage.getItem("access_token");
+    return storage ? storage.getItem("access_token") : null;
   };
 
   AT360.auth.setTokens = AT360.auth.setTokens || function (access, refresh) {
-    if (access) localStorage.setItem("access_token", access);
-    if (refresh) localStorage.setItem("refresh_token", refresh);
+    if (!storage) return;
+    if (access) storage.setItem("access_token", access);
+    if (refresh) storage.setItem("refresh_token", refresh);
   };
 
   AT360.auth.clearTokens = AT360.auth.clearTokens || function () {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
+    if (!storage) return;
+    storage.removeItem("access_token");
+    storage.removeItem("refresh_token");
   };
 
   AT360.auth.parseJwtPayload = AT360.auth.parseJwtPayload || function (token) {
@@ -46,7 +56,7 @@
 
   AT360.auth.logout = AT360.auth.logout || function (redirectUrl) {
     var self = this;
-    var refresh = localStorage.getItem("refresh_token");
+    var refresh = storage ? storage.getItem("refresh_token") : null;
     if (refresh) {
       fetch("/auth/logout/", {
         method: "POST",
@@ -59,7 +69,7 @@
   };
 
   AT360.auth.refreshAccessToken = AT360.auth.refreshAccessToken || function () {
-    var refresh = localStorage.getItem("refresh_token");
+    var refresh = storage ? storage.getItem("refresh_token") : null;
     if (!refresh) return Promise.resolve(null);
 
     return fetch("/api/token/refresh/", {
@@ -74,7 +84,7 @@
       })
       .then(function (result) {
         if (!result.ok || !result.data || !result.data.access) return null;
-        localStorage.setItem("access_token", result.data.access);
+        if (storage) storage.setItem("access_token", result.data.access);
         return result.data.access;
       })
       .catch(function () { return null; });
@@ -82,8 +92,8 @@
 
   // --- Helpers (deprecated — use AT360.auth.*) ---
   AT360.getToken = function () { return AT360.auth.getAccessToken(); };
-  AT360.getRefreshToken = function () { return localStorage.getItem("refresh_token"); };
-  AT360.setToken = function (token) { localStorage.setItem("access_token", token); };
+  AT360.getRefreshToken = function () { return storage ? storage.getItem("refresh_token") : null; };
+  AT360.setToken = function (token) { if (storage) storage.setItem("access_token", token); };
   AT360.setTokens = function (access, refresh) { AT360.auth.setTokens(access, refresh); };
   AT360.clearTokens = function () { AT360.auth.clearTokens(); };
   AT360.refreshAccessToken = function () { return AT360.auth.refreshAccessToken(); };

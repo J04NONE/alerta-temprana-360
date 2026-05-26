@@ -1,0 +1,17 @@
+﻿<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Redirigiendo...</title>
+</head>
+<body>
+  <div id="redirect-data"
+       data-access-token="{{ access_token|escape }}"
+       data-refresh-token="{{ refresh_token|escape }}"
+       data-dashboard-url="{{ dashboard_url|escape }}"></div>
+  <script nonce="{{ csp_nonce }}" src="{% static 'js/auth/login_redirect.js' %}"></script>
+  <p>Redirigiendo al dashboard...</p>
+  <a href="{{ dashboard_url }}">Continuar</a>
+</body>
+</html>

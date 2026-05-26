@@ -1,4 +1,4 @@
-<aside id="appSidebar" class="w-64 bg-primary text-white flex flex-col shrink-0 transition-all duration-300 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:-translate-x-full max-lg:shadow-2xl">
+﻿<aside id="appSidebar" class="w-64 bg-primary text-white flex flex-col shrink-0 transition-all duration-300 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:-translate-x-full max-lg:shadow-2xl">
   <div class="p-5 border-b border-white/10 flex items-center gap-3">
     <div class="w-9 h-9 rounded-sm bg-white/15 flex items-center justify-center text-sm font-bold tracking-tight">AT</div>
     <div>
@@ -34,7 +34,7 @@
       <div id="sidebarComplementarioItems"></div>
     </div>
 
-    {% comment %}Items ocultos — fuente de datos para el JS{% endcomment %}
+    {% comment %}Items ocultos â€” fuente de datos para el JS{% endcomment %}
     <div id="sidebarDataStore" class="hidden">
       <a href="{% url 'admin-dashboard' %}" class="sidebar-item" data-nivel-min="5" data-label="admin-dashboard" data-group="principal" data-step="1" data-icon="admin_panel_settings" data-route-prefix="/dashboard/admin/">Dashboard</a>
       <a href="{% url 'rector-dashboard' %}" class="sidebar-item" data-nivel-min="4" data-label="rector-dashboard" data-group="principal" data-step="1" data-icon="account_balance" data-route-prefix="/dashboard/rector/">Dashboard</a>
@@ -70,7 +70,7 @@
 (function() {
   function byId(id) { return document.getElementById(id); }
 
-  var token = localStorage.getItem("access_token");
+  var token = (window.localStorage && window.localStorage.getItem) ? window.localStorage.getItem("access_token") : null;
   var payload = null;
   var nivelAcceso = 1;
   if (token) {
@@ -211,7 +211,7 @@
       if (emailDropEl) emailDropEl.textContent = email;
       if (roleEl) roleEl.textContent = role;
     } else {
-      if (emailEl) emailEl.textContent = "Sesión no encontrada";
+      if (emailEl) emailEl.textContent = "SesiÃ³n no encontrada";
       if (avatarEl) avatarEl.textContent = "?";
     }
   }
@@ -251,8 +251,8 @@
       if (typeof AT360 !== "undefined" && AT360.auth && AT360.auth.logout) {
         AT360.auth.logout();
       } else {
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("refresh_token");
+        if (window.localStorage && window.localStorage.removeItem) window.localStorage.removeItem("access_token");
+        if (window.localStorage && window.localStorage.removeItem) window.localStorage.removeItem("refresh_token");
         window.location.href = "/auth/login/";
       }
     });

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 {% load static %}
 <html lang="es">
 <head>
@@ -10,7 +10,42 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-<style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+<script nonce="{{ csp_nonce }}">
+(function () {
+  if (typeof window.localStorage !== 'undefined') return;
+
+  var KEY_PREFIX = 'at360_ls_';
+  function encode(v) { return encodeURIComponent(v || ''); }
+  function decode(v) { try { return decodeURIComponent(v || ''); } catch (e) { return ''; } }
+  function read(name) {
+    var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return match ? decode(match[1]) : null;
+  }
+  function write(name, value) {
+    document.cookie = name + '=' + encode(value) + '; path=/; max-age=2592000; SameSite=Lax';
+  }
+  function remove(name) {
+    document.cookie = name + '=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+  }
+
+  window.localStorage = {
+    getItem: function (key) { return read(KEY_PREFIX + key); },
+    setItem: function (key, value) { write(KEY_PREFIX + key, String(value)); },
+    removeItem: function (key) { remove(KEY_PREFIX + key); },
+    clear: function () {
+      var parts = document.cookie ? document.cookie.split(';') : [];
+      for (var i = 0; i < parts.length; i++) {
+        var raw = parts[i].trim();
+        if (!raw) continue;
+        var eq = raw.indexOf('=');
+        var name = eq === -1 ? raw : raw.slice(0, eq);
+        if (name.indexOf(KEY_PREFIX) === 0) remove(name);
+      }
+    }
+  };
+})();
+</script>
+<style nonce="{{ csp_nonce }}">
 .material-symbols-outlined {
     font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }

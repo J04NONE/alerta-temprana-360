@@ -1,0 +1,1 @@
+﻿Reforzar la aprobacion de alertas con firma digital legal (hash + timestamp + metadata de sesion) para cumplir requisitos legales de la SED.

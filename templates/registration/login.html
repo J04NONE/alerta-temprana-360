@@ -25,15 +25,9 @@
   <form id="loginForm" class="space-y-4" method="post" action="{% url 'login' %}">
     {% csrf_token %}
 
-    {% if form.non_field_errors %}
+    {% if error %}
     <div class="bg-error-container text-on-error-container text-sm p-3 rounded-sm">
-      {{ form.non_field_errors }}
-    </div>
-    {% endif %}
-
-    {% if js_required_error %}
-    <div class="bg-error-container text-on-error-container text-sm p-3 rounded-sm">
-      {{ js_required_error }}
+      {{ error }}
     </div>
     {% endif %}
 
@@ -95,10 +89,6 @@
   var spinner = document.getElementById('loginSpinner');
   var errorDiv = document.getElementById('loginError');
 
-  // Guarda contra at360-core.js no cargado: si AT360 no esta definido,
-  // el resto del flujo no puede funcionar (depende de localStorage + fetch
-  // a /api/token/). Mostramos un error claro en vez de dejar que el form
-  // se envie nativo y el server responda 405.
   if (typeof AT360 === 'undefined') {
     form.addEventListener('submit', function(e) {
       e.preventDefault();
@@ -108,24 +98,20 @@
     return;
   }
 
-  function getDashboardPath(payload) {
-    if (!payload) return '{% url "login" %}';
-    var rol = payload.rol || '';
-    var nivel = Number(payload.nivel_acceso || 0);
-    if (rol === 'Docente' || nivel === 2) return '{% url "docente-dashboard" %}';
-    if (rol === 'Coordinador' || rol === 'Rector' || rol === 'AdminTI' || nivel >= 3) {
-      return '{% url "coordinador-dashboard" %}';
-    }
-    return '{% url "login" %}';
-  }
-
   var token = AT360.auth.getAccessToken();
   if (token) {
     var payload = AT360.auth.parseJwtPayload(token);
-    var dashboardPath = getDashboardPath(payload);
-    if (dashboardPath !== '{% url "login" %}' && window.location.pathname !== dashboardPath) {
-      window.location.replace(dashboardPath);
-      return;
+    if (payload) {
+      var rol = payload.rol || '';
+      var nivel = Number(payload.nivel_acceso || 0);
+      var target = '/dashboard/docente/';
+      if (rol === 'AdminTI' || nivel >= 5) target = '/dashboard/admin/';
+      else if (rol === 'Rector' || nivel >= 4) target = '/dashboard/rector/';
+      else if (rol === 'Coordinador' || nivel >= 3) target = '/dashboard/coordinador/';
+      if (window.location.pathname !== target) {
+        window.location.replace(target);
+        return;
+      }
     }
   }
 
@@ -135,48 +121,15 @@
   }
 
   form.addEventListener('submit', function(e) {
-    // preventDefault PRIMERO — bajo ninguna circunstancia el form debe
-    // submit nativamente a "/", que responde 405 (LoginView no acepta POST).
-    e.preventDefault();
-
-    var email = document.getElementById('id_username').value.trim();
-    var password = document.getElementById('id_password').value;
-    if (!email || !password) {
+    if (!document.getElementById('id_username').value.trim() || !document.getElementById('id_password').value) {
+      e.preventDefault();
       showError('Ingresa tu correo y contrasena.');
       return;
     }
-
     btn.disabled = true;
     btnText.textContent = 'Ingresando...';
     spinner.classList.remove('hidden');
     errorDiv.classList.add('hidden');
-
-    AT360.api.request('/api/token/', {
-      method: 'POST',
-      body: JSON.stringify({email: email, password: password}),
-      authRequired: false,
-      retryOn401: false
-    })
-    .then(function(res) {
-      if (res.status === 200) {
-        AT360.auth.setTokens(res.data.access, res.data.refresh);
-        var payload = AT360.auth.parseJwtPayload(res.data.access);
-        window.location.href = getDashboardPath(payload);
-      } else {
-        var msg = res.data.detail || 'Credenciales inválidas. Verifique su correo y contraseña.';
-        if (res.status === 401) msg = 'Credenciales inválidas. Verifique su correo y contraseña.';
-        showError(msg);
-        btn.disabled = false;
-        btnText.textContent = 'Ingresar';
-        spinner.classList.add('hidden');
-      }
-    })
-    .catch(function() {
-      showError('Error de conexión con el servidor. Verifique que el servidor esté encendido.');
-      btn.disabled = false;
-      btnText.textContent = 'Ingresar';
-      spinner.classList.add('hidden');
-    });
   });
 })();
 </script>
