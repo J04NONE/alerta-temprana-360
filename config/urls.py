@@ -1,4 +1,3 @@
-from django.contrib import admin
 from django.urls import path, include
 from django.http import HttpResponse
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
@@ -18,7 +17,6 @@ urlpatterns = [
     path('api/v1/password-reset/', include('at360.adapters.api.password_reset.urls')),
     path('api/v1/traspasos/', include('at360.adapters.api.traspasos.urls')),
     path('api/v1/notificaciones/', include('at360.adapters.api.notificaciones.urls')),
-    path('admin/', admin.site.urls),
     path('favicon.ico', lambda request: HttpResponse(status=204)),
     path('', include('at360.adapters.web.urls')),
 ]

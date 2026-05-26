@@ -28,7 +28,6 @@ from .views import (
     DashboardRedirectView,
     CentroNotificacionesView,
     AprobarAlertaView,
-    SeedDemoView,
 )
 
 
@@ -72,7 +71,6 @@ urlpatterns = [
     path('dashboard/rector/', RectorDashboardView.as_view(), name='rector-dashboard'),
     path('dashboard/admin/', AdminTIDashboardView.as_view(), name='admin-dashboard'),
     path('admin/datos/importaciones/', ImportacionesAdminView.as_view(), name='importaciones'),
-    path('admin/seed-demo/', SeedDemoView.as_view(), name='seed-demo'),
     path('grupo/', GrupoConfirmacionView.as_view(), name='grupo-confirmacion'),
     path('traspaso/', TraspasoView.as_view(), name='traspaso'),
     path('notificaciones/', CentroNotificacionesView.as_view(), name='centro-notificaciones'),

@@ -91,8 +91,6 @@ class Command(BaseCommand):
                     'estudiante_id': dto.estudiante_id,
                 },
             )
-            # Cambiar estado de la alerta a 'escalada'
-            AlertaORM.objects.filter(pk=dto.alerta_id).update(estado='escalada')
             # Stub de notificación — cuando se configure email/push, reemplazar
             # este logger.warning por la llamada al servicio de notificaciones.
             logger.warning(

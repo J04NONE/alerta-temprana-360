@@ -107,10 +107,21 @@
               '<p class="text-sm font-semibold text-primary">' + escapeHtml(title) + '</p>' +
               '<p class="text-xs text-gray-500 mt-1">Actor ID: ' + entry.actor_id + ' | Timestamp servidor: ' + formatDate(entry.timestamp) + '</p>' +
             '</div>' +
+            '<button type="button" class="immutable-attempt text-xs text-gray-500 underline hover:text-risk-high transition-colors">Intentar editar</button>' +
           '</div>' +
           '<p class="text-sm text-gray-700 mt-3 whitespace-pre-line">' + escapeHtml(body) + '</p>' +
         '</li>';
     }).join("");
+
+    list.querySelectorAll(".immutable-attempt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        window.AT360.ui.flash(
+          "messageContainer",
+          "Los registros de bitacora son inmutables. Anada una nueva entrada.",
+          "error"
+        );
+      });
+    });
   }
 
   function init(config) {

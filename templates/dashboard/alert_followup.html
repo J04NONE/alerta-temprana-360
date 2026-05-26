@@ -88,12 +88,6 @@
 {% block extra_scripts %}
 <script src="{% static 'js/core/at360-core.js' %}"></script>
 <script src="{% static 'js/features/seguimientos.js' %}"></script>
-<style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
-.immutable-attempt,
-.immutable-attempt:hover {
-  color: #ffffff !important;
-}
-</style>
 <script nonce="{{ csp_nonce }}">
 document.addEventListener("DOMContentLoaded", function () {
   window.AT360.seguimientosPage.init({

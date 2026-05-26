@@ -127,14 +127,8 @@
   AT360.api.request = AT360.api.request || function (url, options) {
     var cfg = options || {};
     var headers = cfg.headers || {};
-    var body = cfg.body;
 
-    if (body && typeof body === "object" && !(body instanceof FormData) && !(body instanceof URLSearchParams) && !(body instanceof Blob) && !(body instanceof ArrayBuffer)) {
-      if (!headers["Content-Type"] && !headers["content-type"]) {
-        headers["Content-Type"] = "application/json";
-      }
-      body = JSON.stringify(body);
-    } else if (body && !headers["Content-Type"] && !headers["content-type"]) {
+    if (cfg.body && !headers["Content-Type"] && !headers["content-type"]) {
       headers["Content-Type"] = "application/json";
     }
 
@@ -143,14 +137,10 @@
       if (token && !headers.Authorization) headers.Authorization = "Bearer " + token;
     }
 
-    if (body && typeof body === "string" && cfg.method === "POST") {
-      console.log("[AT360.api] POST", url, body);
-    }
-
     return fetch(url, {
       method: cfg.method || "GET",
       headers: headers,
-      body: body,
+      body: cfg.body,
     })
       .then(function (res) {
         return res.clone().json().catch(function () { return null; }).then(function (data) {

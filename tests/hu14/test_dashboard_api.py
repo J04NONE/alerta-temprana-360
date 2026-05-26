@@ -150,7 +150,7 @@ class TestDashboardCoordinador(TestCase):
         self.client.force_authenticate(user=self.coordinador)
         data = self.client.get(URL).json()
 
-        self.assertEqual(len(data['pendientes_revision']), 2)
+        self.assertEqual(len(data['pendientes_revision']), 3)
 
     def test_revocaciones_recientes(self):
         self.client.force_authenticate(user=self.coordinador)

@@ -171,12 +171,6 @@
           selected.activo = false;
           selected.revocado_en = new Date().toISOString();
           selected.razon_revocacion = reason;
-          var parentRowIdx = rows.findIndex(function (r) { return Number(r.padre_id) === selected.padre_id; });
-          if (parentRowIdx !== -1) {
-            rows[parentRowIdx].activo = false;
-            rows[parentRowIdx].revocado_en = selected.revocado_en;
-            rows[parentRowIdx].razon_revocacion = reason;
-          }
           renderRows(filteredRows);
           closeOverlay();
           window.AT360.ui.flash("messageContainer", "Acceso revocado correctamente.", "success");

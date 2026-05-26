@@ -202,8 +202,8 @@ class TestIniciarTraspaso(unittest.TestCase):
         self.assertEqual(traspaso.docente_receptor_id, 2)
         self.assertEqual(traspaso.estudiante_id, 20)
 
-    def test_coordinador_no_puede_iniciar_traspaso_sin_grupo(self):
-        with self.assertRaises(EstudianteNoEnGrupoError):
+    def test_coordinador_no_puede_iniciar_traspaso(self):
+        with self.assertRaises(PermisoDenegadoError):
             self._uc().ejecutar(_coordinador(), estudiante_id=20, docente_receptor_id=2)
 
     def test_estudiante_no_en_grupo_lanza_error(self):
