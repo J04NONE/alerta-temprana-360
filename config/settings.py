@@ -75,7 +75,7 @@ SIMPLE_JWT = {
 SECURE_CSP = {
     'default-src': [CSP.SELF],
     'script-src': [CSP.SELF, CSP.NONCE],
-    'style-src': [CSP.SELF, CSP.NONCE, 'https://fonts.googleapis.com'],
+    'style-src': [CSP.SELF, "'unsafe-inline'", 'https://fonts.googleapis.com'],
     'font-src': [CSP.SELF, 'https://fonts.gstatic.com'],
     'img-src': [CSP.SELF, 'https:'],
     'connect-src': [CSP.SELF],

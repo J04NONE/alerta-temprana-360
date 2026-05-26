@@ -1,6 +1,5 @@
 ﻿<aside id="appSidebar" class="w-64 bg-primary text-white flex flex-col shrink-0 transition-all duration-300 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:-translate-x-full max-lg:shadow-2xl">
   <div class="p-5 border-b border-white/10 flex items-center gap-3">
-    <!-- Logo AT360: escudo con icono de alerta -->
     <div class="w-9 h-9 shrink-0 flex items-center justify-center">
       <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M18 3L5 8.5V18c0 7.5 5.5 13.5 13 16 7.5-2.5 13-8.5 13-16V8.5L18 3Z" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linejoin="round"/>
@@ -15,16 +14,6 @@
   </div>
 
   <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="sidebarNav">
-    {% comment %}
-      Sidebar composable por rol (refactor P-21).
-      Cada item tiene:
-        data-nivel-min: nivel minimo para visibilidad basica
-        data-group: "principal" | "complementario"
-        data-step: orden dentro del flujo principal
-        data-route-prefix / data-route-contains: deteccion de ruta activa
-        data-label: identificador unico (JS usa estos para mapear flujo)
-    {% endcomment %}
-
     <div id="sidebarPrincipalSection" class="hidden">
       <div class="flex items-center gap-2 px-3 py-2 mb-1">
         <span class="text-[9px] text-white/35 uppercase tracking-[0.15em] font-semibold">Flujo principal</span>
@@ -41,7 +30,6 @@
       <div id="sidebarComplementarioItems"></div>
     </div>
 
-    {% comment %}Items ocultos â€” fuente de datos para el JS{% endcomment %}
     <div id="sidebarDataStore" class="hidden">
       <a href="{% url 'admin-dashboard' %}" class="sidebar-item" data-nivel-min="5" data-label="admin-dashboard" data-group="principal" data-step="1" data-icon="admin_panel_settings" data-route-prefix="/dashboard/admin/">Dashboard</a>
       <a href="{% url 'rector-dashboard' %}" class="sidebar-item" data-nivel-min="4" data-label="rector-dashboard" data-group="principal" data-step="1" data-icon="account_balance" data-route-prefix="/dashboard/rector/">Dashboard</a>
@@ -77,9 +65,6 @@
 (function() {
   function byId(id) { return document.getElementById(id); }
 
-  // --- Part A: runs immediately (sidebar elements exist at parse time) ---
-
-  var token = localStorage.getItem("access_token");
   var token = (window.localStorage && window.localStorage.getItem) ? window.localStorage.getItem("access_token") : null;
   var payload = null;
   var nivelAcceso = 1;
@@ -200,12 +185,10 @@
     }
   });
 
-  function updateUserUI() {
-    var emailEl = byId("userEmailDisplay");
+  function setupHeaderUI() {
     var avatarEl = byId("userAvatar");
-    var nameEl = byId("dropdownUserName");
-    var emailDropEl = byId("dropdownUserEmail");
-    var roleEl = byId("dropdownUserRole");
+    var headerNameEl = byId("headerUserName");
+    var headerMetaEl = byId("headerUserMeta");
     if (payload && payload.email) {
       var email = payload.email;
       var name = payload.nombre_completo || payload.first_name || email.split("@")[0];
@@ -215,89 +198,34 @@
                : nivelAcceso === 2 ? "Docente N2"
                : nivelAcceso === 1 ? "Estudiante N1"
                : "Usuario N" + nivelAcceso;
-      if (emailEl) emailEl.textContent = email;
       if (avatarEl) avatarEl.textContent = email.charAt(0).toUpperCase();
-      if (nameEl) nameEl.textContent = name;
-      if (emailDropEl) emailDropEl.textContent = email;
-      if (roleEl) roleEl.textContent = role;
+      if (headerNameEl) headerNameEl.textContent = name;
+      if (headerMetaEl) headerMetaEl.textContent = role + " \u00b7 " + email;
     } else {
-      if (emailEl) emailEl.textContent = "SesiÃ³n no encontrada";
       if (avatarEl) avatarEl.textContent = "?";
-    }
-  }
-  updateUserUI();
-
-  // --- Part B: deferred until DOMContentLoaded (header.html elements not yet parsed) ---
-
-  document.addEventListener("DOMContentLoaded", function() {
-    if (window.__at360SidebarInit) return;
-    window.__at360SidebarInit = true;
-    // User menu dropdown (elements live in header.html)
-    var userMenuBtn = byId("userMenuBtn");
-    var userDropdown = byId("userDropdown");
-    if (userMenuBtn && userDropdown) {
-      userMenuBtn.addEventListener("click", function(e) {
-        e.stopPropagation();
-        userDropdown.classList.toggle("hidden");
-        var notifDropdown = byId("notifDropdown");
-        if (notifDropdown) notifDropdown.classList.add("hidden");
-      });
-      userDropdown.addEventListener("click", function(e) {
-        e.stopPropagation();
-      });
-      document.addEventListener("click", function() {
-        userDropdown.classList.add("hidden");
-      });
+      if (headerNameEl) headerNameEl.textContent = "Sesi\u00f3n no encontrada";
+      if (headerMetaEl) headerMetaEl.textContent = "";
     }
 
-    // Mobile sidebar toggle (sidebarToggle lives in header.html)
-    var toggle = byId("sidebarToggle");
-    var sidebar = byId("appSidebar");
-    var overlay = byId("sidebarOverlay");
-    if (toggle && sidebar) {
-      function closeSidebar() {
-        sidebar.classList.remove("max-lg:translate-x-0");
-        if (overlay) overlay.classList.add("hidden");
-  var logoutBtns = document.querySelectorAll("#logoutSidebarBtn, #logoutBtn");
-  logoutBtns.forEach(function(btn) {
-    btn.addEventListener("click", function(e) {
-      e.preventDefault();
-      if (typeof AT360 !== "undefined" && AT360.auth && AT360.auth.logout) {
-        AT360.auth.logout();
-      } else {
-        if (window.localStorage && window.localStorage.removeItem) window.localStorage.removeItem("access_token");
-        if (window.localStorage && window.localStorage.removeItem) window.localStorage.removeItem("refresh_token");
-        window.location.href = "/auth/login/";
-      }
-      toggle.addEventListener("click", function() {
-        sidebar.classList.toggle("max-lg:translate-x-0");
-        if (overlay) overlay.classList.toggle("hidden");
-      });
-      if (overlay) overlay.addEventListener("click", closeSidebar);
-    }
-
-    // Desktop sidebar toggle (added in Task 5)
-    var desktopToggle = byId("sidebarDesktopToggle");
-    if (desktopToggle && sidebar) {
-      desktopToggle.addEventListener("click", function() {
-        sidebar.classList.toggle("lg:hidden");
-      });
-    }
-
-    // Logout buttons
-    var logoutBtns = document.querySelectorAll("#logoutSidebarBtn, #logoutBtn");
+    var logoutBtns = document.querySelectorAll("#logoutSidebarBtn");
     logoutBtns.forEach(function(btn) {
       btn.addEventListener("click", function(e) {
         e.preventDefault();
         if (typeof AT360 !== "undefined" && AT360.auth && AT360.auth.logout) {
           AT360.auth.logout();
         } else {
-          localStorage.removeItem("access_token");
-          localStorage.removeItem("refresh_token");
+          if (window.localStorage && window.localStorage.removeItem) window.localStorage.removeItem("access_token");
+          if (window.localStorage && window.localStorage.removeItem) window.localStorage.removeItem("refresh_token");
           window.location.href = "/auth/login/";
         }
       });
     });
-  });
+  }
+
+  if (document.readyState !== 'loading') {
+    setupHeaderUI();
+  } else {
+    document.addEventListener('DOMContentLoaded', setupHeaderUI);
+  }
 })();
 </script>

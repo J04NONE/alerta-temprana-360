@@ -1,65 +1,13 @@
 <header class="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between shrink-0">
-  <div class="flex items-center gap-4">
-    <button id="sidebarDesktopToggle"
-            class="hidden lg:flex w-9 h-9 items-center justify-center rounded-sm text-gray-500 hover:bg-gray-100 transition-colors"
-            type="button"
-            title="Colapsar menú">
-      <span class="material-symbols-outlined text-[20px]">menu</span>
-    </button>
-    <button id="sidebarToggle" class="lg:hidden w-9 h-9 flex items-center justify-center rounded-sm text-gray-500 hover:bg-gray-100 transition-colors" type="button" title="Abrir menú" aria-label="Abrir menú">
-      <span class="material-symbols-outlined text-[20px]">menu</span>
-    </button>
-    {% if back_url %}
-    <a href="{{ back_url }}"
-       class="w-9 h-9 flex items-center justify-center rounded-sm text-gray-500 hover:bg-gray-100 transition-colors flex-shrink-0"
-       title="Volver">
-      <span class="material-symbols-outlined text-[20px]">arrow_back</span>
-    </a>
-    {% endif %}
-    <div>
-      <h2 class="text-headline-sm font-bold text-primary">{% block page_title %}{{ page_title|default:"Panel de Administración" }}{% endblock %}</h2>
-      <p class="text-sm text-gray-500">{% block page_subtitle %}{{ page_subtitle|default:"" }}{% endblock %}</p>
-    </div>
+  <div>
+    <h2 class="text-headline-sm font-bold text-primary">{% block page_title %}{{ page_title|default:"Panel de Administración" }}{% endblock %}</h2>
+    <p class="text-sm text-gray-500">{% block page_subtitle %}{{ page_subtitle|default:"" }}{% endblock %}</p>
   </div>
   <div class="flex items-center gap-3">
-    <span class="text-sm text-gray-500 hidden sm:inline" id="userEmailDisplay">—</span>
-    <div class="relative" id="notifBellContainer">
-      <button id="notifBellBtn" class="relative w-9 h-9 flex items-center justify-center rounded-sm text-gray-500 hover:bg-gray-100 transition-colors" type="button">
-        <span class="material-symbols-outlined text-[20px]">notifications</span>
-        <span id="notifBadge" class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-risk-high text-white text-[9px] font-bold leading-none hidden">0</span>
-      </button>
-      <div id="notifDropdown" class="absolute right-0 top-full mt-1 w-80 bg-white rounded-sm shadow-lg border border-gray-200 py-1 hidden z-50 max-h-96 flex flex-col">
-        <div class="px-4 py-2 border-b border-gray-100 flex items-center justify-between">
-          <p class="text-sm font-semibold text-on-surface">Notificaciones</p>
-          <button id="notifMarkAllRead" class="text-[11px] text-primary hover:underline">Marcar todas leídas</button>
-        </div>
-        <div class="overflow-y-auto flex-1" id="notifDropdownList">
-          <div class="flex items-center justify-center py-8 text-gray-400 text-sm">
-            <span class="material-symbols-outlined text-[24px] mr-2">hourglass_empty</span>
-            Cargando...
-          </div>
-        </div>
-        <a href="{% url 'centro-notificaciones' %}" class="block text-center text-sm text-primary font-medium py-2.5 border-t border-gray-100 hover:bg-gray-50 transition-colors">
-          Ver todas
-        </a>
-      </div>
+    <div class="hidden sm:block text-right">
+      <p class="text-sm font-bold text-gray-900 leading-tight" id="headerUserName">—</p>
+      <p class="text-xs text-gray-600 leading-tight" id="headerUserMeta">—</p>
     </div>
-    <div class="relative">
-      <button id="userMenuBtn" class="flex items-center gap-2 px-2 py-1 rounded-sm hover:bg-gray-100 transition-colors" type="button">
-        <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold" id="userAvatar">A</div>
-        <span class="material-symbols-outlined text-[18px] text-gray-400">arrow_drop_down</span>
-      </button>
-      <div id="userDropdown" class="absolute right-0 top-full mt-1 w-56 bg-white rounded-sm shadow-lg border border-gray-200 py-1 hidden z-50">
-        <div class="px-4 py-2 border-b border-gray-100">
-          <p class="text-sm font-medium text-on-surface" id="dropdownUserName">—</p>
-          <p class="text-xs text-gray-500" id="dropdownUserEmail">—</p>
-          <p class="text-xs text-gray-400 mt-0.5" id="dropdownUserRole">—</p>
-        </div>
-        <button id="logoutBtn" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-risk-high hover:bg-error-container/30 transition-colors">
-          <span class="material-symbols-outlined text-[18px]">logout</span>
-          Cerrar Sesión
-        </button>
-      </div>
-    </div>
+    <div id="userAvatar" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center text-base font-bold shrink-0 select-none">?</div>
   </div>
 </header>

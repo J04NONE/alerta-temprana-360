@@ -28,7 +28,20 @@ class LoginView(TemplateView):
             user = authenticate(request, email=username, password=password)
             if user is not None:
                 auth_login(request, user)
+                from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
                 refresh = RefreshToken.for_user(user)
+                refresh['email'] = user.email
+                refresh['nivel_acceso'] = user.nivel_acceso
+                refresh['rol'] = user.rol
+                refresh['sede_id'] = user.sede_id
+                refresh['nombre_completo'] = user.first_name or user.email.split('@')[0]
+                access = AccessToken()
+                access['user_id'] = user.pk
+                access['email'] = user.email
+                access['nivel_acceso'] = user.nivel_acceso
+                access['rol'] = user.rol
+                access['sede_id'] = user.sede_id
+                access['nombre_completo'] = user.first_name or user.email.split('@')[0]
                 nivel = user.nivel_acceso or 0
                 rol = user.rol or ''
                 if rol == 'AdminTI' or nivel >= 5:
@@ -40,7 +53,7 @@ class LoginView(TemplateView):
                 else:
                     dashboard_url = '/dashboard/docente/'
                 return render(request, 'registration/login_redirect.html', {
-                    'access_token': str(refresh.access_token),
+                    'access_token': str(access),
                     'refresh_token': str(refresh),
                     'dashboard_url': dashboard_url,
                 })
@@ -52,7 +65,9 @@ class LoginView(TemplateView):
 
 class LogoutView(TemplateView):
     def get(self, request, *args, **kwargs):
+        from django.contrib.auth import logout as django_logout
         from django.shortcuts import redirect
+        django_logout(request)
         return redirect('login')
 
     def post(self, request, *args, **kwargs):
@@ -281,19 +296,38 @@ class PerfilEstudianteView(TemplateView):
         ahora = datetime.now(tz=timezone.utc)
 
         estudiante = UsuarioORM.objects.filter(id=student_id).first()
+
         if not estudiante:
-            raise Http404('Estudiante no encontrado.')
+            has_data = DatoAcademicoORM.objects.filter(estudiante_id=student_id).exists()
+            has_group = GrupoAsignacionORM.objects.filter(estudiante_id=student_id).exists()
+            if not has_data and not has_group:
+                raise Http404('Estudiante no encontrado.')
+
+            nombre_db = (DatoAcademicoORM.objects.filter(estudiante_id=student_id)
+                         .values('nombre').first())
+            nombre = nombre_db['nombre'] if nombre_db else f"Estudiante #{student_id}"
+            perfil = {
+                'id': student_id,
+                'full_name': nombre,
+                'email': '',
+                'sede_id': None,
+                'sede_nombre': 'Sin sede',
+                'username': '',
+                'importado': True,
+            }
+        else:
+            perfil = {
+                'id': estudiante.id,
+                'full_name': (f"{estudiante.first_name or ''} {estudiante.last_name or ''}").strip() or f"Estudiante #{student_id}",
+                'email': estudiante.email or '',
+                'sede_id': estudiante.sede_id,
+                'sede_nombre': f"Sede #{estudiante.sede_id}" if estudiante.sede_id else "Sin sede",
+                'username': estudiante.username or '',
+                'importado': False,
+            }
 
         context['student_id'] = student_id
-
-        perfil = {
-            'id': estudiante.id,
-            'full_name': (f"{estudiante.first_name or ''} {estudiante.last_name or ''}").strip() or f"Estudiante #{student_id}",
-            'email': estudiante.email or '',
-            'sede_id': estudiante.sede_id,
-            'sede_nombre': f"Sede #{estudiante.sede_id}" if estudiante.sede_id else "Sin sede",
-            'username': estudiante.username or '',
-        }
+        context['perfil'] = perfil
         context['perfil'] = perfil
 
         vinculo = VinculoPadreEstudianteORM.objects.filter(
