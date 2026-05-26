@@ -25,15 +25,9 @@
   <form id="loginForm" class="space-y-4" method="post" action="{% url 'login' %}">
     {% csrf_token %}
 
-    {% if form.non_field_errors %}
+    {% if error %}
     <div class="bg-error-container text-on-error-container text-sm p-3 rounded-sm">
-      {{ form.non_field_errors }}
-    </div>
-    {% endif %}
-
-    {% if js_required_error %}
-    <div class="bg-error-container text-on-error-container text-sm p-3 rounded-sm">
-      {{ js_required_error }}
+      {{ error }}
     </div>
     {% endif %}
 
@@ -135,8 +129,6 @@
   }
 
   form.addEventListener('submit', function(e) {
-    // preventDefault PRIMERO — bajo ninguna circunstancia el form debe
-    // submit nativamente a "/", que responde 405 (LoginView no acepta POST).
     e.preventDefault();
 
     var email = document.getElementById('id_username').value.trim();
@@ -153,19 +145,18 @@
 
     AT360.api.request('/api/token/', {
       method: 'POST',
-      body: JSON.stringify({username: email, password: password}),
+      body: JSON.stringify({email: email, password: password}),
       authRequired: false,
       retryOn401: false
     })
     .then(function(res) {
       if (res.status === 200) {
         AT360.auth.setTokens(res.data.access, res.data.refresh);
-        var payload = AT360.auth.parseJwtPayload(res.data.access);
-        window.location.href = getDashboardPath(payload);
+        // Tokens stored — submit natively for session auth + redirect
+        // form.submit() bypasses this listener, so no infinite loop
+        form.submit();
       } else {
-        var msg = res.data.detail || 'Credenciales inválidas. Verifique su correo y contraseña.';
-        if (res.status === 401) msg = 'Credenciales inválidas. Verifique su correo y contraseña.';
-        if (!msg) msg = 'Credenciales inválidas. Verifique su correo y contraseña.';
+        var msg = 'Credenciales inválidas. Verifique su correo y contraseña.';
         showError(msg);
         btn.disabled = false;
         btnText.textContent = 'Ingresar';
@@ -173,11 +164,10 @@
       }
     })
     .catch(function() {
-      showError('Error de conexión con el servidor. Verifique que el servidor esté encendido.');
-      btn.disabled = false;
-      btnText.textContent = 'Ingresar';
-      spinner.classList.add('hidden');
+      // Network error — fall back to native submit
+      form.submit();
     });
+  });
   });
 })();
 </script>
