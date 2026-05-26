@@ -1,15 +1,16 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
+{% load static %}
 <html>
 <head>
   <meta charset="utf-8">
   <title>Redirigiendo...</title>
 </head>
 <body>
-  <script>
-    localStorage.setItem('access_token', '{{ access_token }}');
-    localStorage.setItem('refresh_token', '{{ refresh_token }}');
-    window.location.replace('{{ dashboard_url }}');
-  </script>
+  <div id="redirect-data"
+       data-access-token="{{ access_token|escape }}"
+       data-refresh-token="{{ refresh_token|escape }}"
+       data-dashboard-url="{{ dashboard_url|escape }}"></div>
+  <script nonce="{{ csp_nonce }}" src="{% static 'js/auth/login_redirect.js' %}"></script>
   <p>Redirigiendo al dashboard...</p>
   <a href="{{ dashboard_url }}">Continuar</a>
 </body>
