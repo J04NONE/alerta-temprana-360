@@ -113,9 +113,9 @@
     var rol = payload.rol || '';
     var nivel = Number(payload.nivel_acceso || 0);
     if (rol === 'Docente' || nivel === 2) return '{% url "docente-dashboard" %}';
-    if (rol === 'Coordinador' || rol === 'Rector' || rol === 'AdminTI' || nivel >= 3) {
-      return '{% url "coordinador-dashboard" %}';
-    }
+    if (rol === 'Coordinador' || nivel === 3) return '{% url "coordinador-dashboard" %}';
+    if (rol === 'Rector' || nivel === 4) return '{% url "rector-dashboard" %}';
+    if (rol === 'AdminTI' || nivel === 5) return '{% url "admin-dashboard" %}';
     return '{% url "login" %}';
   }
 
@@ -153,7 +153,7 @@
 
     AT360.api.request('/api/token/', {
       method: 'POST',
-      body: JSON.stringify({email: email, password: password}),
+      body: JSON.stringify({username: email, password: password}),
       authRequired: false,
       retryOn401: false
     })
@@ -165,6 +165,7 @@
       } else {
         var msg = res.data.detail || 'Credenciales inválidas. Verifique su correo y contraseña.';
         if (res.status === 401) msg = 'Credenciales inválidas. Verifique su correo y contraseña.';
+        if (!msg) msg = 'Credenciales inválidas. Verifique su correo y contraseña.';
         showError(msg);
         btn.disabled = false;
         btnText.textContent = 'Ingresar';
