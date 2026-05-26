@@ -643,3 +643,44 @@ class ParentLinksManagementView(TemplateView):
 
         context['vinculos'] = rows
         return context
+
+
+class SeedDemoView(TemplateView):
+    template_name = 'admin/seed_demo.html'
+
+    def post(self, request, *args, **kwargs):
+        from django.http import JsonResponse
+        from scripts.generar_demo_completo import generar_usuarios, generar_padres, generar_estudiantes
+        from scripts.generar_demo_completo import generar_academicos, generar_alertas
+        from scripts.generar_demo_completo import generar_seguimientos, generar_vinculos
+        from scripts.generar_demo_completo import seed_db
+
+        try:
+            usuarios = generar_usuarios()
+            padres = generar_padres()
+            todos_usuarios = usuarios + padres
+            estudiantes = generar_estudiantes()
+            todos_usuarios += estudiantes
+
+            docentes_emails = [u[1] for u in usuarios if u[0] == 'Docente']
+            estudiantes_emails = [u[1] for u in estudiantes]
+
+            academicos = generar_academicos(docentes_emails, estudiantes_emails)
+            alertas = generar_alertas(estudiantes_emails, docentes_emails)
+            seguimientos = generar_seguimientos(alertas)
+            vinculos = generar_vinculos(estudiantes_emails)
+
+            seed_db(todos_usuarios, academicos, alertas, seguimientos, vinculos)
+
+            return JsonResponse({
+                'ok': True,
+                'usuarios': len(todos_usuarios),
+                'academicos': len(academicos),
+                'alertas': len(alertas),
+                'seguimientos': len(seguimientos),
+                'vinculos': len(vinculos),
+                'password': 'Demo1234!',
+                'admin': 'admin@colegio.edu',
+            })
+        except Exception as e:
+            return JsonResponse({'ok': False, 'error': str(e)}, status=500)

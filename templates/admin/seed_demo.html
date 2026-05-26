@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AT360 - Sembrar Demo{% endblock %}
+
+{% block body_class %}flex flex-col items-center justify-center p-4{% endblock %}
+
+{% block content %}
+<div class="text-center max-w-md">
+  <h1 class="text-2xl font-bold text-primary mb-2">Sembrar Datos Demo</h1>
+  <p class="text-gray-500 mb-3 text-sm">
+    Esto eliminara todos los datos actuales y creara:<br>
+    120 estudiantes, 10 docentes, 3 rectores, 2 coordinadores,<br>
+    1 admin, 6 padres + datos academicos, alertas y seguimientos.
+  </p>
+  <p class="text-amber-600 mb-6 text-xs font-semibold">
+    Password para todos: Demo1234!
+  </p>
+  <button id="btn-seed" class="inline-flex items-center gap-2 h-11 px-6 bg-primary text-white rounded-sm font-semibold text-sm hover:opacity-90 transition-all">
+    <span class="material-symbols-outlined text-[18px]">database</span>
+    Sembrar Demo
+  </button>
+  <div id="result" class="mt-4 text-sm"></div>
+</div>
+
+<script>
+document.getElementById('btn-seed').addEventListener('click', async () => {
+  const btn = document.getElementById('btn-seed');
+  const result = document.getElementById('result');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span> Sembrando...';
+  result.innerHTML = '';
+
+  try {
+    const formData = new FormData();
+    const resp = await fetch('', { method: 'POST', body: formData });
+    const data = await resp.json();
+    if (data.ok) {
+      result.innerHTML = `<div class="text-green-600 font-bold">Demo sembrado!</div>
+        <div class="text-gray-500">${data.usuarios} usuarios, ${data.academicos} academicos, ${data.alertas} alertas</div>
+        <div class="mt-2 text-xs">Admin: <b>${data.admin}</b> / <b>${data.password}</b></div>
+        <a href="/" class="inline-block mt-3 text-primary underline text-sm">Ir al login</a>`;
+    } else {
+      result.innerHTML = `<div class="text-red-600">Error: ${data.error}</div>`;
+    }
+  } catch (e) {
+    result.innerHTML = `<div class="text-red-600">Error de conexion</div>`;
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">database</span> Sembrar Demo';
+});
+</script>
+{% endblock %}
