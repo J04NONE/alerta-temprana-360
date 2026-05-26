@@ -115,7 +115,6 @@ jobs:
       - name: HU-11 — Traspaso web + API
         run: python manage.py test tests.hu11.test_traspaso_web --verbosity=2
 
-
       - name: HU-14 — Historial 360 + semáforo T-03.2
         run: python manage.py test tests.hu14 --verbosity=2
 
@@ -142,12 +141,19 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20"
 
       - name: Instalar Railway CLI
         run: npm install -g @railway/cli
+
+      - name: Diagnostico Railway (servicio y variables)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          railway status --service web || true
+          railway variables --service web 2>&1 | grep -E "RAILWAY_SERVICE_WEB_URL|RAILWAY_STATIC_URL|RAILWAY_PUBLIC_DOMAIN|RAILWAY_PRIVATE_DOMAIN" || true
 
       - name: Deploy a Railway
         env:
@@ -157,3 +163,20 @@ jobs:
         # comparte el mismo build/imagen via el repo, no requiere su propio
         # deploy explicito desde aqui.
         run: railway up --detach --service web
+
+      - name: Smoke test URL publica (Django)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          WEB_URL=$(railway variables --service web 2>&1 | grep "RAILWAY_SERVICE_WEB_URL" | awk -F'│' '{print $3}' | xargs)
+          if [ -z "$WEB_URL" ]; then
+            echo "ERROR: No se pudo leer RAILWAY_SERVICE_WEB_URL"
+            exit 1
+          fi
+          if [[ "$WEB_URL" != http* ]]; then
+            WEB_URL="https://$WEB_URL"
+          fi
+          echo "Verificando URL: $WEB_URL"
+          curl -fsSL -o /dev/null "$WEB_URL/"
+          curl -fsSL -o /dev/null "$WEB_URL/auth/login/"
+          echo "OK: smoke test de deploy web"
