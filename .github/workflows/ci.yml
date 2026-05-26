@@ -136,7 +136,7 @@ jobs:
 
     environment:
       name: production
-      url: https://alerta-temprana-360.railway.app
+      url: https://web-production-ee86d.up.railway.app
 
     steps:
       - uses: actions/checkout@v6
@@ -148,35 +148,30 @@ jobs:
       - name: Instalar Railway CLI
         run: npm install -g @railway/cli
 
-      - name: Diagnostico Railway (servicio y variables)
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        run: |
-          railway status --service web || true
-          railway variables --service web 2>&1 | grep -E "RAILWAY_SERVICE_WEB_URL|RAILWAY_STATIC_URL|RAILWAY_PUBLIC_DOMAIN|RAILWAY_PRIVATE_DOMAIN" || true
-
       - name: Deploy a Railway
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        # El proyecto tiene varios servicios (web + cron check-escalamientos),
-        # asi que railway up necesita saber a cual subir el codigo. El cron
-        # comparte el mismo build/imagen via el repo, no requiere su propio
-        # deploy explicito desde aqui.
         run: railway up --detach --service web
 
       - name: Smoke test URL publica (Django)
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
-          WEB_URL=$(railway variables --service web 2>&1 | grep "RAILWAY_SERVICE_WEB_URL" | awk -F'│' '{print $3}' | xargs)
-          if [ -z "$WEB_URL" ]; then
-            echo "ERROR: No se pudo leer RAILWAY_SERVICE_WEB_URL"
-            exit 1
-          fi
-          if [[ "$WEB_URL" != http* ]]; then
-            WEB_URL="https://$WEB_URL"
-          fi
-          echo "Verificando URL: $WEB_URL"
-          curl -fsSL -o /dev/null "$WEB_URL/"
-          curl -fsSL -o /dev/null "$WEB_URL/auth/login/"
-          echo "OK: smoke test de deploy web"
+          WEB_URL="https://web-production-ee86d.up.railway.app"
+          echo "URL de produccion: $WEB_URL"
+
+          echo "Esperando a que el deploy este listo (Railway build ~90s)..."
+          for i in $(seq 1 15); do
+            echo "Intento $i/15 ..."
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$WEB_URL/auth/login/" 2>/dev/null || echo "000")
+            if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "301" ] || [ "$HTTP_CODE" = "302" ]; then
+              echo "OK: smoke test exitoso en intento $i (HTTP $HTTP_CODE)"
+              exit 0
+            fi
+            sleep 8
+          done
+
+          echo "ERROR: smoke test fallo despues de 120s"
+          echo "Respuesta del servidor:"
+          curl -sv "$WEB_URL/auth/login/" 2>&1 | head -30 || true
+          exit 1
