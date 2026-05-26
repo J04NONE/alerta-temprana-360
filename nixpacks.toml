@@ -10,7 +10,7 @@ cmds = [
 ]
 
 [deploy]
-startCommand = "python manage.py migrate --noinput && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 4 --timeout 120 --access-logfile -"
+startCommand = "python manage.py migrate --noinput || true; gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 4 --timeout 120 --access-logfile -"
 
 # Cron Job "check-escalamientos" en Railway debe configurarse con el comando:
 #   bash scripts/run_check_escalamientos.sh
