@@ -10,6 +10,7 @@ from at360.adapters.db.grupos.grupo_db import GrupoRepositorioDB
 from at360.adapters.db.alertas.alerta_db import AlertaRepositorioDB
 from at360.adapters.db.usuarios.repositories import DjangoAuditoriaRepository
 from at360.application.use_cases.cargar_delta_csv import CargarDeltaCSVUseCase
+from at360.adapters.db.datos.importacion_log_db import ImportacionLogRepositorioDB
 
 
 class DeltaCSVView(APIView):
@@ -60,5 +61,13 @@ class DeltaCSVView(APIView):
                 },
                 status=status.HTTP_422_UNPROCESSABLE_ENTITY,
             )
+
+        ImportacionLogRepositorioDB().guardar(
+            tipo='delta_csv',
+            archivo=archivo.name,
+            actor_id=request.user.id,
+            resultado=resultado,
+            estado='exitoso',
+        )
 
         return Response(resultado, status=status.HTTP_200_OK)

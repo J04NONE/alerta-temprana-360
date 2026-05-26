@@ -4,7 +4,6 @@
   var API = {
     cargaMasiva: "/api/v1/datos/carga-masiva/",
     delta: "/api/v1/datos/delta/",
-    registrarLog: window.location.pathname,
   };
 
   function getToken() {
@@ -113,10 +112,8 @@
 
         if (res.ok && res.data && res.data.exito) {
           renderSuccess(resultEl, res.data, tipo);
-          saveLog(tipo, file.name, payload ? payload.user_id || 0 : 0, res.data, "exitoso");
         } else {
           renderError(resultEl, res.data, tipo);
-          saveLog(tipo, file.name, payload ? payload.user_id || 0 : 0, res.data, "fallido");
         }
 
         input.value = "";
@@ -198,23 +195,6 @@
     el.className = "border rounded-sm px-4 py-3 text-sm bg-red-50 border-red-200";
     el.innerHTML = html;
     el.classList.remove("hidden");
-  }
-
-  function saveLog(tipo, archivo, actorId, resultado, estado) {
-    fetch(API.registrarLog, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + (getToken() || ""),
-      },
-      body: JSON.stringify({
-        tipo: tipo,
-        archivo: archivo,
-        actor_id: actorId,
-        resultado: resultado,
-        estado: estado,
-      }),
-    }).catch(function () {});
   }
 
   function escapeHtml(str) {

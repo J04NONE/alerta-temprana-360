@@ -15,6 +15,7 @@ from at360.adapters.db.grupos.grupo_db import GrupoRepositorioDB
 from at360.adapters.db.grupos.models import GrupoAsignacionORM
 from at360.adapters.db.usuarios.models import UsuarioORM
 from at360.application.use_cases.cargar_datos_masivos import CargarDatosMasivosUseCase
+from at360.adapters.db.datos.importacion_log_db import ImportacionLogRepositorioDB
 
 
 class EstudiantesImportadosView(APIView):
@@ -146,5 +147,13 @@ class CargaMasivaView(APIView):
                 },
                 status=status.HTTP_422_UNPROCESSABLE_ENTITY
             )
+
+        ImportacionLogRepositorioDB().guardar(
+            tipo='carga_masiva',
+            archivo=archivo.name,
+            actor_id=request.user.id,
+            resultado=resultado,
+            estado='exitoso',
+        )
 
         return Response(resultado, status=status.HTTP_201_CREATED)
