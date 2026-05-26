@@ -1,6 +1,5 @@
 from django.urls import path
 from .alerta_api import AlertaCreateView, AlertaListView, AlertaDetailView, RemitirAlertaView
-from .validar_api import LogValidacionView
 from at360.adapters.api.auditoria.log_validacion_api import LogValidacionView
 
 

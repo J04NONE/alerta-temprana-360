@@ -424,6 +424,18 @@ class DocenteDashboardView(TemplateView):
 class CoordinadorDashboardView(TemplateView):
     template_name = 'dashboard/coordinador_dashboard.html'
 
+    def dispatch(self, request, *args, **kwargs):
+        from at360.adapters.api.auth.resolvers import resolve_domain_user
+        from at360.domain.usuario import NivelAcceso
+        from django.shortcuts import redirect
+
+        usuario = resolve_domain_user(request.user)
+        if usuario is None:
+            return redirect('login')
+        if usuario.nivel_acceso < NivelAcceso.COORDINADOR:
+            return redirect('login')
+        return super().dispatch(request, *args, **kwargs)
+
 
 class RectorDashboardView(TemplateView):
     template_name = 'dashboard/rector_dashboard.html'
@@ -496,7 +508,7 @@ class AprobarAlertaView(TemplateView):
             {
                 'key': 'testigos_evidencias',
                 'label': 'Testigos / Evidencias',
-                'completo': True,
+                'completo': bool(alerta.testigos_evidencias),
                 'valor': alerta.testigos_evidencias or 'No registrado',
             },
         ]
@@ -562,20 +574,43 @@ class TraspasoView(TemplateView):
 class ParentLinksManagementView(TemplateView):
     template_name = 'dashboard/parent_links_management.html'
 
+    def dispatch(self, request, *args, **kwargs):
+        from at360.adapters.api.auth.resolvers import resolve_domain_user
+        from at360.domain.usuario import NivelAcceso
+        from django.shortcuts import redirect
+
+        usuario = resolve_domain_user(request.user)
+        if usuario is None:
+            return redirect('login')
+        if usuario.nivel_acceso < NivelAcceso.COORDINADOR:
+            return redirect('login')
+        return super().dispatch(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        vinculos = list(
-            VinculoPadreEstudianteORM.objects.all()
-            .order_by('-vinculado_en')
-            .values(
-                'padre_id',
-                'estudiante_id',
-                'activo',
-                'vinculado_en',
-                'revocado_en',
-                'razon_revocacion',
-            )
-        )
+        from at360.adapters.api.auth.resolvers import resolve_domain_user
+        from at360.adapters.db.usuarios.models import UsuarioORM
+
+        usuario = resolve_domain_user(self.request.user)
+        sede_id = usuario.sede_id if usuario else None
+        if sede_id:
+            estudiantes_sede = set(UsuarioORM.objects.filter(
+                sede_id=sede_id, rol='Estudiante'
+            ).values_list('id', flat=True))
+        else:
+            estudiantes_sede = None
+
+        vinculos_qs = VinculoPadreEstudianteORM.objects.all().order_by('-vinculado_en')
+        if estudiantes_sede is not None:
+            vinculos_qs = vinculos_qs.filter(estudiante_id__in=estudiantes_sede)
+        vinculos = list(vinculos_qs.values(
+            'padre_id',
+            'estudiante_id',
+            'activo',
+            'vinculado_en',
+            'revocado_en',
+            'razon_revocacion',
+        ))
         padres_ids = sorted({v['padre_id'] for v in vinculos})
         padres = {
             p['id']: p

@@ -27,8 +27,8 @@ class IniciarTraspasoUseCase:
         estudiante_id: int,
         docente_receptor_id: int,
     ) -> TraspasoResponsabilidad:
-        if docente.nivel_acceso != NivelAcceso.DOCENTE:
-            raise PermisoDenegadoError('Solo un Docente puede iniciar un traspaso.')
+        if docente.nivel_acceso < NivelAcceso.DOCENTE:
+            raise PermisoDenegadoError('Solo un Docente o rol superior puede iniciar un traspaso.')
 
         asignaciones = self._grupo_repo.listar_por_docente(docente.id)
         asignacion = next((a for a in asignaciones if a.estudiante_id == estudiante_id), None)

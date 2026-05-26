@@ -21,8 +21,8 @@ class ListarGrupoUseCase:
         self._repo = repo
 
     def ejecutar(self, docente: Usuario) -> list[GrupoAsignacion]:
-        if docente.nivel_acceso != NivelAcceso.DOCENTE:
-            raise PermisoDenegadoError('Solo docentes pueden consultar su grupo.')
+        if docente.nivel_acceso < NivelAcceso.DOCENTE:
+            raise PermisoDenegadoError('Solo docentes o roles superiores pueden consultar su grupo.')
         return self._repo.listar_por_docente(docente.id)
 
 
@@ -32,8 +32,8 @@ class ConfirmarGrupoUseCase:
         self._repo = repo
 
     def ejecutar(self, docente: Usuario) -> list[GrupoAsignacion]:
-        if docente.nivel_acceso != NivelAcceso.DOCENTE:
-            raise PermisoDenegadoError('Solo docentes pueden confirmar su grupo.')
+        if docente.nivel_acceso < NivelAcceso.DOCENTE:
+            raise PermisoDenegadoError('Solo docentes o roles superiores pueden confirmar su grupo.')
         return self._repo.confirmar_grupo(docente.id)
 
 

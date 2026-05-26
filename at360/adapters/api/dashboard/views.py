@@ -220,12 +220,12 @@ class CoordinadorDashboardApiView(APIView):
             })
         alertas_recientes.sort(key=_riesgo_sort_key)
 
-        # Casos escalados (desde LogAuditoriaORM)
+        # Casos escalados (desde LogAuditoriaORM) — filtrados por sede
         hace_72h = datetime.now(tz=timezone.utc) - timedelta(hours=72)
         escalados_logs = LogAuditoriaORM.objects.filter(
             evento='ALERTA_ESCALADA',
             timestamp__gte=hace_72h,
-        ).order_by('-timestamp')[:20]
+        ).order_by('-timestamp')[:50]
 
         escalados_alerta_ids = [e.detalle.get('alerta_id') for e in escalados_logs if e.detalle.get('alerta_id')]
         escalados_map = {
@@ -233,27 +233,29 @@ class CoordinadorDashboardApiView(APIView):
             for a in AlertaORM.objects.filter(id__in=escalados_alerta_ids)
         }
 
+        estudiante_ids_set = set(estudiante_ids)
         casos_escalados = []
         escala_ids = set()
         for log in escalados_logs:
             aid = log.detalle.get('alerta_id')
             if not aid or aid in escala_ids:
                 continue
-            escala_ids.add(aid)
             info = escalados_map.get(aid, {})
+            log_est_id = info.get('estudiante_id') or log.detalle.get('estudiante_id')
+            if log_est_id not in estudiante_ids_set:
+                continue
+            escala_ids.add(aid)
             casos_escalados.append({
                 'alerta_id': aid,
-                'estudiante_id': info.get('estudiante_id') or log.detalle.get('estudiante_id'),
+                'estudiante_id': log_est_id,
                 'nivel_riesgo': info.get('nivel_riesgo') or log.detalle.get('nivel_riesgo', 'medio'),
                 'escalado_en': log.timestamp,
-                'nombre_estudiante': nombres_map.get(
-                    info.get('estudiante_id') or log.detalle.get('estudiante_id'), ''
-                ),
+                'nombre_estudiante': nombres_map.get(log_est_id, ''),
             })
         casos_escalados.sort(key=_riesgo_sort_key)
 
-        # Pendientes de revision (activas + en_seguimiento sin remitir)
-        pendientes_qs = alertas_activas.order_by('-timestamp')[:10]
+        # Pendientes de revision (alertas activas sin seguimiento registrado)
+        pendientes_qs = alertas_activas.filter(estado='activa').order_by('-timestamp')[:10]
         pendientes = []
         for a in pendientes_qs:
             pendientes.append({
@@ -268,9 +270,10 @@ class CoordinadorDashboardApiView(APIView):
                 'creado_en': a.timestamp,
             })
 
-        # Revocaciones recientes
+        # Revocaciones recientes (solo de la sede del coordinador)
         revocaciones_qs = VinculoPadreEstudianteORM.objects.filter(
-            activo=False, revocado_en__isnull=False
+            activo=False, revocado_en__isnull=False,
+            estudiante_id__in=estudiante_ids,
         ).order_by('-revocado_en')[:10]
 
         revocacion_padre_ids = set(revocaciones_qs.values_list('padre_id', flat=True))
@@ -289,12 +292,20 @@ class CoordinadorDashboardApiView(APIView):
                 'revocado_en': r.revocado_en,
             })
 
-        # Escaladas recientes count (últimas 24h)
+        # Escaladas recientes count (últimas 24h) — filtrado por sede
         hace_24h = datetime.now(tz=timezone.utc) - timedelta(hours=24)
-        escaladas_recientes_count = LogAuditoriaORM.objects.filter(
+        escaladas_24h_logs = LogAuditoriaORM.objects.filter(
             evento='ALERTA_ESCALADA',
             timestamp__gte=hace_24h,
-        ).count()
+        )
+        escaladas_24h_ids = [e.detalle.get('alerta_id') for e in escaladas_24h_logs if e.detalle.get('alerta_id')]
+        escaladas_24h_alerta_ids = set(
+            AlertaORM.objects.filter(
+                id__in=escaladas_24h_ids,
+                estudiante_id__in=estudiante_ids,
+            ).values_list('id', flat=True)
+        )
+        escaladas_recientes_count = len(escaladas_24h_alerta_ids)
 
         return Response({
             'estadisticas': {

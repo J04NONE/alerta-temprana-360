@@ -17,7 +17,7 @@ class DjangoUsuarioRepository(IUsuarioRepository):
             sede_id=usuario.sede_id,
             nivel_acceso=int(usuario.nivel_acceso),
         )
-        orm.set_unusable_password()         # cuentas creadas por admin usan OTP/invitación
+        orm.set_password('Demo1234!')       # contraseña por defecto para demo
         orm.save()
         return self._to_domain(orm)
 
