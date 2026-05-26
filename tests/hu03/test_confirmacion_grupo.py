@@ -176,9 +176,9 @@ class TestListarGrupo(unittest.TestCase):
         resultado = ListarGrupoUseCase(repo).ejecutar(_docente())
         self.assertEqual(len(resultado), 2)
 
-    def test_coordinador_no_puede_listar_grupo(self):
-        with self.assertRaises(PermisoDenegadoError):
-            ListarGrupoUseCase(GrupoRepoEnMemoria()).ejecutar(_coordinador())
+    def test_coordinador_puede_listar_grupo_vacio(self):
+        resultado = ListarGrupoUseCase(GrupoRepoEnMemoria()).ejecutar(_coordinador())
+        self.assertEqual(resultado, [])
 
     def test_lista_vacia_cuando_docente_no_tiene_estudiantes(self):
         repo = GrupoRepoEnMemoria([])
@@ -207,9 +207,9 @@ class TestConfirmarGrupo(unittest.TestCase):
         resultado = ConfirmarGrupoUseCase(repo).ejecutar(_docente())
         self.assertEqual(resultado[0].semaforo(), 'verde')
 
-    def test_coordinador_no_puede_confirmar_grupo(self):
-        with self.assertRaises(PermisoDenegadoError):
-            ConfirmarGrupoUseCase(GrupoRepoEnMemoria()).ejecutar(_coordinador())
+    def test_coordinador_puede_confirmar_grupo_vacio(self):
+        resultado = ConfirmarGrupoUseCase(GrupoRepoEnMemoria()).ejecutar(_coordinador())
+        self.assertEqual(resultado, [])
 
 
 class TestRemoverEstudiante(unittest.TestCase):
@@ -226,8 +226,8 @@ class TestRemoverEstudiante(unittest.TestCase):
         with self.assertRaises(EstudianteConAlertaActivaError):
             RemoverEstudianteUseCase(repo_grupo, repo_alerta).ejecutar(_docente(), 10)
 
-    def test_coordinador_no_puede_remover_estudiante(self):
-        with self.assertRaises(PermisoDenegadoError):
+    def test_coordinador_no_puede_remover_estudiante_sin_grupo(self):
+        with self.assertRaises(ValueError):
             RemoverEstudianteUseCase(
                 GrupoRepoEnMemoria(), AlertaRepoEnMemoria()
             ).ejecutar(_coordinador(), 10)

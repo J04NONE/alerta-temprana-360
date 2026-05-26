@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  console.log("[traspaso] JS cargado v5");
 
   var API = {
     estudiantes:  "/api/v1/grupo/",
@@ -152,6 +153,7 @@
   }
 
   function renderPendientes() {
+    console.log("[traspaso] renderPendientes, cantidad:", state.pendientes ? state.pendientes.length : 0);
     var container = document.getElementById("pendientesContainer");
     var countEl = document.getElementById("pendientesCount");
 
@@ -208,14 +210,17 @@
     });
 
     container.innerHTML = html;
-
-    container.querySelectorAll("[data-action]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var id = parseInt(btn.getAttribute("data-id"), 10);
-        var nombre = btn.getAttribute("data-nombre") || "Estudiante #" + id;
-        var action = btn.getAttribute("data-action");
+    var btns = container.querySelectorAll("[data-action]");
+    console.log("[traspaso] botones encontrados:", btns.length);
+    btns.forEach(function (btn) {
+      btn.onclick = function(e) {
+        console.log("[traspaso] CLICK en boton", this.getAttribute("data-action"), this.getAttribute("data-id"));
+        e.preventDefault();
+        var id = parseInt(this.getAttribute("data-id"), 10);
+        var nombre = this.getAttribute("data-nombre") || "Estudiante #" + id;
+        var action = this.getAttribute("data-action");
         abrirModal(id, nombre, action);
-      });
+      };
     });
   }
 
@@ -278,10 +283,17 @@
     btn.disabled = true;
     btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Enviando...';
 
-    api(API.iniciar, {
+    var token = getToken();
+    var payload = JSON.stringify({ estudiante_id: estudianteId, docente_receptor_id: receptorId });
+    fetch(API.iniciar, {
       method: "POST",
-      authRequired: true,
-      body: { estudiante_id: estudianteId, docente_receptor_id: receptorId },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: payload,
+    })
+    .then(function (raw) {
+      return raw.clone().json().catch(function () { return null; }).then(function (data) {
+        return { ok: raw.ok, status: raw.status, data: data };
+      });
     })
     .then(function (res) {
       btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">forward</span> Iniciar Traspaso';
@@ -325,6 +337,7 @@
   }
 
   function abrirModal(id, nombre, action) {
+    console.log("[traspaso] abrirModal", id, nombre, action);
     var isAccept = action === "aceptar";
     document.getElementById("modalTraspasoId").value = id;
     document.getElementById("modalAction").value = action;
@@ -355,6 +368,10 @@
     }
 
     confirmBtn.disabled = false;
+    confirmBtn.onclick = function(e) {
+      console.log("[traspaso] confirmBtn onclick disparado");
+      ejecutarAccion();
+    };
     document.getElementById("confirmModal").classList.remove("hidden");
   }
 
@@ -363,9 +380,11 @@
   }
 
   function ejecutarAccion() {
+    console.log("[traspaso] ejecutarAccion llamada");
     var id = parseInt(document.getElementById("modalTraspasoId").value, 10);
     var action = document.getElementById("modalAction").value;
-    if (!id || !action) return;
+    console.log("[traspaso] ejecutarAccion id:", id, "action:", action);
+    if (!id || !action) { console.log("[traspaso] ejecutarAccion: id o action vacio, saliendo"); return; }
 
     var btn = document.getElementById("modalConfirmar");
     btn.disabled = true;
@@ -375,8 +394,20 @@
       ? "/api/v1/traspasos/" + id + "/aceptar/"
       : "/api/v1/traspasos/" + id + "/rechazar/";
 
-    api(url, { method: "POST", authRequired: true })
+    var token = getToken();
+    console.log("[traspaso] fetch a", url);
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+    })
+      .then(function (raw) {
+        console.log("[traspaso] respuesta status:", raw.status);
+        return raw.clone().json().catch(function () { return null; }).then(function (data) {
+          return { ok: raw.ok, status: raw.status, data: data };
+        });
+      })
       .then(function (res) {
+        console.log("[traspaso] respuesta procesada:", res);
         cerrarModal();
         if (res.ok) {
           var msg = action === "aceptar"
@@ -391,7 +422,8 @@
           showMessage(errMsg, "error");
         }
       })
-      .catch(function () {
+      .catch(function (err) {
+        console.log("[traspaso] error en fetch:", err);
         cerrarModal();
         showMessage("Error de conexión.", "error");
       });
@@ -419,8 +451,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    console.log("[traspaso] DOMContentLoaded");
     var token = getToken();
-    if (!token) { window.location.href = "/"; return; }
+    if (!token) { console.log("[traspaso] sin token, redirigiendo"); window.location.href = "/"; return; }
 
     document.getElementById("selectEstudiante").addEventListener("change", validarFormulario);
     document.getElementById("selectReceptor").addEventListener("change", validarFormulario);
@@ -433,8 +466,7 @@
       });
     });
 
-    document.getElementById("modalConfirmar").addEventListener("click", ejecutarAccion);
-    document.getElementById("modalCancelar").addEventListener("click", cerrarModal);
+    document.getElementById("modalCancelar").onclick = cerrarModal;
     document.getElementById("confirmModal").addEventListener("click", function (e) {
       if (e.target === this) cerrarModal();
     });

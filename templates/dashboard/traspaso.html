@@ -210,7 +210,7 @@
               </div>
               <div class="md:col-span-2 flex justify-end pt-2">
                 <button id="btnIniciar" type="submit" disabled
-                        class="h-11 px-8 bg-[var(--handoff-amber)] text-white rounded-sm font-semibold text-sm hover:opacity-85 transition-all flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                        class="h-11 px-8 bg-[var(--handoff-amber)] text-black rounded-sm font-semibold text-sm hover:opacity-85 transition-all flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
                   <span class="material-symbols-outlined text-[18px]">forward</span>
                   Iniciar Traspaso
                 </button>
@@ -277,6 +277,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'js/core/at360-core.js' %}"></script>
-<script src="{% static 'js/features/traspaso.js' %}"></script>
+<script src="{% static 'js/core/at360-core.js' %}?v=9"></script>
+<script src="{% static 'js/features/traspaso.js' %}?v=9"></script>
 {% endblock %}
