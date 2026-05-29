@@ -153,9 +153,7 @@ jobs:
       - name: Deploy a Railway
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_SERVICE_ID: c0434898-7dbe-4134-8e91-9a1a60049577
-          RAILWAY_PROJECT_ID: 7f0e86e4-d18f-4243-a58d-42dfb8cefaab
-        run: railway up --detach
+        run: railway up --detach --service c0434898-7dbe-4134-8e91-9a1a60049577
 
       - name: Smoke test URL publica (Django)
         env:
