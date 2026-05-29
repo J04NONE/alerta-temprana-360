@@ -244,3 +244,9 @@ ManualSkills.md
 superpowers/
 
 test.db
+
+# Node.js
+node_modules/
+
+# Archivo residual Windows
+nul
