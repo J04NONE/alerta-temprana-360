@@ -113,24 +113,35 @@ class GenerateOTPView(TemplateView):
         }
 
         # Estudiantes importados via CSV sin cuenta de usuario
+        # Usa el nombre más reciente por estudiante_id (cargado_en desc)
         ids_con_cuenta = set(con_cuenta.keys())
+        from django.db.models import Subquery, OuterRef
+        nombre_reciente = (
+            DatoAcademicoORM.objects
+            .filter(estudiante_id=OuterRef('estudiante_id'))
+            .order_by('-cargado_en')
+            .values('nombre')[:1]
+        )
         csv_estudiantes = (
             DatoAcademicoORM.objects
             .exclude(estudiante_id__in=ids_con_cuenta)
-            .values('estudiante_id', 'nombre')
+            .exclude(nombre='')
+            .values('estudiante_id')
             .distinct()
+            .annotate(nombre=Subquery(nombre_reciente))
         )
         for est in csv_estudiantes:
             eid = est['estudiante_id']
-            if eid not in con_cuenta:
-                nombre = est['nombre'] or ''
-                partes = nombre.strip().split(' ', 1)
-                con_cuenta[eid] = {
-                    'id': eid,
-                    'first_name': partes[0],
-                    'last_name': partes[1] if len(partes) > 1 else '',
-                    'sede_id': None,
-                }
+            nombre = (est['nombre'] or '').strip()
+            if not nombre:
+                continue
+            partes = nombre.split(' ', 1)
+            con_cuenta[eid] = {
+                'id': eid,
+                'first_name': partes[0],
+                'last_name': partes[1] if len(partes) > 1 else '',
+                'sede_id': None,
+            }
 
         context['estudiantes'] = sorted(
             con_cuenta.values(), key=lambda e: (e['first_name'] or '').lower()
