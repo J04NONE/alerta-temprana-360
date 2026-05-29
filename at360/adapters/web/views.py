@@ -88,6 +88,28 @@ class TeacherManagementView(TemplateView):
 class GenerateOTPView(TemplateView):
     template_name = 'auth/generate_otp.html'
 
+    def dispatch(self, request, *args, **kwargs):
+        from at360.adapters.api.auth.resolvers import resolve_domain_user
+        from at360.domain.usuario import RolUsuario
+        from django.shortcuts import redirect
+
+        usuario = resolve_domain_user(request.user)
+        if usuario is None:
+            return redirect('login')
+        _ROLES_OTP = {RolUsuario.ADMIN_TI, RolUsuario.RECTOR, RolUsuario.COORDINADOR}
+        if usuario.rol not in _ROLES_OTP:
+            return redirect('dashboard-redirect')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['estudiantes'] = list(
+            UsuarioORM.objects.filter(rol='Estudiante')
+            .order_by('first_name')
+            .values('id', 'first_name', 'last_name', 'sede_id')
+        )
+        return context
+
 
 class ParentRegistrationView(TemplateView):
     template_name = 'auth/parent_registration.html'
