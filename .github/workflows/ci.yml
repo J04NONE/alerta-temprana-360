@@ -122,13 +122,10 @@ jobs:
         run: python manage.py test tests.hu16.test_notificaciones_api --verbosity=2
 
   # ─────────────────────────────────────────────────────────────────
-  # JOB 3: Deploy a Railway — SOLO en main, SOLO si los tests pasan
-  # needs garantiza que nunca se despliega con tests en rojo.
-  # Prerequisito: agregar RAILWAY_TOKEN en:
-  #   GitHub → Settings → Secrets and variables → Actions
-  # Obtener token: railway login → dashboard → Account Settings → Tokens
-  # RAILWAY_SERVICE_ID fija el servicio "web" (c0434898) sin depender
-  # de resolución por nombre, evitando deployes al servicio equivocado.
+  # JOB 3: Deploy a Railway — SOLO en main, SOLO si los tests pasan.
+  # Especifica project + environment + service explícitamente para evitar
+  # ambigüedad de nombres cuando el proyecto tiene múltiples servicios.
+  # Ref: https://docs.railway.com/guides/cli#deploy-to-a-specific-service
   # ─────────────────────────────────────────────────────────────────
   deploy:
     name: Deploy a Railway (producción)
@@ -150,19 +147,20 @@ jobs:
       - name: Instalar Railway CLI
         run: npm install -g @railway/cli
 
-      - name: Deploy a Railway
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        run: railway up --detach --service c0434898-7dbe-4134-8e91-9a1a60049577
-
-      - name: Smoke test URL publica (Django)
+      - name: Deploy a Railway (servicio web)
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
+          railway up --detach \
+            --project 7f0e86e4-d18f-4243-a58d-42dfb8cefaab \
+            --environment 5842d9e3-067e-4ab7-bba3-8eb38d54a2ad \
+            --service web
+
+      - name: Smoke test URL publica (Django)
+        run: |
           WEB_URL="https://web-production-ee86d.up.railway.app"
           echo "URL de produccion: $WEB_URL"
-
-          echo "Esperando a que el deploy este listo (Railway build ~90s)..."
+          echo "Esperando deploy de Railway (~90s)..."
           for i in $(seq 1 15); do
             echo "Intento $i/15 ..."
             HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$WEB_URL/auth/login/" 2>/dev/null || echo "000")
@@ -172,8 +170,6 @@ jobs:
             fi
             sleep 8
           done
-
           echo "ERROR: smoke test fallo despues de 120s"
-          echo "Respuesta del servidor:"
           curl -sv "$WEB_URL/auth/login/" 2>&1 | head -30 || true
           exit 1
