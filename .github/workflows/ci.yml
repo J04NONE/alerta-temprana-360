@@ -127,6 +127,8 @@ jobs:
   # Prerequisito: agregar RAILWAY_TOKEN en:
   #   GitHub → Settings → Secrets and variables → Actions
   # Obtener token: railway login → dashboard → Account Settings → Tokens
+  # RAILWAY_SERVICE_ID fija el servicio "web" (c0434898) sin depender
+  # de resolución por nombre, evitando deployes al servicio equivocado.
   # ─────────────────────────────────────────────────────────────────
   deploy:
     name: Deploy a Railway (producción)
@@ -151,7 +153,9 @@ jobs:
       - name: Deploy a Railway
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        run: railway up --detach --service web
+          RAILWAY_SERVICE_ID: c0434898-7dbe-4134-8e91-9a1a60049577
+          RAILWAY_PROJECT_ID: 7f0e86e4-d18f-4243-a58d-42dfb8cefaab
+        run: railway up --detach
 
       - name: Smoke test URL publica (Django)
         env:

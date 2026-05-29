@@ -103,10 +103,37 @@ class GenerateOTPView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['estudiantes'] = list(
-            UsuarioORM.objects.filter(rol='Estudiante')
-            .order_by('first_name')
+        from at360.adapters.db.datos.models import DatoAcademicoORM
+
+        # Estudiantes con cuenta de usuario
+        con_cuenta = {
+            e['id']: e
+            for e in UsuarioORM.objects.filter(rol='Estudiante')
             .values('id', 'first_name', 'last_name', 'sede_id')
+        }
+
+        # Estudiantes importados via CSV sin cuenta de usuario
+        ids_con_cuenta = set(con_cuenta.keys())
+        csv_estudiantes = (
+            DatoAcademicoORM.objects
+            .exclude(estudiante_id__in=ids_con_cuenta)
+            .values('estudiante_id', 'nombre')
+            .distinct()
+        )
+        for est in csv_estudiantes:
+            eid = est['estudiante_id']
+            if eid not in con_cuenta:
+                nombre = est['nombre'] or ''
+                partes = nombre.strip().split(' ', 1)
+                con_cuenta[eid] = {
+                    'id': eid,
+                    'first_name': partes[0],
+                    'last_name': partes[1] if len(partes) > 1 else '',
+                    'sede_id': None,
+                }
+
+        context['estudiantes'] = sorted(
+            con_cuenta.values(), key=lambda e: (e['first_name'] or '').lower()
         )
         return context
 
