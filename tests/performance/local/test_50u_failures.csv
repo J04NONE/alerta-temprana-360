@@ -1,0 +1,14 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/token/ [login],"ConnectionRefusedError(10061, '[WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.')",806,2026-05-30T00:04:34Z,2026-05-30T00:14:24Z
+GET,/api/v1/usuarios/docentes/,"ConnectionRefusedError(10061, '[WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.')",65,2026-05-30T00:06:37Z,2026-05-30T00:14:48Z
+GET,/api/v1/alertas/,HTTPError('401 Client Error: Unauthorized for url: /api/v1/alertas/'),4379,2026-05-30T00:05:04Z,2026-05-30T00:17:09Z
+GET,/api/v1/dashboard/coordinador/,"ConnectionRefusedError(10061, '[WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.')",339,2026-05-30T00:04:51Z,2026-05-30T00:15:55Z
+GET,/api/v1/usuarios/docentes/,HTTPError('401 Client Error: Unauthorized for url: /api/v1/usuarios/docentes/'),350,2026-05-30T00:07:10Z,2026-05-30T00:17:01Z
+GET,/api/v1/alertas/,"ConnectionRefusedError(10061, '[WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.')",662,2026-05-30T00:04:38Z,2026-05-30T00:15:55Z
+POST,/api/v1/vinculos/generar-otp/,HTTPError('401 Client Error: Unauthorized for url: /api/v1/vinculos/generar-otp/'),272,2026-05-30T00:07:08Z,2026-05-30T00:17:07Z
+POST,/api/v1/vinculos/generar-otp/,"ConnectionRefusedError(10061, '[WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.')",52,2026-05-30T00:06:39Z,2026-05-30T00:14:48Z
+GET,/api/v1/dashboard/coordinador/,HTTPError('401 Client Error: Unauthorized for url: /api/v1/dashboard/coordinador/'),2168,2026-05-30T00:05:02Z,2026-05-30T00:17:07Z
+GET,/api/v1/alertas/[id]/,"ConnectionRefusedError(10061, '[WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.')",504,2026-05-30T00:04:45Z,2026-05-30T00:15:00Z
+GET,/api/v1/dashboard/admin/,"ConnectionRefusedError(10061, '[WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión.')",19,2026-05-30T00:06:36Z,2026-05-30T00:14:46Z
+GET,/api/v1/dashboard/admin/,HTTPError('401 Client Error: Unauthorized for url: /api/v1/dashboard/admin/'),105,2026-05-30T00:07:17Z,2026-05-30T00:16:59Z
+GET,/api/v1/alertas/[id]/,HTTPError('401 Client Error: Unauthorized for url: /api/v1/alertas/[id]/'),3213,2026-05-30T00:05:03Z,2026-05-30T00:17:07Z
